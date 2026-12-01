@@ -26,6 +26,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 
 // One line of GET /spendings, as the n8n workflow returns it.
 interface SpendingLine {
+  id?: number // stable id from the sheet; position is used only if it is missing
   date: string // French long date, e.g. "1 février 2027"
   libelle: string
   category: string // may carry an emoji, e.g. "🔎Divers"
@@ -76,11 +77,10 @@ function parseCategory(raw: string): CategoryId {
   return CATEGORY_BY_LABEL[label] ?? 'other'
 }
 
-// The API has no account and no id per line: every line is treated as the main account, and its
-// position in the list is used as id. Both are temporary, until the endpoint returns them.
+// The API has no account per line yet: every line is treated as the main account (temporary).
 function toExpense(line: SpendingLine, index: number): Expense {
   return {
-    id: index + 1,
+    id: line.id ?? index + 1,
     date: parseFrenchDate(line.date),
     label: line.libelle,
     category: parseCategory(line.category),
