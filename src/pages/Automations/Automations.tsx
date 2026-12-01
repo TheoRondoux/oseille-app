@@ -3,7 +3,7 @@ import PageHeader from '../../components/PageHeader'
 import { useSetWorkflowActive, useWorkflows } from '../../api/queries'
 import type { Workflow } from '../../types'
 import NewWorkflowCard from './components/NewWorkflowCard'
-import WorkflowCard from './components/WorkflowCard'
+import WorkflowCard, { WorkflowCardSkeleton } from './components/WorkflowCard'
 
 export default function Automations() {
   const { data: workflows = [], isLoading, error } = useWorkflows()
@@ -23,7 +23,8 @@ export default function Automations() {
       {error && <p role="alert" className="text-[13px] text-err-ink">{error.message}</p>}
 
       <section className="grid grid-cols-2 gap-4 max-md:grid-cols-1">
-        {isLoading && <p className="text-ink-soft">Chargement…</p>}
+        {isLoading && <WorkflowCardSkeleton />}
+        {isLoading && <WorkflowCardSkeleton />}
         {workflows.map((wf) => (
           <WorkflowCard key={wf.id} workflow={wf} onToggle={() => handleToggle(wf)} />
         ))}

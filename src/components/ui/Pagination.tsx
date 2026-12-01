@@ -1,25 +1,42 @@
+import { IconChevronLeft, IconChevronRight } from '@tabler/icons-react'
 import Button from './Button'
 
 interface Props {
   page: number // 1-based
   pageCount: number
   onPageChange: (page: number) => void
+  pageSize: number
+  pageSizes: number[]
+  onPageSizeChange: (size: number) => void
 }
 
-// Previous/next controls with a "page x sur y" indicator. Renders nothing when there is one page or less.
-export default function Pagination({ page, pageCount, onPageChange }: Props) {
-  if (pageCount <= 1) return null
-
+// One compact bar: rows per page, previous / "page x sur y" / next, all grouped together.
+// The rows-per-page select stays visible even when there is a single page.
+export default function Pagination({ page, pageCount, onPageChange, pageSize, pageSizes, onPageSizeChange }: Props) {
   return (
-    <nav aria-label="Pagination" className="mt-4 flex items-center justify-between gap-3">
-      <Button variant="ghost" onClick={() => onPageChange(page - 1)} disabled={page <= 1}>
-        Précédent
+    <nav aria-label="Pagination" className="mt-4 flex flex-wrap items-center gap-2 text-[13px]">
+      <label className="flex items-center gap-2 font-medium text-ink">
+        Lignes par page
+        <select
+          className="rounded-[10px] border border-line bg-white px-2.5 py-1.5 text-[13px] text-ink outline-none focus:border-brand"
+          value={pageSize}
+          onChange={(e) => onPageSizeChange(Number(e.target.value))}
+        >
+          {pageSizes.map((size) => (
+            <option key={size} value={size}>
+              {size}
+            </option>
+          ))}
+        </select>
+      </label>
+      <Button variant="ghost" className="px-3 py-1.5 text-[13px]" aria-label="Page précédente" onClick={() => onPageChange(page - 1)} disabled={page <= 1}>
+        <IconChevronLeft size={18} aria-hidden="true" />
       </Button>
-      <span className="text-[13px] text-ink-soft">
+      <span className="whitespace-nowrap text-ink-soft">
         Page {page} sur {pageCount}
       </span>
-      <Button variant="ghost" onClick={() => onPageChange(page + 1)} disabled={page >= pageCount}>
-        Suivant
+      <Button variant="ghost" className="px-3 py-1.5 text-[13px]" aria-label="Page suivante" onClick={() => onPageChange(page + 1)} disabled={page >= pageCount}>
+        <IconChevronRight size={18} aria-hidden="true" />
       </Button>
     </nav>
   )

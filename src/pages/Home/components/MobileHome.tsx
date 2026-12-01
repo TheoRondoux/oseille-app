@@ -2,8 +2,10 @@ import { useState } from 'react'
 import AddExpenseDialog from '../../../components/ExpenseForm/AddExpenseDialog'
 import Card from '../../../components/ui/Card'
 import Field, { inputClass } from '../../../components/ui/Field'
-import { useAccounts, useExpenses } from '../../../api/queries'
-import { formatEur } from '../../../utils/format'
+import Skeleton from '../../../components/ui/Skeleton'
+import { useExpenses } from '../../../context/ExpensesContext'
+import { useAccounts } from '../../../context/AccountsContext'
+import { formatDay, formatEur, localIso } from '../../../utils/format'
 import { useCategoryBreakdown } from '../useCategoryBreakdown'
 import DonutChart from './DonutChart'
 import ExpenseList from './ExpenseList'
@@ -12,11 +14,15 @@ import ExpenseList from './ExpenseList'
 // recent expenses, and a floating button to add an expense.
 export default function MobileHome() {
   const [addOpen, setAddOpen] = useState(false)
-  const [from, setFrom] = useState('2026-11-01')
-  const [to, setTo] = useState('2026-12-01')
-  const { data: accounts = [] } = useAccounts()
-  const { data: expenses = [] } = useExpenses()
-  const breakdown = useCategoryBreakdown(expenses)
+  const [from, setFrom] = useState(() => {
+    const start = new Date()
+    start.setDate(1)
+    return localIso(start)
+  })
+  const [to, setTo] = useState(() => localIso(new Date()))
+  const { accounts, isLoading: accountsLoading } = useAccounts()
+  const { expenses, isLoading: expensesLoading } = useExpenses()
+  const breakdown = useCategoryBreakdown(expenses, from, to)
 
   const mainAccount = accounts.find((a) => a.id === 'main')
 
@@ -42,15 +48,27 @@ export default function MobileHome() {
 
       <div className="rounded-[18px] bg-brand-gradient p-[18px] text-white">
         <div className="text-[13px] text-[#dcfce7]">Compte principal · au 1 déc.</div>
-        <div className="my-1 font-display text-[34px] font-semibold">{mainAccount ? formatEur(mainAccount.balance) : '—'}</div>
+        {accountsLoading ? (
+          <div aria-hidden="true" className="my-2.5 h-8 w-40 rounded-md bg-white/30 motion-safe:animate-pulse" />
+        ) : (
+          <div className="my-1 font-display text-[34px] font-semibold">{mainAccount ? formatEur(mainAccount.balance) : '—'}</div>
+        )}
       </div>
 
       <Card className="flex flex-col gap-3">
-        <h2 className="text-base font-semibold">Répartition du 1 nov. au 1 déc.</h2>
+        <h2 className="text-base font-semibold">Répartition du {formatDay(from)} au {formatDay(to)}</h2>
         <div className="flex flex-col items-center gap-4">
-          <DonutChart parts={breakdown.parts} total={breakdown.total} size={220} />
+          <DonutChart parts={breakdown.parts} total={breakdown.total} size={220} loading={expensesLoading} />
           <div className="grid w-full gap-1.5">
-            {breakdown.parts.map((p) => (
+            {expensesLoading &&
+              breakdown.parts.map((p) => (
+                <div key={p.id} className="flex items-center gap-2.5 border-t border-mint py-1.5">
+                  <Skeleton className="size-3 shrink-0" />
+                  <Skeleton className="h-3.5 w-24" />
+                  <Skeleton className="ml-auto h-3.5 w-20" />
+                </div>
+              ))}
+            {!expensesLoading && breakdown.total > 0 && breakdown.parts.map((p) => (
               <div key={p.id} className="flex items-center gap-2.5 border-t border-mint py-1.5 text-[13px]">
                 <span className="size-3 shrink-0 rounded" style={{ background: p.color }} />
                 {p.name}
@@ -62,12 +80,12 @@ export default function MobileHome() {
         </div>
       </Card>
 
-      <ExpenseList expenses={expenses.slice(0, 3)} />
+      <ExpenseList expenses={expenses.slice(0, 3)} loading={expensesLoading} skeletonRows={3} />
 
       <button
         type="button"
         onClick={() => setAddOpen(true)}
-        className="fixed right-5 bottom-[100px] z-20 cursor-pointer rounded-full bg-brand-gradient px-5 py-3.5 font-semibold text-white shadow-lg"
+        className="fixed right-5 bottom-[calc(100px+env(safe-area-inset-bottom))] z-20 cursor-pointer rounded-full bg-brand-gradient px-5 py-3.5 font-semibold text-white shadow-lg"
       >
         + Mouvement
       </button>

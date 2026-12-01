@@ -5,8 +5,11 @@ import { config } from '../../config'
 
 const API_BASE = config.apiBaseUrl || '/api'
 
+// Every n8n webhook of the app lives under /oseille: callers pass the path without it (e.g. '/spendings').
+const API_PREFIX = '/oseille'
+
 export async function request<T>(path: string, init?: RequestInit): Promise<T> {
-  const response = await fetch(`${API_BASE}${path}`, {
+  const response = await fetch(`${API_BASE}${API_PREFIX}${path}`, {
     ...init,
     headers: { 'Content-Type': 'application/json', ...init?.headers },
   })

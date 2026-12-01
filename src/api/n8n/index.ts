@@ -9,8 +9,8 @@ export const api = {
   async getAccounts(): Promise<Account[]> {
     const accounts = await mockApi.getAccounts()
     const mainBalance = await fetchMainBalance()
-    // TODO: the savings balance has no endpoint yet, it stays on the mock.
-    return accounts.map((account) => (account.id === 'main' ? { ...account, balance: mainBalance } : account))
+    // TODO: the savings balance has no endpoint yet, it is 0 until there is one.
+    return accounts.map((account) => ({ ...account, balance: account.id === 'main' ? mainBalance : 0 }))
   },
 
   getExpenses: (account?: AccountId): Promise<Expense[]> => fetchSpendings(account),

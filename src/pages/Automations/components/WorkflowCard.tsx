@@ -1,5 +1,6 @@
 import Card from '../../../components/ui/Card'
 import Chip from '../../../components/ui/Chip'
+import Skeleton from '../../../components/ui/Skeleton'
 import Switch from '../../../components/ui/Switch'
 import type { Workflow, WorkflowStatus } from '../../../types'
 
@@ -39,6 +40,27 @@ export default function WorkflowCard({ workflow, onToggle }: Props) {
       <div>
         <Chip tone={status.tone}>{status.label}</Chip>
       </div>
+    </Card>
+  )
+}
+
+// Placeholder with the same layout as a workflow card, shown while the workflows load.
+export function WorkflowCardSkeleton() {
+  return (
+    <Card className="flex flex-col gap-3" aria-busy="true">
+      <div className="flex items-start justify-between gap-3">
+        <div className="flex flex-col gap-2">
+          <Skeleton className="h-5 w-44" />
+          <Skeleton className="h-3.5 w-64 max-w-full" />
+        </div>
+        <Skeleton className="h-6 w-11 shrink-0 rounded-full" />
+      </div>
+      <div className="flex flex-col gap-2">
+        <Skeleton className="h-4 w-56 max-w-full" />
+        <Skeleton className="h-4 w-48 max-w-full" />
+        <Skeleton className="h-4 w-36 max-w-full" />
+      </div>
+      <Skeleton className="h-5 w-24 rounded-full" />
     </Card>
   )
 }

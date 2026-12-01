@@ -1,6 +1,7 @@
 import Card from '../../../components/ui/Card'
 import Checkbox from '../../../components/ui/Checkbox'
 import Chip from '../../../components/ui/Chip'
+import Skeleton from '../../../components/ui/Skeleton'
 import { getCategoryName } from '../../../constants/categories'
 import type { Expense } from '../../../types'
 import { formatDay, formatEur } from '../../../utils/format'
@@ -8,11 +9,12 @@ import { formatDay, formatEur } from '../../../utils/format'
 interface Props {
   expenses: Expense[]
   onToggleReconciled: (expense: Expense) => void
+  emptyMessage?: string
 }
 
 const HEAD = 'border-b border-line px-2 py-2 text-left text-[13px] font-medium text-ink-soft'
 
-export default function ExpenseTable({ expenses, onToggleReconciled }: Props) {
+export default function ExpenseTable({ expenses, onToggleReconciled, emptyMessage = 'Aucun mouvement pour le moment.' }: Props) {
   return (
     <Card className="overflow-x-auto">
       <table className="w-full border-collapse text-sm">
@@ -21,25 +23,62 @@ export default function ExpenseTable({ expenses, onToggleReconciled }: Props) {
             <th className={HEAD}>Date</th>
             <th className={HEAD}>Libellé</th>
             <th className={HEAD}>Catégorie</th>
-            <th className={HEAD}>Dans ma banque</th>
             <th className={`${HEAD} text-right`}>Montant</th>
+            <th className={HEAD}>Dans ma banque</th>
           </tr>
         </thead>
         <tbody>
+          {expenses.length === 0 && (
+            <tr>
+              <td colSpan={5} className="px-2 py-10 text-center text-ink-soft">
+                {emptyMessage}
+              </td>
+            </tr>
+          )}
           {expenses.map((e) => (
             <tr key={e.id} className="border-b border-mint">
-              <td className="px-2 py-3">{formatDay(e.date)}</td>
+              <td className="whitespace-nowrap px-2 py-3">{formatDay(e.date)}</td>
               <td className="px-2 py-3">{e.label}</td>
               <td className="px-2 py-3 text-ink-soft">
                 {getCategoryName(e.category)}
                 {e.automated && ' · auto'}
               </td>
+              <td className="whitespace-nowrap px-2 py-3 text-right font-semibold tabular-nums">{formatEur(e.amount)}</td>
               <td className="px-2 py-3">
                 <Checkbox checked={e.reconciled} onChange={() => onToggleReconciled(e)} aria-label={`${e.label} pointé`}>
                   <Chip tone={e.reconciled ? 'default' : 'warn'}>{e.reconciled ? 'Pointé' : 'À pointer'}</Chip>
                 </Checkbox>
               </td>
-              <td className="whitespace-nowrap px-2 py-3 text-right font-semibold tabular-nums">{formatEur(e.amount)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </Card>
+  )
+}
+
+// Same columns as the table, with placeholder rows while the movements load.
+export function ExpenseTableSkeleton({ rows = 10 }: { rows?: number }) {
+  return (
+    <Card className="overflow-x-auto" aria-busy="true">
+      <table className="w-full border-collapse text-sm">
+        <thead>
+          <tr>
+            <th className={HEAD}>Date</th>
+            <th className={HEAD}>Libellé</th>
+            <th className={HEAD}>Catégorie</th>
+            <th className={`${HEAD} text-right`}>Montant</th>
+            <th className={HEAD}>Dans ma banque</th>
+          </tr>
+        </thead>
+        <tbody>
+          {Array.from({ length: rows }, (_, i) => (
+            <tr key={i} className="border-b border-mint">
+              <td className="px-2 py-3"><Skeleton className="h-4 w-14" /></td>
+              <td className="px-2 py-3"><Skeleton className="h-4 w-40" /></td>
+              <td className="px-2 py-3"><Skeleton className="h-4 w-24" /></td>
+              <td className="px-2 py-3"><Skeleton className="ml-auto h-4 w-16" /></td>
+              <td className="px-2 py-3"><Skeleton className="h-5 w-24 rounded-full" /></td>
             </tr>
           ))}
         </tbody>

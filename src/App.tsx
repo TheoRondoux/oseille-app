@@ -11,7 +11,7 @@ export default function App() {
   return (
     <div className="flex min-h-screen max-md:flex-col">
       <Nav />
-      <main className="flex min-w-0 flex-1 flex-col gap-6 px-10 py-8 max-md:px-4 max-md:pb-28 max-md:pt-5">
+      <main className="flex min-w-0 flex-1 flex-col gap-6 px-10 py-8 max-md:px-4 max-md:pb-[calc(7rem+env(safe-area-inset-bottom))] max-md:pt-5">
         {/* Keyed by path so each page replays its entrance animation on navigation. */}
         <div key={location.pathname} className="flex min-w-0 flex-col gap-6 animate-page-in">
           <Routes>
