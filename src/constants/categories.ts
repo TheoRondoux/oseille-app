@@ -10,3 +10,10 @@ export const CATEGORIES: Category[] = [
 ]
 
 export const CATEGORY_BY_ID = Object.fromEntries(CATEGORIES.map((c) => [c.id, c])) as Record<CategoryId, Category>
+
+// Label for an expense whose category is left to automatic selection.
+export const AUTO_CATEGORY_LABEL = 'Sélection automatique'
+
+export function getCategoryName(id: CategoryId | null): string {
+  return id === null ? AUTO_CATEGORY_LABEL : CATEGORY_BY_ID[id].name
+}

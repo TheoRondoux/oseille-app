@@ -29,7 +29,9 @@ export default function Home() {
   const breakdown = useMemo(() => {
     const totals = new Map<string, number>()
     for (const e of expenses) {
-      if (e.amount < 0) totals.set(e.category, (totals.get(e.category) ?? 0) + Math.abs(e.amount))
+      // Expenses not yet classified count as "other" so the chart total stays correct.
+      const key = e.category ?? 'other'
+      if (e.amount < 0) totals.set(key, (totals.get(key) ?? 0) + Math.abs(e.amount))
     }
     const total = [...totals.values()].reduce((sum, v) => sum + v, 0)
     const parts = CATEGORIES.map((c) => ({ ...c, value: totals.get(c.id) ?? 0 }))

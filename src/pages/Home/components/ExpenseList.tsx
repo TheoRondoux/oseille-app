@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom'
 import Card from '../../../components/ui/Card'
 import Chip from '../../../components/ui/Chip'
-import { CATEGORY_BY_ID } from '../../../constants/categories'
+import { getCategoryName } from '../../../constants/categories'
 import type { Expense } from '../../../types'
 import { formatDay, formatEur } from '../../../utils/format'
 
@@ -24,7 +24,7 @@ export default function ExpenseList({ expenses }: Props) {
           <div>
             <div>{e.label}</div>
             <div className="text-[13px] text-ink-soft">
-              {CATEGORY_BY_ID[e.category].name} · {e.automated && 'automatisée · '}
+              {getCategoryName(e.category)} · {e.automated && 'automatisée · '}
               {formatDay(e.date)}
             </div>
           </div>

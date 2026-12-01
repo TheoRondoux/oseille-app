@@ -3,7 +3,7 @@ import Button from '../ui/Button'
 import Checkbox from '../ui/Checkbox'
 import Field, { inputClass } from '../ui/Field'
 import { useAccounts, useCreateExpense } from '../../api/queries'
-import { CATEGORIES } from '../../constants/categories'
+import { AUTO_CATEGORY_LABEL, CATEGORIES } from '../../constants/categories'
 import type { AccountId, CategoryId, NewExpense } from '../../types'
 import { todayIso } from '../../utils/format'
 
@@ -13,10 +13,13 @@ interface Props {
   onCancel?: () => void
 }
 
+// 'auto' means the user did not pick a category: it is saved as null.
+type CategoryChoice = CategoryId | 'auto'
+
 interface FormState {
   label: string
   amount: string
-  category: CategoryId
+  category: CategoryChoice
   date: string
   account: AccountId
   alreadyInBank: boolean
@@ -25,7 +28,7 @@ interface FormState {
 const emptyForm = (account: AccountId): FormState => ({
   label: '',
   amount: '',
-  category: 'food',
+  category: 'auto',
   date: todayIso(),
   account,
   alreadyInBank: false,
@@ -52,7 +55,7 @@ export default function ExpenseForm({ defaultAccount, onSuccess, onCancel }: Pro
     const payload: NewExpense = {
       label: form.label.trim(),
       amount: -Math.abs(amount), // expenses are stored as negative amounts
-      category: form.category,
+      category: form.category === 'auto' ? null : form.category,
       date: form.date,
       account: form.account,
       reconciled: form.alreadyInBank,
@@ -77,7 +80,8 @@ export default function ExpenseForm({ defaultAccount, onSuccess, onCancel }: Pro
         <input className={inputClass} type="text" inputMode="decimal" placeholder="0,00 €" value={form.amount} onChange={(e) => update('amount', e.target.value)} />
       </Field>
       <Field label="Catégorie">
-        <select className={inputClass} value={form.category} onChange={(e) => update('category', e.target.value as CategoryId)}>
+        <select className={inputClass} value={form.category} onChange={(e) => update('category', e.target.value as CategoryChoice)}>
+          <option value="auto">{AUTO_CATEGORY_LABEL}</option>
           {CATEGORIES.map((c) => (
             <option key={c.id} value={c.id}>{c.name}</option>
           ))}
