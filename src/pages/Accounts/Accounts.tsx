@@ -1,15 +1,19 @@
 import { useMemo, useState } from 'react'
+import AddExpenseDialog from '../../components/ExpenseForm/AddExpenseDialog'
+import Button from '../../components/ui/Button'
 import Card from '../../components/ui/Card'
+import Pagination from '../../components/ui/Pagination'
 import Stat from '../../components/ui/Stat'
 import ToggleGroup from '../../components/ui/ToggleGroup'
 import PageHeader from '../../components/PageHeader'
 import { useAccounts, useExpenses, useSetExpenseReconciled } from '../../api/queries'
 import type { AccountId, Expense } from '../../types'
 import { formatEur } from '../../utils/format'
-import ExpenseForm from './components/ExpenseForm'
 import ExpenseTable from './components/ExpenseTable'
 
 type Filter = 'all' | 'toReconcile' | 'reconciled'
+
+const PAGE_SIZE = 10
 
 const FILTERS: { value: Filter; label: string }[] = [
   { value: 'all', label: 'Toutes' },
@@ -20,6 +24,8 @@ const FILTERS: { value: Filter; label: string }[] = [
 export default function Accounts() {
   const [accountId, setAccountId] = useState<AccountId>('main')
   const [filter, setFilter] = useState<Filter>('all')
+  const [page, setPage] = useState(1)
+  const [addOpen, setAddOpen] = useState(false)
 
   const { data: accounts = [] } = useAccounts()
   const { data: expenses = [], isLoading } = useExpenses(accountId)
@@ -35,6 +41,20 @@ export default function Accounts() {
     return expenses
   }, [expenses, filter])
 
+  // Changing the account or the filter starts again from the first page.
+  const changeAccount = (id: AccountId) => {
+    setAccountId(id)
+    setPage(1)
+  }
+  const changeFilter = (value: Filter) => {
+    setFilter(value)
+    setPage(1)
+  }
+
+  const pageCount = Math.max(1, Math.ceil(visibleExpenses.length / PAGE_SIZE))
+  const currentPage = Math.min(page, pageCount)
+  const pageExpenses = visibleExpenses.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE)
+
   const handleToggleReconciled = (expense: Expense) =>
     setReconciled.mutate({ id: expense.id, reconciled: !expense.reconciled })
 
@@ -43,12 +63,15 @@ export default function Accounts() {
       <PageHeader
         title="Comptes"
         actions={
-          <ToggleGroup
-            label="Choisir le compte"
-            options={accounts.map((a) => ({ value: a.id, label: a.name }))}
-            value={accountId}
-            onChange={setAccountId}
-          />
+          <div className="flex flex-wrap items-center gap-3">
+            <ToggleGroup
+              label="Choisir le compte"
+              options={accounts.map((a) => ({ value: a.id, label: a.name }))}
+              value={accountId}
+              onChange={changeAccount}
+            />
+            <Button onClick={() => setAddOpen(true)}>Ajouter un mouvement</Button>
+          </div>
         }
       />
 
@@ -58,21 +81,21 @@ export default function Accounts() {
           <Stat label="Dépensé ce mois" value={formatEur(spentThisMonth)} />
           <Stat label="À pointer" value={toReconcileCount} />
         </div>
-        <ToggleGroup variant="pill" label="Filtrer" options={FILTERS} value={filter} onChange={setFilter} />
+        <ToggleGroup variant="pill" label="Filtrer" options={FILTERS} value={filter} onChange={changeFilter} />
       </Card>
 
-      <section className="grid grid-cols-[minmax(0,1fr)_340px] items-start gap-4 max-md:grid-cols-1">
+      <section>
         {isLoading ? (
           <Card>Chargement…</Card>
         ) : (
-          <ExpenseTable expenses={visibleExpenses} onToggleReconciled={handleToggleReconciled} />
+          <>
+            <ExpenseTable expenses={pageExpenses} onToggleReconciled={handleToggleReconciled} />
+            <Pagination page={currentPage} pageCount={pageCount} onPageChange={setPage} />
+          </>
         )}
-
-        <Card>
-          <h2 className="mb-4 text-lg font-semibold">Nouvelle dépense</h2>
-          <ExpenseForm accounts={accounts} defaultAccount={accountId} />
-        </Card>
       </section>
+
+      <AddExpenseDialog open={addOpen} onClose={() => setAddOpen(false)} defaultAccount={accountId} />
     </>
   )
 }

@@ -1,7 +1,7 @@
 import Card from '../../../components/ui/Card'
 import Checkbox from '../../../components/ui/Checkbox'
 import Chip from '../../../components/ui/Chip'
-import { CATEGORY_BY_ID } from '../../../constants/categories'
+import { getCategoryName } from '../../../constants/categories'
 import type { Expense } from '../../../types'
 import { formatDay, formatEur } from '../../../utils/format'
 
@@ -31,7 +31,7 @@ export default function ExpenseTable({ expenses, onToggleReconciled }: Props) {
               <td className="px-2 py-3">{formatDay(e.date)}</td>
               <td className="px-2 py-3">{e.label}</td>
               <td className="px-2 py-3 text-ink-soft">
-                {CATEGORY_BY_ID[e.category].name}
+                {getCategoryName(e.category)}
                 {e.automated && ' · auto'}
               </td>
               <td className="px-2 py-3">

@@ -61,7 +61,7 @@ export default function Settings() {
 
       <SettingsSection title="Préférences" description="Affichage et formats.">
         <div className="flex flex-col gap-2">
-          <span className="text-[13px] font-medium text-[#1f3324]">Thème</span>
+          <span className="text-[13px] font-medium text-ink">Thème</span>
           <ToggleGroup
             label="Thème"
             options={THEMES.map((t) => ({ value: t, label: t }))}

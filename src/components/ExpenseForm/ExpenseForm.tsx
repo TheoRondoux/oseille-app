@@ -1,21 +1,30 @@
 import { useState, type FormEvent } from 'react'
-import Button from '../../../components/ui/Button'
-import Checkbox from '../../../components/ui/Checkbox'
-import Field, { inputClass } from '../../../components/ui/Field'
-import { useCreateExpense } from '../../../api/queries'
-import { CATEGORIES } from '../../../constants/categories'
-import type { Account, AccountId, CategoryId, NewExpense } from '../../../types'
-import { todayIso } from '../../../utils/format'
+import Button from '../ui/Button'
+import Checkbox from '../ui/Checkbox'
+import Field, { inputClass } from '../ui/Field'
+import ToggleGroup from '../ui/ToggleGroup'
+import { useAccounts, useCreateExpense } from '../../api/queries'
+import { AUTO_CATEGORY_LABEL, CATEGORIES } from '../../constants/categories'
+import type { AccountId, CategoryId, NewExpense } from '../../types'
+import { todayIso } from '../../utils/format'
 
 interface Props {
-  accounts: Account[]
   defaultAccount: AccountId
+  onSuccess?: () => void
+  onCancel?: () => void
 }
+
+// 'auto' means the user did not pick a category: it is saved as null.
+type CategoryChoice = CategoryId | 'auto'
+
+// A movement is either a debit (money out) or a credit (money in).
+type Direction = 'debit' | 'credit'
 
 interface FormState {
   label: string
+  direction: Direction
   amount: string
-  category: CategoryId
+  category: CategoryChoice
   date: string
   account: AccountId
   alreadyInBank: boolean
@@ -23,14 +32,16 @@ interface FormState {
 
 const emptyForm = (account: AccountId): FormState => ({
   label: '',
+  direction: 'debit',
   amount: '',
-  category: 'food',
+  category: 'auto',
   date: todayIso(),
   account,
   alreadyInBank: false,
 })
 
-export default function ExpenseForm({ accounts, defaultAccount }: Props) {
+export default function ExpenseForm({ defaultAccount, onSuccess, onCancel }: Props) {
+  const { data: accounts = [] } = useAccounts()
   const [form, setForm] = useState<FormState>(() => emptyForm(defaultAccount))
   const [validationError, setValidationError] = useState<string | null>(null)
   const createExpense = useCreateExpense()
@@ -49,15 +60,19 @@ export default function ExpenseForm({ accounts, defaultAccount }: Props) {
 
     const payload: NewExpense = {
       label: form.label.trim(),
-      amount: -Math.abs(amount), // expenses are stored as negative amounts
-      category: form.category,
+      // Debits are stored as negative amounts, credits as positive ones.
+      amount: form.direction === 'debit' ? -Math.abs(amount) : Math.abs(amount),
+      category: form.category === 'auto' ? null : form.category,
       date: form.date,
       account: form.account,
       reconciled: form.alreadyInBank,
       automated: false,
     }
     createExpense.mutate(payload, {
-      onSuccess: () => setForm(emptyForm(defaultAccount)),
+      onSuccess: () => {
+        setForm(emptyForm(defaultAccount))
+        onSuccess?.()
+      },
     })
   }
 
@@ -68,18 +83,28 @@ export default function ExpenseForm({ accounts, defaultAccount }: Props) {
       <Field label="Libellé">
         <input className={inputClass} type="text" placeholder="Ex. Pharmacie" value={form.label} onChange={(e) => update('label', e.target.value)} />
       </Field>
+      <ToggleGroup
+        label="Sens du mouvement"
+        value={form.direction}
+        onChange={(value) => update('direction', value)}
+        options={[
+          { value: 'debit', label: 'Débit' },
+          { value: 'credit', label: 'Crédit' },
+        ]}
+      />
       <Field label="Montant">
         <input className={inputClass} type="text" inputMode="decimal" placeholder="0,00 €" value={form.amount} onChange={(e) => update('amount', e.target.value)} />
       </Field>
       <Field label="Catégorie">
-        <select className={inputClass} value={form.category} onChange={(e) => update('category', e.target.value as CategoryId)}>
+        <select className={inputClass} value={form.category} onChange={(e) => update('category', e.target.value as CategoryChoice)}>
+          <option value="auto">{AUTO_CATEGORY_LABEL}</option>
           {CATEGORIES.map((c) => (
             <option key={c.id} value={c.id}>{c.name}</option>
           ))}
         </select>
       </Field>
       <Field label="Date">
-        <input className={inputClass} type="date" value={form.date} onChange={(e) => update('date', e.target.value)} />
+        <input className={`${inputClass} h-11 appearance-none`} type="date" value={form.date} onChange={(e) => update('date', e.target.value)} />
       </Field>
       <Field label="Compte">
         <select className={inputClass} value={form.account} onChange={(e) => update('account', e.target.value as AccountId)}>
@@ -95,11 +120,13 @@ export default function ExpenseForm({ accounts, defaultAccount }: Props) {
       {errorMessage && <p role="alert" className="text-[13px] text-err-ink">{errorMessage}</p>}
 
       <Button type="submit" disabled={createExpense.isPending}>
-        {createExpense.isPending ? 'Enregistrement…' : 'Enregistrer la dépense'}
+        {createExpense.isPending ? 'Enregistrement…' : 'Enregistrer le mouvement'}
       </Button>
-      <Button variant="ghost" onClick={() => setForm(emptyForm(defaultAccount))}>
-        Annuler
-      </Button>
+      {onCancel && (
+        <Button variant="ghost" onClick={onCancel}>
+          Annuler
+        </Button>
+      )}
     </form>
   )
 }

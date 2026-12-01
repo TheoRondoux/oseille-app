@@ -14,7 +14,7 @@ export default function Nav() {
       aria-label="Navigation principale"
       className="flex w-[232px] shrink-0 flex-col gap-1 bg-nav px-4 py-7 max-md:fixed max-md:inset-x-0 max-md:bottom-0 max-md:z-10 max-md:w-auto max-md:flex-row max-md:justify-around max-md:p-2"
     >
-      <div className="px-3 pb-6 font-display text-[26px] text-white max-md:hidden">Oseille</div>
+      <img src="/logo-oseille-fond-sombre.svg" alt="Oseille" className="mb-6 w-full px-3 max-md:hidden" />
       {ITEMS.map((item) => (
         <NavLink
           key={item.to}
@@ -22,7 +22,7 @@ export default function Nav() {
           end={item.to === '/'}
           className={({ isActive }) =>
             `flex items-center gap-2.5 rounded-[10px] px-3 py-2.5 font-medium max-md:flex-1 max-md:flex-col max-md:justify-center max-md:px-1 max-md:py-2 max-md:text-xs ${
-              isActive ? 'bg-brand text-white' : 'text-line'
+              isActive ? 'bg-brand-gradient text-white' : 'text-line'
             }`
           }
         >

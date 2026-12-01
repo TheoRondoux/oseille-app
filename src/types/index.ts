@@ -18,7 +18,7 @@ export interface Expense {
   id: number
   date: string // ISO yyyy-mm-dd
   label: string
-  category: CategoryId
+  category: CategoryId | null // null = automatic selection, not chosen by the user
   account: AccountId
   amount: number // negative = expense
   reconciled: boolean // matches the bank statement

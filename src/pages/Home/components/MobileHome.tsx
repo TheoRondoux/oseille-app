@@ -1,0 +1,78 @@
+import { useState } from 'react'
+import AddExpenseDialog from '../../../components/ExpenseForm/AddExpenseDialog'
+import Card from '../../../components/ui/Card'
+import Field, { inputClass } from '../../../components/ui/Field'
+import { useAccounts, useExpenses } from '../../../api/queries'
+import { formatEur } from '../../../utils/format'
+import { useCategoryBreakdown } from '../useCategoryBreakdown'
+import DonutChart from './DonutChart'
+import ExpenseList from './ExpenseList'
+
+// Mobile home, following the mobile mockup: main account balance only, compact breakdown,
+// recent expenses, and a floating button to add an expense.
+export default function MobileHome() {
+  const [addOpen, setAddOpen] = useState(false)
+  const [from, setFrom] = useState('2026-11-01')
+  const [to, setTo] = useState('2026-12-01')
+  const { data: accounts = [] } = useAccounts()
+  const { data: expenses = [] } = useExpenses()
+  const breakdown = useCategoryBreakdown(expenses)
+
+  const mainAccount = accounts.find((a) => a.id === 'main')
+
+  return (
+    <div className="flex flex-col gap-4">
+      <header>
+        <div className="text-[13px] text-ink-soft">1 décembre 2026</div>
+        <h1 className="font-display text-[28px] font-semibold">Bonjour</h1>
+      </header>
+
+      <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-2">
+        <div className="min-w-0 overflow-hidden">
+          <Field label="Du">
+            <input className={`${inputClass} h-11 w-full min-w-0 appearance-none px-2.5 text-sm`} type="date" value={from} onChange={(e) => setFrom(e.target.value)} />
+          </Field>
+        </div>
+        <div className="min-w-0 overflow-hidden">
+          <Field label="Au">
+            <input className={`${inputClass} h-11 w-full min-w-0 appearance-none px-2.5 text-sm`} type="date" value={to} onChange={(e) => setTo(e.target.value)} />
+          </Field>
+        </div>
+      </div>
+
+      <div className="rounded-[18px] bg-brand-gradient p-[18px] text-white">
+        <div className="text-[13px] text-[#dcfce7]">Compte principal · au 1 déc.</div>
+        <div className="my-1 font-display text-[34px] font-semibold">{mainAccount ? formatEur(mainAccount.balance) : '—'}</div>
+      </div>
+
+      <Card className="flex flex-col gap-3">
+        <h2 className="text-base font-semibold">Répartition du 1 nov. au 1 déc.</h2>
+        <div className="flex flex-col items-center gap-4">
+          <DonutChart parts={breakdown.parts} total={breakdown.total} size={220} />
+          <div className="grid w-full gap-1.5">
+            {breakdown.parts.map((p) => (
+              <div key={p.id} className="flex items-center gap-2.5 border-t border-mint py-1.5 text-[13px]">
+                <span className="size-3 shrink-0 rounded" style={{ background: p.color }} />
+                {p.name}
+                <span className="ml-auto text-ink-soft">{breakdown.total ? Math.round((p.value / breakdown.total) * 100) : 0} %</span>
+                <b className="min-w-20 text-right">{formatEur(p.value)}</b>
+              </div>
+            ))}
+          </div>
+        </div>
+      </Card>
+
+      <ExpenseList expenses={expenses.slice(0, 3)} />
+
+      <button
+        type="button"
+        onClick={() => setAddOpen(true)}
+        className="fixed right-5 bottom-[100px] z-20 cursor-pointer rounded-full bg-brand-gradient px-5 py-3.5 font-semibold text-white shadow-lg"
+      >
+        + Mouvement
+      </button>
+
+      <AddExpenseDialog open={addOpen} onClose={() => setAddOpen(false)} defaultAccount="main" />
+    </div>
+  )
+}

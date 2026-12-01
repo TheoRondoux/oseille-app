@@ -3,7 +3,7 @@ import type { ButtonHTMLAttributes } from 'react'
 type Variant = 'primary' | 'ghost' | 'danger'
 
 const VARIANTS: Record<Variant, string> = {
-  primary: 'bg-brand text-white border-transparent',
+  primary: 'bg-brand-gradient text-white border-transparent',
   ghost: 'bg-white text-ink border-line',
   danger: 'bg-white text-err-ink border-[#d9a891]',
 }
