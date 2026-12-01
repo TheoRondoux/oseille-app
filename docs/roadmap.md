@@ -52,7 +52,7 @@ C'est l'axe principal du projet. Aujourd'hui, brancher son API demande de conna�
 - Export CSV
 - Thème clair et sombre
 - Internationalisation (français aujourd'hui)
-- Authentification propre à Oseille, pour partager une instance entre plusieurs personnes
+- Authentification propre à Oseille ou connexion à un auth provider, pour partager une instance entre plusieurs personnes
 
 ## Qualité et projet
 
