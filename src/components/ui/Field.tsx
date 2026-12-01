@@ -11,7 +11,7 @@ interface Props {
 
 export default function Field({ label, children }: Props) {
   return (
-    <label className="flex flex-col gap-1.5 text-[13px] font-medium text-[#1f3324]">
+    <label className="flex flex-col gap-1.5 text-[13px] font-medium text-ink">
       {label}
       {children}
     </label>
