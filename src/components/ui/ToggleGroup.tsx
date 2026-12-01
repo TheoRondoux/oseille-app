@@ -6,7 +6,7 @@ interface Option<T extends string> {
 }
 
 interface Props<T extends string> {
-  label: string // aria-label du groupe
+  label: string // group aria-label
   options: Option<T>[]
   value: T
   onChange: (value: T) => void

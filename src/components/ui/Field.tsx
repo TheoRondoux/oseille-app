@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 
-// Classe commune à tous les champs de saisie, pour garder le même rendu partout.
+// Shared class for every input so they all render the same.
 export const inputClass =
   'w-full rounded-[10px] border border-line bg-white px-3 py-2.5 text-[15px] text-ink outline-none focus:border-brand'
 

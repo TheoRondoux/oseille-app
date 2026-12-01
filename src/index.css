@@ -1,6 +1,6 @@
 @import 'tailwindcss';
 
-/* Tokens Oseille : utilisables comme bg-canvas, text-ink, border-line, font-display… */
+/* Oseille design tokens: usable as bg-canvas, text-ink, border-line, font-display, etc. */
 @theme {
   --color-canvas: #f7fef9;
   --color-ink: #10260f;

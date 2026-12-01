@@ -1,6 +1,5 @@
 import { useState } from 'react'
 import Button from '../../components/ui/Button'
-import Card from '../../components/ui/Card'
 import Checkbox from '../../components/ui/Checkbox'
 import Chip from '../../components/ui/Chip'
 import Field, { inputClass } from '../../components/ui/Field'
@@ -12,14 +11,14 @@ import SettingsSection from './components/SettingsSection'
 const THEMES = ['Clair', 'Sombre', 'Automatique'] as const
 type Theme = (typeof THEMES)[number]
 
-export default function Parametres() {
+export default function Settings() {
   const [sheetId, setSheetId] = useState('')
-  const [connected, setConnected] = useState<boolean | null>(null)
+  const [connectionOk, setConnectionOk] = useState<boolean | null>(null)
   const [theme, setTheme] = useState<Theme>('Clair')
   const [autoCategorize, setAutoCategorize] = useState(true)
 
-  // Test de connexion factice en attendant le vrai webhook n8n.
-  const testConnection = () => setConnected(sheetId.trim().length > 0)
+  // Mocked connection test until the real n8n webhook exists.
+  const testConnection = () => setConnectionOk(sheetId.trim().length > 0)
 
   return (
     <div className="flex max-w-[880px] flex-col gap-5">
@@ -30,7 +29,9 @@ export default function Parametres() {
           <input className={inputClass} value={sheetId} onChange={(e) => setSheetId(e.target.value)} placeholder="1xYz…" />
         </Field>
         <div className="flex flex-wrap items-center justify-between gap-3">
-          {connected !== null && <Chip tone={connected ? 'default' : 'error'}>{connected ? 'Connectée' : 'Identifiant manquant'}</Chip>}
+          {connectionOk !== null && (
+            <Chip tone={connectionOk ? 'default' : 'error'}>{connectionOk ? 'Connectée' : 'Identifiant manquant'}</Chip>
+          )}
           <Button variant="ghost" onClick={testConnection}>Tester la connexion</Button>
         </div>
       </SettingsSection>

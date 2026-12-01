@@ -1,5 +1,5 @@
-// Hooks TanStack Query : toute la couche données passe par ici.
-// Les pages et composants ne connaissent que ces hooks, jamais la source (mock ou n8n).
+// TanStack Query hooks: the only data entry point for pages and components.
+// Components never know whether data comes from mocks or from n8n.
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import type { AccountId, NewExpense } from '../types'
 import { mockApi } from './mock'

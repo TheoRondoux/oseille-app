@@ -18,16 +18,16 @@ interface FormState {
   category: CategoryId
   date: string
   account: AccountId
-  visibleInBank: boolean
+  alreadyInBank: boolean
 }
 
 const emptyForm = (account: AccountId): FormState => ({
   label: '',
   amount: '',
-  category: 'alimentation',
+  category: 'food',
   date: todayIso(),
   account,
-  visibleInBank: false,
+  alreadyInBank: false,
 })
 
 export default function ExpenseForm({ accounts, defaultAccount }: Props) {
@@ -49,11 +49,11 @@ export default function ExpenseForm({ accounts, defaultAccount }: Props) {
 
     const payload: NewExpense = {
       label: form.label.trim(),
-      amount: -Math.abs(amount),
+      amount: -Math.abs(amount), // expenses are stored as negative amounts
       category: form.category,
       date: form.date,
       account: form.account,
-      reconciled: form.visibleInBank,
+      reconciled: form.alreadyInBank,
       automated: false,
     }
     createExpense.mutate(payload, {
@@ -88,7 +88,7 @@ export default function ExpenseForm({ accounts, defaultAccount }: Props) {
           ))}
         </select>
       </Field>
-      <Checkbox checked={form.visibleInBank} onChange={(v) => update('visibleInBank', v)}>
+      <Checkbox checked={form.alreadyInBank} onChange={(v) => update('alreadyInBank', v)}>
         Déjà visible dans ma banque
       </Checkbox>
 

@@ -14,15 +14,16 @@ import KpiCard from './components/KpiCard'
 const PERIODS = ['7 jours', '30 jours', 'Ce mois', 'Cette année'] as const
 type Period = (typeof PERIODS)[number]
 
-export default function Accueil() {
+export default function Home() {
   const [period, setPeriod] = useState<Period>('30 jours')
   const { data: accounts = [] } = useAccounts()
   const { data: expenses = [] } = useExpenses()
 
-  const principal = accounts.find((a) => a.id === 'principal')
-  const epargne = accounts.find((a) => a.id === 'epargne')
-  const toReconcile = expenses.filter((e) => !e.reconciled).length
+  const mainAccount = accounts.find((a) => a.id === 'main')
+  const savingsAccount = accounts.find((a) => a.id === 'savings')
+  const toReconcileCount = expenses.filter((e) => !e.reconciled).length
 
+  // Total spent per category, for the donut chart and legend.
   const breakdown = useMemo(() => {
     const totals = new Map<string, number>()
     for (const e of expenses) {
@@ -54,18 +55,18 @@ export default function Accueil() {
       <section className="grid grid-cols-3 gap-4 max-md:grid-cols-1">
         <KpiCard
           label="Compte principal · au 1 déc."
-          value={principal ? formatEur(principal.balance) : '—'}
-          note={toReconcile > 0 ? <span className="text-xs">{toReconcile} dépenses à pointer</span> : undefined}
+          value={mainAccount ? formatEur(mainAccount.balance) : '—'}
+          note={toReconcileCount > 0 ? `${toReconcileCount} dépenses à pointer` : undefined}
           noteTone="warn"
         />
         <KpiCard
           label="Épargne · au 1 déc."
-          value={epargne ? formatEur(epargne.balance) : '—'}
+          value={savingsAccount ? formatEur(savingsAccount.balance) : '—'}
           note="+150,00 € sur la période"
         />
         <KpiCard
           label="Solde total · au 1 déc."
-          value={principal && epargne ? formatEur(principal.balance + epargne.balance) : '—'}
+          value={mainAccount && savingsAccount ? formatEur(mainAccount.balance + savingsAccount.balance) : '—'}
           note="Dernier pointage : 28 nov."
           noteTone="muted"
         />

@@ -1,4 +1,4 @@
-export type AccountId = 'principal' | 'epargne'
+export type AccountId = 'main' | 'savings'
 
 export interface Account {
   id: AccountId
@@ -6,7 +6,7 @@ export interface Account {
   balance: number
 }
 
-export type CategoryId = 'logement' | 'alimentation' | 'transport' | 'loisirs' | 'autres'
+export type CategoryId = 'housing' | 'food' | 'transport' | 'leisure' | 'other'
 
 export interface Category {
   id: CategoryId
@@ -20,9 +20,9 @@ export interface Expense {
   label: string
   category: CategoryId
   account: AccountId
-  amount: number // négatif = dépense
-  reconciled: boolean
-  automated: boolean
+  amount: number // negative = expense
+  reconciled: boolean // matches the bank statement
+  automated: boolean // created by an n8n workflow
 }
 
 export type NewExpense = Omit<Expense, 'id'>

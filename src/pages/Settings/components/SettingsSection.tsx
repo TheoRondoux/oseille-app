@@ -8,7 +8,7 @@ interface Props {
   children: ReactNode
 }
 
-// Bloc de réglages : titre + description à gauche, contrôles à droite (une colonne sur mobile).
+// Settings block: title and description on the left, controls on the right (single column on mobile).
 export default function SettingsSection({ title, description, danger = false, children }: Props) {
   return (
     <Card className={`grid grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)] items-start gap-4 max-md:grid-cols-1 ${danger ? 'border-[#e7c2b2]' : ''}`}>

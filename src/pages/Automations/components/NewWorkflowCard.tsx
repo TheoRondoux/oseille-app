@@ -1,6 +1,6 @@
 import Button from '../../../components/ui/Button'
 
-// Carte pointillée « ajouter » en fin de grille.
+// Dashed placeholder card shown at the end of the grid to add a workflow.
 export default function NewWorkflowCard() {
   return (
     <div className="flex min-h-45 flex-col items-center justify-center gap-2.5 rounded-2xl border-2 border-dashed border-[#86efac] p-6 text-ink-soft">

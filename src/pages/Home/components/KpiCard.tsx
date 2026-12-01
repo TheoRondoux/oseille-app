@@ -1,16 +1,15 @@
-import type { ReactNode } from 'react'
 import Card from '../../../components/ui/Card'
 import Chip from '../../../components/ui/Chip'
 
 interface Props {
   label: string
   value: string
-  note?: ReactNode
-  noteTone?: 'warn' | 'muted'
+  note?: string
+  noteTone?: 'default' | 'warn' | 'muted'
 }
 
-// Carte de chiffre clé de l'accueil : libellé, gros montant, petite note optionnelle.
-export default function KpiCard({ label, value, note, noteTone }: Props) {
+// Key figure card: label, large amount, optional note.
+export default function KpiCard({ label, value, note, noteTone = 'default' }: Props) {
   return (
     <Card>
       <div className="text-[13px] font-medium text-ink-soft">{label}</div>
@@ -19,7 +18,7 @@ export default function KpiCard({ label, value, note, noteTone }: Props) {
         (noteTone === 'muted' ? (
           <div className="text-ink-soft">{note}</div>
         ) : (
-          <Chip tone={noteTone ?? 'default'}>{note}</Chip>
+          <Chip tone={noteTone}>{note}</Chip>
         ))}
     </Card>
   )

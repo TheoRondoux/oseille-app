@@ -1,21 +1,21 @@
-// Mocks des appels API. Les données vivent en mémoire pendant la session ;
-// on remplacera ces fonctions par les vrais appels aux webhooks n8n plus tard.
+// Mocked API calls. Data lives in memory for the session.
+// These functions will be replaced by real calls to the n8n webhooks later.
 import type { Account, AccountId, Expense, NewExpense, Workflow } from '../types'
 
 const latency = (ms = 350) => new Promise<void>((resolve) => setTimeout(resolve, ms))
 const clone = <T>(value: T): T => structuredClone(value)
 
 let accounts: Account[] = [
-  { id: 'principal', name: 'Compte principal', balance: 2480.35 },
-  { id: 'epargne', name: 'Épargne', balance: 6120.0 },
+  { id: 'main', name: 'Compte principal', balance: 2480.35 },
+  { id: 'savings', name: 'Épargne', balance: 6120.0 },
 ]
 
 let expenses: Expense[] = [
-  { id: 1, date: '2026-12-01', label: 'Loyer', category: 'logement', account: 'principal', amount: -820.0, reconciled: true, automated: false },
-  { id: 2, date: '2026-11-30', label: 'Carrefour', category: 'alimentation', account: 'principal', amount: -74.3, reconciled: true, automated: false },
-  { id: 3, date: '2026-11-29', label: 'Total énergies', category: 'transport', account: 'principal', amount: -62.1, reconciled: false, automated: false },
-  { id: 4, date: '2026-11-28', label: 'Netflix', category: 'loisirs', account: 'principal', amount: -13.49, reconciled: false, automated: true },
-  { id: 5, date: '2026-11-27', label: 'Boulangerie', category: 'alimentation', account: 'principal', amount: -4.2, reconciled: true, automated: false },
+  { id: 1, date: '2026-12-01', label: 'Loyer', category: 'housing', account: 'main', amount: -820.0, reconciled: true, automated: false },
+  { id: 2, date: '2026-11-30', label: 'Carrefour', category: 'food', account: 'main', amount: -74.3, reconciled: true, automated: false },
+  { id: 3, date: '2026-11-29', label: 'Total énergies', category: 'transport', account: 'main', amount: -62.1, reconciled: false, automated: false },
+  { id: 4, date: '2026-11-28', label: 'Netflix', category: 'leisure', account: 'main', amount: -13.49, reconciled: false, automated: true },
+  { id: 5, date: '2026-11-27', label: 'Boulangerie', category: 'food', account: 'main', amount: -4.2, reconciled: true, automated: false },
 ]
 
 let workflows: Workflow[] = [
@@ -46,7 +46,7 @@ export const mockApi = {
   async updateExpense(id: number, patch: Partial<NewExpense>): Promise<Expense> {
     await latency(200)
     const index = expenses.findIndex((e) => e.id === id)
-    if (index === -1) throw new Error(`Dépense ${id} introuvable`)
+    if (index === -1) throw new Error(`Expense ${id} not found`)
     expenses[index] = { ...expenses[index], ...patch }
     return clone(expenses[index])
   },
@@ -59,7 +59,7 @@ export const mockApi = {
   async setWorkflowActive(id: string, active: boolean): Promise<Workflow> {
     await latency(200)
     const index = workflows.findIndex((w) => w.id === id)
-    if (index === -1) throw new Error(`Workflow ${id} introuvable`)
+    if (index === -1) throw new Error(`Workflow ${id} not found`)
     workflows[index] = { ...workflows[index], active }
     return clone(workflows[index])
   },

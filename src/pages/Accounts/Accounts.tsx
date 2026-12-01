@@ -9,34 +9,34 @@ import { formatEur } from '../../utils/format'
 import ExpenseForm from './components/ExpenseForm'
 import ExpenseTable from './components/ExpenseTable'
 
-type Filter = 'all' | 'todo' | 'done'
+type Filter = 'all' | 'toReconcile' | 'reconciled'
 
 const FILTERS: { value: Filter; label: string }[] = [
   { value: 'all', label: 'Toutes' },
-  { value: 'todo', label: 'À pointer' },
-  { value: 'done', label: 'Pointées' },
+  { value: 'toReconcile', label: 'À pointer' },
+  { value: 'reconciled', label: 'Pointées' },
 ]
 
-export default function Comptes() {
-  const [accountId, setAccountId] = useState<AccountId>('principal')
+export default function Accounts() {
+  const [accountId, setAccountId] = useState<AccountId>('main')
   const [filter, setFilter] = useState<Filter>('all')
 
   const { data: accounts = [] } = useAccounts()
   const { data: expenses = [], isLoading } = useExpenses(accountId)
-  const toggleReconciled = useSetExpenseReconciled()
+  const setReconciled = useSetExpenseReconciled()
 
   const account = accounts.find((a) => a.id === accountId)
-  const spent = expenses.filter((e) => e.amount < 0).reduce((sum, e) => sum + Math.abs(e.amount), 0)
-  const toReconcile = expenses.filter((e) => !e.reconciled).length
+  const spentThisMonth = expenses.filter((e) => e.amount < 0).reduce((sum, e) => sum + Math.abs(e.amount), 0)
+  const toReconcileCount = expenses.filter((e) => !e.reconciled).length
 
-  const visible = useMemo(() => {
-    if (filter === 'todo') return expenses.filter((e) => !e.reconciled)
-    if (filter === 'done') return expenses.filter((e) => e.reconciled)
+  const visibleExpenses = useMemo(() => {
+    if (filter === 'toReconcile') return expenses.filter((e) => !e.reconciled)
+    if (filter === 'reconciled') return expenses.filter((e) => e.reconciled)
     return expenses
   }, [expenses, filter])
 
-  const handleToggle = (expense: Expense) =>
-    toggleReconciled.mutate({ id: expense.id, reconciled: !expense.reconciled })
+  const handleToggleReconciled = (expense: Expense) =>
+    setReconciled.mutate({ id: expense.id, reconciled: !expense.reconciled })
 
   return (
     <>
@@ -55,8 +55,8 @@ export default function Comptes() {
       <Card className="flex flex-wrap items-center justify-between gap-4">
         <div className="flex flex-wrap gap-6">
           <Stat label="Solde" value={account ? formatEur(account.balance) : '—'} />
-          <Stat label="Dépensé ce mois" value={formatEur(spent)} />
-          <Stat label="À pointer" value={toReconcile} />
+          <Stat label="Dépensé ce mois" value={formatEur(spentThisMonth)} />
+          <Stat label="À pointer" value={toReconcileCount} />
         </div>
         <ToggleGroup variant="pill" label="Filtrer" options={FILTERS} value={filter} onChange={setFilter} />
       </Card>
@@ -65,7 +65,7 @@ export default function Comptes() {
         {isLoading ? (
           <Card>Chargement…</Card>
         ) : (
-          <ExpenseTable expenses={visible} onToggle={handleToggle} />
+          <ExpenseTable expenses={visibleExpenses} onToggleReconciled={handleToggleReconciled} />
         )}
 
         <Card>

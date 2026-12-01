@@ -14,7 +14,7 @@ interface Props {
 const RADIUS = 70
 const CIRCUMFERENCE = 2 * Math.PI * RADIUS
 
-// Anneau de répartition : chaque segment est un cercle dont on découpe la longueur d'arc.
+// Donut chart: each segment is a circle stroke whose dash length matches its share.
 export default function DonutChart({ parts, total }: Props) {
   let offset = 0
 

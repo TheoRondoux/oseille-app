@@ -5,7 +5,7 @@ import type { Workflow } from '../../types'
 import NewWorkflowCard from './components/NewWorkflowCard'
 import WorkflowCard from './components/WorkflowCard'
 
-export default function Automatisations() {
+export default function Automations() {
   const { data: workflows = [], isLoading, error } = useWorkflows()
   const setActive = useSetWorkflowActive()
 
