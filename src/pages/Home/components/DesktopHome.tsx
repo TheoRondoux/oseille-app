@@ -3,6 +3,7 @@ import AddExpenseDialog from '../../../components/ExpenseForm/AddExpenseDialog'
 import Button from '../../../components/ui/Button'
 import Card from '../../../components/ui/Card'
 import ToggleGroup from '../../../components/ui/ToggleGroup'
+import { inputClass } from '../../../components/ui/Field'
 import PageHeader from '../../../components/PageHeader'
 import { useExpenses } from '../../../context/ExpensesContext'
 import { useAccounts } from '../../../context/AccountsContext'
@@ -33,11 +34,23 @@ function periodRange(period: Period): { from: string; to: string } {
 }
 
 export default function DesktopHome() {
-  const [period, setPeriod] = useState<Period>('30 jours')
+  // A shortcut fills the range; editing a date by hand makes it a custom range (period = null).
+  const [period, setPeriod] = useState<Period | null>('30 jours')
+  const [range, setRange] = useState(() => periodRange('30 jours'))
   const [addOpen, setAddOpen] = useState(false)
   const { accounts, isLoading: accountsLoading } = useAccounts()
   const { expenses, isLoading: expensesLoading } = useExpenses()
-  const { from, to } = periodRange(period)
+  const { from, to } = range
+
+  const selectPeriod = (next: Period) => {
+    setPeriod(next)
+    setRange(periodRange(next))
+  }
+  const setDate = (key: 'from' | 'to', value: string) => {
+    if (!value) return // cleared field: keep the previous date
+    setPeriod(null)
+    setRange((previous) => ({ ...previous, [key]: value }))
+  }
   const breakdown = useCategoryBreakdown(expenses, from, to)
   const breakdownLoading = expensesLoading || breakdown.isLoading
 
@@ -53,14 +66,36 @@ export default function DesktopHome() {
         actions={<Button onClick={() => setAddOpen(true)}>Ajouter un mouvement</Button>}
       />
 
-      <Card className="flex">
+      <Card className="flex flex-wrap items-center justify-between gap-3">
         <ToggleGroup
           variant="pill"
           label="Raccourcis de période"
           options={PERIODS.map((p) => ({ value: p, label: p }))}
           value={period}
-          onChange={setPeriod}
+          onChange={selectPeriod}
         />
+        <div className="flex items-center gap-2 text-[13px] font-medium text-ink">
+          <label className="flex items-center gap-2">
+            Du
+            <input
+              className={`${inputClass} w-auto py-1.5 text-sm`}
+              type="date"
+              value={from}
+              max={to}
+              onChange={(e) => setDate('from', e.target.value)}
+            />
+          </label>
+          <label className="flex items-center gap-2">
+            au
+            <input
+              className={`${inputClass} w-auto py-1.5 text-sm`}
+              type="date"
+              value={to}
+              min={from}
+              onChange={(e) => setDate('to', e.target.value)}
+            />
+          </label>
+        </div>
       </Card>
 
       <section className="grid grid-cols-3 gap-4 max-md:grid-cols-1">
