@@ -11,10 +11,10 @@ interface Props {
 }
 
 // One compact bar: rows per page, previous / "page x sur y" / next, all grouped together.
-// The rows-per-page select stays visible even when there is a single page.
+// The rows-per-page select stays visible even when there is a single page. Aligned to the end on desktop.
 export default function Pagination({ page, pageCount, onPageChange, pageSize, pageSizes, onPageSizeChange }: Props) {
   return (
-    <nav aria-label="Pagination" className="mt-4 flex flex-wrap items-center gap-2 text-[13px]">
+    <nav aria-label="Pagination" className="mt-4 flex flex-wrap items-center gap-2 text-[13px] md:justify-end">
       <label className="flex items-center gap-2 font-medium text-ink">
         Lignes par page
         <select
