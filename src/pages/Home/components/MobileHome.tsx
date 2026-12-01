@@ -30,12 +30,12 @@ export default function MobileHome() {
       <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-2">
         <div className="min-w-0 overflow-hidden">
           <Field label="Du">
-            <input className={`${inputClass} w-full min-w-0 appearance-none px-2.5 text-sm`} type="date" value={from} onChange={(e) => setFrom(e.target.value)} />
+            <input className={`${inputClass} h-11 w-full min-w-0 appearance-none px-2.5 text-sm`} type="date" value={from} onChange={(e) => setFrom(e.target.value)} />
           </Field>
         </div>
         <div className="min-w-0 overflow-hidden">
           <Field label="Au">
-            <input className={`${inputClass} w-full min-w-0 appearance-none px-2.5 text-sm`} type="date" value={to} onChange={(e) => setTo(e.target.value)} />
+            <input className={`${inputClass} h-11 w-full min-w-0 appearance-none px-2.5 text-sm`} type="date" value={to} onChange={(e) => setTo(e.target.value)} />
           </Field>
         </div>
       </div>

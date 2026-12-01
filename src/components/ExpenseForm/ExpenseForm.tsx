@@ -104,7 +104,7 @@ export default function ExpenseForm({ defaultAccount, onSuccess, onCancel }: Pro
         </select>
       </Field>
       <Field label="Date">
-        <input className={inputClass} type="date" value={form.date} onChange={(e) => update('date', e.target.value)} />
+        <input className={`${inputClass} h-11 appearance-none`} type="date" value={form.date} onChange={(e) => update('date', e.target.value)} />
       </Field>
       <Field label="Compte">
         <select className={inputClass} value={form.account} onChange={(e) => update('account', e.target.value as AccountId)}>
