@@ -1,0 +1,67 @@
+# Roadmap
+
+Où en est Oseille, et où le projet va. Cette liste évolue : ouvre une [issue](https://github.com/TheoRondoux/oseille-app/issues) pour proposer, discuter ou prendre un sujet.
+
+**Légende :** ✅ livré · 🚧 en cours · 🗓️ prévu · 💡 idée, pas encore validée
+
+## Vision
+
+Une app de suivi de dépenses légère, que chacun héberge lui-même et connecte à **son propre backend** : Google Sheets, base de données, service maison. Oseille ne possède pas tes données, elle les affiche et les saisit.
+
+## ✅ Livré
+
+- Solde du compte principal
+- Liste des mouvements (débits et crédits)
+- Ajout d'une dépense ou d'un revenu : bottom sheet sur mobile, modale sur desktop
+- Interfaces mobile et desktop dédiées
+- Correctif iOS : plus de zoom de page à la mise au point d'un champ
+- Proxy `/api` côté serveur : aucun identifiant dans le navigateur
+- Image Docker publiée automatiquement sur GHCR à chaque release
+- Documentation du contrat d'API ([connecter-mon-api.md](connecter-mon-api.md))
+
+## 🗓️ Prochaine étape : un backend vraiment libre
+
+C'est l'axe principal du projet. Aujourd'hui, brancher son API demande de connaître le contrat et de configurer des variables d'environnement.
+
+- [ ] **Écran de configuration** : renseigner et tester la connexion à son API depuis l'app
+- [ ] **Renommer les variables** `OSEILLE_N8N_URL` / `OSEILLE_N8N_AUTH` en `OSEILLE_API_URL` / `OSEILLE_API_AUTH` (avec compatibilité des anciens noms pendant une période de transition)
+- [ ] **Date au format ISO** (`2027-02-01`) dans `GET /spendings`, à la place du français long
+- [ ] **Catégories configurables** plutôt que les cinq catégories figées
+- [ ] **Backends d'exemple** prêts à copier : workflows n8n, petit serveur Node, schéma SQL
+- [ ] **Spécification OpenAPI** du contrat, pour générer ou valider son backend
+
+## 🗓️ Données et fonctionnalités
+
+- [ ] Enregistrer compte, date, catégorie et état de rapprochement à la création (`POST /spendings` ne transmet aujourd'hui que libellé, montant et type)
+- [ ] Filtrer les mouvements par compte
+- [ ] Modifier et supprimer un mouvement
+- [ ] Rapprochement bancaire depuis l'app
+- [ ] Solde du compte épargne
+- [ ] Pages Comptes, Automatisations et Réglages (aujourd'hui sur des données de démonstration)
+
+## 💡 Idées
+
+- Recherche et filtres : période, catégorie, montant
+- Statistiques : dépenses par catégorie, évolution mensuelle
+- Budgets mensuels par catégorie
+- Application installable (PWA) avec usage hors ligne
+- Export CSV
+- Thème clair et sombre
+- Internationalisation (français aujourd'hui)
+- Authentification propre à Oseille, pour partager une instance entre plusieurs personnes
+
+## Qualité et projet
+
+- [ ] Tests automatiques (unitaires sur les mappers, composants clés)
+- [ ] CI sur les pull requests : typecheck et build
+- [ ] Lint et formatage partagés
+- [ ] Captures d'écran dans le README
+- [ ] Guide de contribution (`CONTRIBUTING.md`)
+
+## Comment participer
+
+1. Choisis un sujet ci-dessus, ou propose le tien en ouvrant une issue.
+2. Dis-le dans l'issue pour éviter les doublons.
+3. Suis les étapes de la section [Contribuer](../README.md#contribuer) du README.
+
+Cette roadmap est une intention, pas un engagement : les priorités peuvent changer.
