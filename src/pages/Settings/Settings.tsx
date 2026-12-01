@@ -1,7 +1,6 @@
 import { useState } from 'react'
 import Button from '../../components/ui/Button'
 import Checkbox from '../../components/ui/Checkbox'
-import Chip from '../../components/ui/Chip'
 import Field, { inputClass } from '../../components/ui/Field'
 import ToggleGroup from '../../components/ui/ToggleGroup'
 import PageHeader from '../../components/PageHeader'
@@ -13,30 +12,13 @@ const THEMES = ['Clair', 'Sombre', 'Automatique'] as const
 type Theme = (typeof THEMES)[number]
 
 export default function Settings() {
-  const [sheetId, setSheetId] = useState('')
-  const [connectionOk, setConnectionOk] = useState<boolean | null>(null)
   const [theme, setTheme] = useState<Theme>('Clair')
   const [autoCategorize, setAutoCategorize] = useState(true)
   const { data: categories = [], isLoading: categoriesLoading, error: categoriesError } = useCategories()
 
-  // Mocked connection test until the real n8n webhook exists.
-  const testConnection = () => setConnectionOk(sheetId.trim().length > 0)
-
   return (
     <div className="flex max-w-[880px] flex-col gap-5">
       <PageHeader title="Paramètres" />
-
-      <SettingsSection title="Google Sheet" description="La feuille qui contient vos comptes et vos dépenses.">
-        <Field label="Identifiant de la feuille">
-          <input className={inputClass} value={sheetId} onChange={(e) => setSheetId(e.target.value)} placeholder="1xYz…" />
-        </Field>
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          {connectionOk !== null && (
-            <Chip tone={connectionOk ? 'default' : 'error'}>{connectionOk ? 'Connectée' : 'Identifiant manquant'}</Chip>
-          )}
-          <Button variant="ghost" onClick={testConnection}>Tester la connexion</Button>
-        </div>
-      </SettingsSection>
 
       <SettingsSection title="Comptes" description="Les noms affichés dans l'app.">
         <Field label="Compte principal">
@@ -93,13 +75,6 @@ export default function Settings() {
             <option>AAAA-MM-JJ</option>
           </select>
         </Field>
-      </SettingsSection>
-
-      <SettingsSection title="Zone sensible" description="Ces actions sont irréversibles." danger>
-        <p className="text-sm text-ink-soft">Supprimer toutes les dépenses du mois en cours.</p>
-        <div>
-          <Button variant="danger">Réinitialiser le mois</Button>
-        </div>
       </SettingsSection>
     </div>
   )
