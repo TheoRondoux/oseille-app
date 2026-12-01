@@ -1,4 +1,6 @@
 import { useMemo, useState } from 'react'
+import AddExpenseDialog from '../../components/ExpenseForm/AddExpenseDialog'
+import Button from '../../components/ui/Button'
 import Card from '../../components/ui/Card'
 import Stat from '../../components/ui/Stat'
 import ToggleGroup from '../../components/ui/ToggleGroup'
@@ -6,7 +8,6 @@ import PageHeader from '../../components/PageHeader'
 import { useAccounts, useExpenses, useSetExpenseReconciled } from '../../api/queries'
 import type { AccountId, Expense } from '../../types'
 import { formatEur } from '../../utils/format'
-import ExpenseForm from './components/ExpenseForm'
 import ExpenseTable from './components/ExpenseTable'
 
 type Filter = 'all' | 'toReconcile' | 'reconciled'
@@ -20,6 +21,7 @@ const FILTERS: { value: Filter; label: string }[] = [
 export default function Accounts() {
   const [accountId, setAccountId] = useState<AccountId>('main')
   const [filter, setFilter] = useState<Filter>('all')
+  const [addOpen, setAddOpen] = useState(false)
 
   const { data: accounts = [] } = useAccounts()
   const { data: expenses = [], isLoading } = useExpenses(accountId)
@@ -43,12 +45,15 @@ export default function Accounts() {
       <PageHeader
         title="Comptes"
         actions={
-          <ToggleGroup
-            label="Choisir le compte"
-            options={accounts.map((a) => ({ value: a.id, label: a.name }))}
-            value={accountId}
-            onChange={setAccountId}
-          />
+          <div className="flex flex-wrap items-center gap-3">
+            <ToggleGroup
+              label="Choisir le compte"
+              options={accounts.map((a) => ({ value: a.id, label: a.name }))}
+              value={accountId}
+              onChange={setAccountId}
+            />
+            <Button onClick={() => setAddOpen(true)}>Ajouter une dépense</Button>
+          </div>
         }
       />
 
@@ -61,18 +66,15 @@ export default function Accounts() {
         <ToggleGroup variant="pill" label="Filtrer" options={FILTERS} value={filter} onChange={setFilter} />
       </Card>
 
-      <section className="grid grid-cols-[minmax(0,1fr)_340px] items-start gap-4 max-md:grid-cols-1">
+      <section>
         {isLoading ? (
           <Card>Chargement…</Card>
         ) : (
           <ExpenseTable expenses={visibleExpenses} onToggleReconciled={handleToggleReconciled} />
         )}
-
-        <Card>
-          <h2 className="mb-4 text-lg font-semibold">Nouvelle dépense</h2>
-          <ExpenseForm accounts={accounts} defaultAccount={accountId} />
-        </Card>
       </section>
+
+      <AddExpenseDialog open={addOpen} onClose={() => setAddOpen(false)} defaultAccount={accountId} />
     </>
   )
 }

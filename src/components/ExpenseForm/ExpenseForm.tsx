@@ -1,15 +1,16 @@
 import { useState, type FormEvent } from 'react'
-import Button from '../../../components/ui/Button'
-import Checkbox from '../../../components/ui/Checkbox'
-import Field, { inputClass } from '../../../components/ui/Field'
-import { useCreateExpense } from '../../../api/queries'
-import { CATEGORIES } from '../../../constants/categories'
-import type { Account, AccountId, CategoryId, NewExpense } from '../../../types'
-import { todayIso } from '../../../utils/format'
+import Button from '../ui/Button'
+import Checkbox from '../ui/Checkbox'
+import Field, { inputClass } from '../ui/Field'
+import { useAccounts, useCreateExpense } from '../../api/queries'
+import { CATEGORIES } from '../../constants/categories'
+import type { AccountId, CategoryId, NewExpense } from '../../types'
+import { todayIso } from '../../utils/format'
 
 interface Props {
-  accounts: Account[]
   defaultAccount: AccountId
+  onSuccess?: () => void
+  onCancel?: () => void
 }
 
 interface FormState {
@@ -30,7 +31,8 @@ const emptyForm = (account: AccountId): FormState => ({
   alreadyInBank: false,
 })
 
-export default function ExpenseForm({ accounts, defaultAccount }: Props) {
+export default function ExpenseForm({ defaultAccount, onSuccess, onCancel }: Props) {
+  const { data: accounts = [] } = useAccounts()
   const [form, setForm] = useState<FormState>(() => emptyForm(defaultAccount))
   const [validationError, setValidationError] = useState<string | null>(null)
   const createExpense = useCreateExpense()
@@ -57,7 +59,10 @@ export default function ExpenseForm({ accounts, defaultAccount }: Props) {
       automated: false,
     }
     createExpense.mutate(payload, {
-      onSuccess: () => setForm(emptyForm(defaultAccount)),
+      onSuccess: () => {
+        setForm(emptyForm(defaultAccount))
+        onSuccess?.()
+      },
     })
   }
 
@@ -97,9 +102,11 @@ export default function ExpenseForm({ accounts, defaultAccount }: Props) {
       <Button type="submit" disabled={createExpense.isPending}>
         {createExpense.isPending ? 'Enregistrement…' : 'Enregistrer la dépense'}
       </Button>
-      <Button variant="ghost" onClick={() => setForm(emptyForm(defaultAccount))}>
-        Annuler
-      </Button>
+      {onCancel && (
+        <Button variant="ghost" onClick={onCancel}>
+          Annuler
+        </Button>
+      )}
     </form>
   )
 }

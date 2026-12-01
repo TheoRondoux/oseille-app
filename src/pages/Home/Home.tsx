@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import AddExpenseDialog from '../../components/ExpenseForm/AddExpenseDialog'
 import Button from '../../components/ui/Button'
 import Card from '../../components/ui/Card'
 import ToggleGroup from '../../components/ui/ToggleGroup'
@@ -16,6 +17,7 @@ type Period = (typeof PERIODS)[number]
 
 export default function Home() {
   const [period, setPeriod] = useState<Period>('30 jours')
+  const [addOpen, setAddOpen] = useState(false)
   const { data: accounts = [] } = useAccounts()
   const { data: expenses = [] } = useExpenses()
 
@@ -39,7 +41,7 @@ export default function Home() {
       <PageHeader
         eyebrow="1 décembre 2026"
         title="Bonjour"
-        actions={<Button>Ajouter une dépense</Button>}
+        actions={<Button onClick={() => setAddOpen(true)}>Ajouter une dépense</Button>}
       />
 
       <Card className="flex">
@@ -81,6 +83,8 @@ export default function Home() {
           <CategoryLegend parts={breakdown.parts} total={breakdown.total} />
         </Card>
       </section>
+
+      <AddExpenseDialog open={addOpen} onClose={() => setAddOpen(false)} defaultAccount="main" />
     </>
   )
 }
