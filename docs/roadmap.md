@@ -16,7 +16,8 @@ Une app de suivi de dépenses légère, que chacun héberge lui-même et connect
 - Interfaces mobile et desktop dédiées
 - Catégories chargées depuis le backend (`GET /categories`)
 - Automatisations lues et activables ou désactivables depuis l'app (`GET` et `PATCH /automatisations`)
-- Page Comptes avec filtres
+- Page Comptes : recherche (libellé, montant), filtre par période, filtre pointées / à pointer, pagination
+- Accueil : répartition des dépenses par catégorie sur 7 jours, 30 jours, le mois ou l'année
 - Correctif iOS : plus de zoom de page à la mise au point d'un champ
 - Proxy `/api` côté serveur : aucun identifiant dans le navigateur
 - Image Docker publiée automatiquement sur GHCR à chaque release
@@ -38,13 +39,14 @@ C'est l'axe principal du projet. Aujourd'hui, brancher son API demande de conna�
 
 - [ ] Enregistrer compte, date, catégorie et état de rapprochement à la création (`POST /spendings` ne transmet aujourd'hui que libellé, montant et type)
 - [ ] Un compte par mouvement côté API (aujourd'hui, tous les mouvements sont rattachés au compte principal)
-- [ ] Modifier et supprimer un mouvement, dont le pointage (marquer un mouvement comme correspondant au relevé bancaire)
+- [ ] Enregistrer le pointage dans le backend : l'interface permet déjà de pointer un mouvement, mais le changement n'est pas encore sauvegardé côté API
+- [ ] Modifier et supprimer un mouvement
 - [ ] Solde du compte épargne (affiché à `0` en attendant)
 
 ## 💡 Idées
 
-- Recherche et filtres : période, catégorie, montant
-- Statistiques : dépenses par catégorie, évolution mensuelle
+- Filtre par catégorie dans la page Comptes
+- Statistiques : évolution mensuelle, comparaison entre périodes
 - Budgets mensuels par catégorie
 - Application installable (PWA) avec usage hors ligne
 - Export CSV
