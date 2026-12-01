@@ -38,8 +38,7 @@ C'est l'axe principal du projet. Aujourd'hui, brancher son API demande de conna�
 
 - [ ] Enregistrer compte, date, catégorie et état de rapprochement à la création (`POST /spendings` ne transmet aujourd'hui que libellé, montant et type)
 - [ ] Un compte par mouvement côté API (aujourd'hui, tous les mouvements sont rattachés au compte principal)
-- [ ] Modifier et supprimer un mouvement
-- [ ] Rapprochement bancaire depuis l'app
+- [ ] Modifier et supprimer un mouvement, dont le pointage (marquer un mouvement comme correspondant au relevé bancaire)
 - [ ] Solde du compte épargne (affiché à `0` en attendant)
 
 ## 💡 Idées
