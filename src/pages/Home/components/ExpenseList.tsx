@@ -41,7 +41,7 @@ export default function ExpenseList({ expenses, loading = false, skeletonRows = 
           <div className="min-w-0 flex-1">
             <div>{e.label}</div>
             <div className="text-[13px] text-ink-soft">
-              {getCategoryName(e.category)} · {e.automated && 'automatisée · '}
+              <span className="whitespace-nowrap">{getCategoryName(e.category)}</span> · {e.automated && 'automatisée · '}
               {formatDay(e.date)}
             </div>
           </div>
