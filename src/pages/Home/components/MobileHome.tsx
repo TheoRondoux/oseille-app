@@ -28,14 +28,14 @@ export default function MobileHome() {
       </header>
 
       <div className="flex gap-2">
-        <div className="flex-1">
+        <div className="min-w-0 flex-1">
           <Field label="Du">
-            <input className={`${inputClass} text-sm`} type="date" value={from} onChange={(e) => setFrom(e.target.value)} />
+            <input className={`${inputClass} min-w-0 text-sm`} type="date" value={from} onChange={(e) => setFrom(e.target.value)} />
           </Field>
         </div>
-        <div className="flex-1">
+        <div className="min-w-0 flex-1">
           <Field label="Au">
-            <input className={`${inputClass} text-sm`} type="date" value={to} onChange={(e) => setTo(e.target.value)} />
+            <input className={`${inputClass} min-w-0 text-sm`} type="date" value={to} onChange={(e) => setTo(e.target.value)} />
           </Field>
         </div>
       </div>
