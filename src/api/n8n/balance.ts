@@ -1,4 +1,4 @@
-// GET /balance: the balance of the main account.
+// GET /spendings/balance: the balance of the main account.
 // TODO: the savings balance has no endpoint yet.
 import { request } from './client'
 
@@ -16,5 +16,5 @@ function readBalance(data: BalanceResponse): number {
 }
 
 export async function fetchMainBalance(): Promise<number> {
-  return readBalance(await request<BalanceResponse>('/balance'))
+  return readBalance(await request<BalanceResponse>('/spendings/balance'))
 }
