@@ -14,6 +14,9 @@ Une app de suivi de dépenses légère, que chacun héberge lui-même et connect
 - Liste des mouvements (débits et crédits)
 - Ajout d'une dépense ou d'un revenu : bottom sheet sur mobile, modale sur desktop
 - Interfaces mobile et desktop dédiées
+- Catégories chargées depuis le backend (`GET /categories`)
+- Automatisations lues et activables ou désactivables depuis l'app (`GET` et `PATCH /automatisations`)
+- Page Comptes avec filtres
 - Correctif iOS : plus de zoom de page à la mise au point d'un champ
 - Proxy `/api` côté serveur : aucun identifiant dans le navigateur
 - Image Docker publiée automatiquement sur GHCR à chaque release
@@ -26,19 +29,18 @@ C'est l'axe principal du projet. Aujourd'hui, brancher son API demande de conna�
 - [ ] **Écran de configuration** : renseigner et tester la connexion à son API depuis l'app
 - [ ] **Renommer les variables** `OSEILLE_N8N_URL` / `OSEILLE_N8N_AUTH` en `OSEILLE_API_URL` / `OSEILLE_API_AUTH` (avec compatibilité des anciens noms pendant une période de transition)
 - [ ] **Date au format ISO** (`2027-02-01`) dans `GET /spendings`, à la place du français long
-- [ ] **Catégories configurables** via `GET /categories` plutôt que les cinq catégories figées
-- [ ] **Automatisations réelles** via `GET /automatisations` et `PATCH /automatisations/{id}`
+- [ ] **Créer et modifier les catégories** depuis l'app (aujourd'hui elles sont lues depuis le backend, en lecture seule), avec des couleurs choisies par l'utilisateur
+- [ ] **Créer une automatisation** depuis l'app (aujourd'hui, on peut seulement les lire et les activer ou désactiver)
 - [ ] **Backends d'exemple** prêts à copier : workflows n8n, petit serveur Node, schéma SQL
 - [ ] **Spécification OpenAPI** du contrat, pour générer ou valider son backend
 
 ## 🗓️ Données et fonctionnalités
 
 - [ ] Enregistrer compte, date, catégorie et état de rapprochement à la création (`POST /spendings` ne transmet aujourd'hui que libellé, montant et type)
-- [ ] Filtrer les mouvements par compte
+- [ ] Un compte par mouvement côté API (aujourd'hui, tous les mouvements sont rattachés au compte principal)
 - [ ] Modifier et supprimer un mouvement
 - [ ] Rapprochement bancaire depuis l'app
-- [ ] Solde du compte épargne
-- [ ] Pages Comptes, Automatisations et Réglages (aujourd'hui sur des données de démonstration)
+- [ ] Solde du compte épargne (affiché à `0` en attendant)
 
 ## 💡 Idées
 

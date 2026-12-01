@@ -10,32 +10,32 @@ Oseille ne stocke rien : toutes les données viennent d'une API HTTP que tu four
 - [`GET /spendings`](#get-spendings)
 - [`POST /spendings`](#post-spendings)
 - [`GET /spendings/balance`](#get-spendingsbalance)
-- [`GET /categories`](#get-categories-à-venir) (à venir)
-- [`GET /automatisations`](#get-automatisations-à-venir) (à venir)
-- [`PATCH /automatisations/{id}`](#patch-automatisationsid-à-venir) (à venir)
+- [`GET /categories`](#get-categories)
+- [`GET /automatisations`](#get-automatisations)
+- [`PATCH /automatisations`](#patch-automatisations)
 - [Erreurs](#erreurs)
 - [Tester ton API](#tester-ton-api)
 - [Pas encore couvert](#pas-encore-couvert)
 
 ## Principe
 
-Le navigateur n'appelle jamais ton API directement. Il appelle `/api/...` sur le domaine d'Oseille, et un proxy (Vite en développement, nginx en production) retire le préfixe `/api`, ajoute l'authentification, puis relaie vers ton API :
+Le navigateur n'appelle jamais ton API directement. Il appelle `/api/oseille/...` sur le domaine d'Oseille, et un proxy (Vite en développement, nginx en production) retire le préfixe `/api`, ajoute l'authentification, puis relaie vers ton API :
 
 ```
-GET /api/spendings   ──►   proxy   ──►   GET <URL_DE_BASE>/spendings
-                            └─ ajoute  Authorization: Basic <OSEILLE_N8N_AUTH>
+GET /api/oseille/spendings   ──►   proxy   ──►   GET <URL_DE_BASE>/oseille/spendings
+                                    └─ ajoute  Authorization: Basic <OSEILLE_N8N_AUTH>
 ```
 
-Les identifiants ne sont donc jamais envoyés au navigateur. Ton API reçoit une requête authentifiée en Basic.
+Toutes les routes de l'app vivent sous le chemin **`/oseille`**, ajouté à l'URL de base que tu configures. Les identifiants ne sont jamais envoyés au navigateur : ton API reçoit une requête authentifiée en Basic.
 
 ## Configuration
 
-| Variable           | Rôle                                                                 | Exemple                         |
-| ------------------ | -------------------------------------------------------------------- | ------------------------------- |
-| `OSEILLE_N8N_URL`  | URL de base de ton API. Les routes ci-dessous y sont ajoutées.       | `https://api.exemple.fr/oseille` |
-| `OSEILLE_N8N_AUTH` | `utilisateur:mot_de_passe` encodé en base64, envoyé en auth Basic.   | `b3NlaWxsZTpzZWNyZXQ=`          |
+| Variable           | Rôle                                                                      | Exemple                      |
+| ------------------ | ------------------------------------------------------------------------- | ---------------------------- |
+| `OSEILLE_N8N_URL`  | URL de base de ton API. `/oseille` et la route y sont ajoutés.            | `https://api.exemple.fr/api` |
+| `OSEILLE_N8N_AUTH` | `utilisateur:mot_de_passe` encodé en base64, envoyé en auth Basic.        | `b3NlaWxsZTpzZWNyZXQ=`       |
 
-Avec l'exemple ci-dessus, `GET /api/spendings` appelle `https://api.exemple.fr/oseille/spendings`.
+Avec l'exemple ci-dessus, l'app appelle `https://api.exemple.fr/api/oseille/spendings`. Avec n8n, `OSEILLE_N8N_URL` vaut typiquement `https://<ton-hote-n8n>/webhook`, et chaque route est un webhook dont le chemin est `oseille/spendings`, `oseille/categories`, etc.
 
 > Le préfixe `N8N` est historique : ces variables fonctionnent avec n'importe quelle API.
 
@@ -50,6 +50,17 @@ Génère la valeur d'auth :
 - Toutes les requêtes et réponses sont en **JSON** (`Content-Type: application/json`).
 - Les montants sont des nombres en euros, avec le point comme séparateur décimal.
 - Un statut HTTP `2xx` signale le succès, tout autre statut est traité comme une erreur (voir [Erreurs](#erreurs)).
+
+Résumé des routes (toutes sous `/oseille`) :
+
+| Méthode | Route                | Rôle                                         |
+| ------- | -------------------- | -------------------------------------------- |
+| `GET`   | `/spendings`         | Liste des mouvements                         |
+| `POST`  | `/spendings`         | Ajout d'un mouvement                         |
+| `GET`   | `/spendings/balance` | Solde du compte principal                    |
+| `GET`   | `/categories`        | Catégories disponibles                       |
+| `GET`   | `/automatisations`   | Automatisations et leur dernier état         |
+| `PATCH` | `/automatisations`   | Active ou désactive une automatisation       |
 
 ## `GET /spendings`
 
@@ -73,7 +84,7 @@ Renvoie tous les mouvements.
       "id": 13,
       "date": "3 février 2027",
       "libelle": "Salaire",
-      "category": "🔎Divers",
+      "category": null,
       "debit": 0,
       "credit": 2100,
       "checked": false
@@ -84,29 +95,19 @@ Renvoie tous les mouvements.
 
 ### Champs d'une ligne
 
-| Champ      | Type      | Obligatoire | Description |
-| ---------- | --------- | ----------- | ----------- |
-| `id`       | `number`  | recommandé  | Identifiant stable du mouvement. S'il manque, l'app utilise la position dans la liste (fragile : à éviter). |
-| `date`     | `string`  | oui         | Date **en français, au format long** : `"1 février 2027"` ou `"1er février 2027"`. Les accents et la casse sont ignorés. Toute autre forme provoque une erreur. |
-| `libelle`  | `string`  | oui         | Libellé du mouvement. |
-| `category` | `string`  | oui         | Nom de la catégorie, éventuellement précédé d'un emoji (il est ignoré). Voir ci-dessous. |
-| `debit`    | `number`  | oui         | Montant sorti, positif. `0` pour un revenu. |
-| `credit`   | `number`  | oui         | Montant entré, positif. `0` pour une dépense. |
-| `checked`  | `boolean` | oui         | `true` si le mouvement est rapproché du relevé bancaire. |
+| Champ      | Type             | Obligatoire | Description |
+| ---------- | ---------------- | ----------- | ----------- |
+| `id`       | `number`         | recommandé  | Identifiant stable du mouvement. S'il manque, l'app utilise la position dans la liste (fragile : à éviter). |
+| `date`     | `string`         | oui         | Date **en français, au format long** : `"1 février 2027"` ou `"1er février 2027"`. Les accents et la casse sont ignorés. Toute autre forme provoque une erreur. |
+| `libelle`  | `string`         | oui         | Libellé du mouvement. |
+| `category` | `string \| null` | oui         | Libellé de la catégorie, **identique à une entrée de [`GET /categories`](#get-categories)**, emoji compris. `null` ou vide : aucune catégorie (affichée « Sélection automatique »). |
+| `debit`    | `number`         | oui         | Montant sorti, positif. `0` pour un revenu. |
+| `credit`   | `number`         | oui         | Montant entré, positif. `0` pour une dépense. |
+| `checked`  | `boolean`        | oui         | `true` si le mouvement est rapproché du relevé bancaire. |
 
 Le montant affiché vaut `credit - debit` : une dépense s'affiche en négatif, un revenu en positif.
 
-### Catégories reconnues
-
-| Valeur dans `category` | Catégorie Oseille |
-| ---------------------- | ----------------- |
-| `Logement`             | Logement          |
-| `Alimentation`         | Alimentation      |
-| `Transport`            | Transport         |
-| `Loisirs`              | Loisirs           |
-| `Divers`               | Divers            |
-
-La comparaison ignore la casse, les accents et les emojis. Toute valeur inconnue est classée en **Divers**, le mouvement reste donc visible.
+Une catégorie absente de la liste de `GET /categories` reste affichée, avec une couleur grise par défaut.
 
 ## `POST /spendings`
 
@@ -158,39 +159,25 @@ Forme enveloppée (pratique avec n8n) :
 { "status": "ok", "body": { "balance": 1234.56 } }
 ```
 
-`balance` doit être un nombre. Dans les deux formes, s'il est absent ou d'un autre type, l'app affiche une erreur « Solde introuvable dans la réponse ».
+`balance` doit être un nombre. S'il est absent ou d'un autre type, l'app affiche une erreur « Solde introuvable dans la réponse ».
 
-## `GET /categories` (à venir)
+## `GET /categories`
 
-> ⚠️ **Contrat proposé, pas encore appelé par l'app.** Aujourd'hui les cinq catégories sont figées dans le code (voir [roadmap](roadmap.md)). Tu peux déjà implémenter cette route : elle sera utilisée dès que les catégories seront configurables.
-
-Renvoie la liste des catégories disponibles.
+Renvoie les catégories disponibles. Une catégorie est identifiée par son **libellé complet**, emoji compris : c'est aussi la valeur utilisée dans le champ `category` de `GET /spendings`.
 
 ### Réponse `200`
 
 ```json
 {
-  "categories": [
-    { "id": "housing", "name": "Logement", "color": "#15803D" },
-    { "id": "food", "name": "Alimentation", "color": "#65A30D" },
-    { "id": "transport", "name": "Transport", "color": "#0F766E" },
-    { "id": "leisure", "name": "Loisirs", "color": "#B45309" },
-    { "id": "other", "name": "Autres", "color": "#64748B" }
-  ]
+  "categories": ["🏠Logement", "🍽️Alimentation", "🚗Transport", "🎬Loisirs", "🔎Divers"]
 }
 ```
 
-| Champ   | Type     | Description |
-| ------- | -------- | ----------- |
-| `id`    | `string` | Identifiant stable, utilisé pour référencer la catégorie. |
-| `name`  | `string` | Nom affiché dans l'app. |
-| `color` | `string` | Couleur hexadécimale (`#RRGGBB`) utilisée dans les graphiques et les pastilles. |
+L'app sépare l'emoji du nom pour l'affichage (`"🔎Divers"` devient l'emoji `🔎` et le nom `Divers`). Un libellé sans emoji est accepté. Les couleurs ne font pas partie de la réponse : l'app les attribue selon l'ordre de la liste, dans une palette de 17 teintes.
 
-## `GET /automatisations` (à venir)
+## `GET /automatisations`
 
-> ⚠️ **Contrat proposé, pas encore appelé par l'app.** La page Automatisations utilise des données de démonstration.
-
-Renvoie les automatisations (workflows) configurées côté backend, par exemple l'ajout des dépenses récurrentes ou une alerte de solde bas.
+Renvoie les automatisations (workflows) du backend, par exemple l'ajout des dépenses récurrentes. L'app peut seulement les lire et les activer ou désactiver.
 
 ### Réponse `200`
 
@@ -198,57 +185,56 @@ Renvoie les automatisations (workflows) configurées côté backend, par exemple
 {
   "automatisations": [
     {
-      "id": "monthly",
-      "name": "Dépenses mensuelles",
+      "id": 3,
+      "name": "monthly-expenses",
+      "label": "Dépenses mensuelles",
       "description": "Ajoute automatiquement les dépenses récurrentes.",
-      "active": true,
-      "trigger": "Le 1er de chaque mois, 06:00",
-      "lastRun": "1 déc. 2026 · 4 dépenses ajoutées",
-      "status": "ok"
+      "enabled": true,
+      "execution_status": "SUCCESS",
+      "createdAt": "2026-10-02T08:15:00.000Z",
+      "updatedAt": "2026-12-01T06:00:12.000Z"
     }
   ]
 }
 ```
 
-| Champ         | Type      | Description |
-| ------------- | --------- | ----------- |
-| `id`          | `string`  | Identifiant stable. |
-| `name`        | `string`  | Nom affiché. |
-| `description` | `string`  | Ce que fait l'automatisation. |
-| `active`      | `boolean` | `true` si elle est activée. |
-| `trigger`     | `string`  | Déclencheur, en texte libre prêt à afficher (`"Chaque dimanche, 18:00"`). |
-| `lastRun`     | `string`  | Dernière exécution, en texte libre prêt à afficher (`"Jamais"` si aucune). |
-| `status`      | `string`  | `"ok"`, `"error"` ou `"paused"`. |
+| Champ              | Type                          | Obligatoire | Description |
+| ------------------ | ----------------------------- | ----------- | ----------- |
+| `id`               | `number`                      | oui         | Identifiant de l'automatisation. |
+| `name`             | `string`                      | oui         | Nom technique (`"monthly-expenses"`). |
+| `label`            | `string`                      | oui         | Nom affiché. |
+| `description`      | `string`                      | oui         | Ce que fait l'automatisation. |
+| `enabled`          | `boolean`                     | oui         | `true` si elle est activée. |
+| `execution_status` | `"SUCCESS" \| "ERROR" \| null` | non         | Résultat de la dernière exécution. Absent ou `null` : jamais exécutée. |
+| `createdAt`        | `string`                      | oui         | Date-heure ISO 8601. |
+| `updatedAt`        | `string`                      | oui         | Date-heure ISO 8601. |
 
-## `PATCH /automatisations/{id}` (à venir)
+L'app accepte trois formes de réponse, car n8n renvoie un objet seul quand il n'y a qu'une ligne :
 
-> ⚠️ **Contrat proposé, pas encore appelé par l'app.**
+- `{ "automatisations": [ ... ] }` (recommandée) ;
+- un tableau `[ ... ]` ;
+- un objet seul `{ ... }`, traité comme une liste d'un élément.
+
+Un corps vide ou `null` est lu comme « aucune automatisation ».
+
+## `PATCH /automatisations`
 
 Active ou désactive une automatisation.
 
 ### Requête
 
 ```json
-{ "active": false }
+{ "automId": 3, "enabled": false }
 ```
 
-### Réponse `200`
+| Champ     | Type      | Description |
+| --------- | --------- | ----------- |
+| `automId` | `number`  | `id` de l'automatisation. |
+| `enabled` | `boolean` | Nouvel état souhaité. |
 
-L'automatisation mise à jour, au même format qu'un élément de `GET /automatisations` :
+### Réponse
 
-```json
-{
-  "id": "monthly",
-  "name": "Dépenses mensuelles",
-  "description": "Ajoute automatiquement les dépenses récurrentes.",
-  "active": false,
-  "trigger": "Le 1er de chaque mois, 06:00",
-  "lastRun": "1 déc. 2026 · 4 dépenses ajoutées",
-  "status": "paused"
-}
-```
-
-Un identifiant inconnu doit renvoyer un `404` (voir [Erreurs](#erreurs)).
+Un statut `2xx` suffit : le corps est ignoré. L'app recharge ensuite la liste avec `GET /automatisations`.
 
 ## Erreurs
 
@@ -263,21 +249,22 @@ Pour tout statut non `2xx`, l'app affiche le champ `message` du corps JSON s'il 
 Vérifie ton API avec `curl`, en remplaçant l'URL et les identifiants :
 
 ```powershell
-curl.exe -u "utilisateur:mot_de_passe" https://api.exemple.fr/oseille/spendings
-curl.exe -u "utilisateur:mot_de_passe" https://api.exemple.fr/oseille/spendings/balance
+curl.exe -u "utilisateur:mot_de_passe" https://api.exemple.fr/api/oseille/spendings
+curl.exe -u "utilisateur:mot_de_passe" https://api.exemple.fr/api/oseille/spendings/balance
+curl.exe -u "utilisateur:mot_de_passe" https://api.exemple.fr/api/oseille/categories
+curl.exe -u "utilisateur:mot_de_passe" https://api.exemple.fr/api/oseille/automatisations
 curl.exe -u "utilisateur:mot_de_passe" -X POST -H "Content-Type: application/json" `
   -d '{\"libelle\":\"Café\",\"amount\":\"3.5\",\"type\":\"DEBIT\"}' `
-  https://api.exemple.fr/oseille/spendings
+  https://api.exemple.fr/api/oseille/spendings
 ```
 
-Puis lance Oseille avec `npm run dev` (voir le [README](../README.md#développement-local)) et ouvre l'onglet réseau du navigateur : les appels `/api/...` doivent répondre `200`.
+Puis lance Oseille avec `npm run dev` (voir le [README](../README.md#développement-local)) et ouvre l'onglet réseau du navigateur : les appels `/api/oseille/...` doivent répondre `200`.
 
 ## Pas encore couvert
 
-Ces fonctions utilisent encore des données de démonstration ou des valeurs figées dans l'app :
+Ces fonctions utilisent encore des données de démonstration ou des valeurs par défaut :
 
-- les catégories et les automatisations : leur contrat est décrit plus haut (« à venir »), l'app ne l'appelle pas encore ;
-- le solde du compte épargne ;
+- le solde du compte épargne (affiché à `0`) ;
 - la modification d'un mouvement (par exemple le rapprochement) ;
 - le compte, la date, la catégorie et le rapprochement à la création d'un mouvement.
 

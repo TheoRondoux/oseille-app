@@ -66,13 +66,16 @@ Le navigateur parle uniquement à son propre domaine. Le proxy se charge de l'au
 
 ## Brancher ton API
 
-Oseille attend ces routes, relayées depuis `/api` vers l'URL de base que tu configures :
+Oseille attend ces routes, sous le chemin `/oseille`, relayées depuis `/api` vers l'URL de base que tu configures (par exemple `GET /api/oseille/spendings` appelle `<URL_DE_BASE>/oseille/spendings`) :
 
 | Méthode | Route                | Rôle                                           |
 | ------- | -------------------- | ---------------------------------------------- |
 | `GET`   | `/spendings`         | Liste des mouvements                           |
 | `POST`  | `/spendings`         | Ajout d'un mouvement (libellé, montant, type)  |
 | `GET`   | `/spendings/balance` | Solde du compte principal                      |
+| `GET`   | `/categories`        | Catégories disponibles                         |
+| `GET`   | `/automatisations`   | Automatisations et leur dernier état           |
+| `PATCH` | `/automatisations`   | Active ou désactive une automatisation         |
 
 Implémente-les avec la technologie de ton choix. Avec n8n, un webhook par route suffit.
 
@@ -121,7 +124,7 @@ Ces variables sont lues côté serveur par Vite (proxy `/api`) et ne sont jamais
 
 ```
 src/
-├── api/n8n/        Appels à l'API (spendings, balance)
+├── api/n8n/        Appels à l'API (spendings, balance, catégories, automatisations)
 ├── components/     Composants UI (Button, Card, Modal, ResponsiveDialog…) et formulaire de dépense
 ├── hooks/          useMediaQuery, useDismiss, usePresence
 ├── pages/          Home, Accounts, Automations, Settings
@@ -135,10 +138,11 @@ nginx/              Template de configuration nginx
 - [x] Solde du compte principal
 - [x] Liste des mouvements
 - [x] Ajout d'une dépense / d'un revenu (mobile + desktop)
+- [x] Catégories et automatisations depuis le backend
 - [x] Image Docker publiée automatiquement
 - [ ] Écran de configuration pour connecter son propre backend
 - [ ] Enregistrer compte, date, catégorie et rapprochement à l'ajout
-- [ ] Filtre par compte, modification d'un mouvement, solde de l'épargne
+- [ ] Modification d'un mouvement, solde de l'épargne
 
 👉 Le détail, les idées et la façon de participer sont dans la [roadmap complète](docs/roadmap.md).
 
