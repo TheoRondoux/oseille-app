@@ -1,6 +1,9 @@
 node_modules
 dist
-.env
-.env.local
 *.log
 .DS_Store
+
+# Environment files: may contain real URLs or credentials
+.env
+.env.*
+!.env.example
