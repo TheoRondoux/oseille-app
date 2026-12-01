@@ -1,8 +1,10 @@
 // Real API surface, same shape as mock.ts. Import from here: queries.ts uses `api`.
 // Endpoints that do not exist yet are still served by the mock; each one is marked TODO.
-import type { Account, AccountId, Expense, NewExpense, Workflow } from '../../types'
+import type { Account, AccountId, Automation, Category, Expense, NewExpense } from '../../types'
 import { mockApi } from '../mock'
+import { fetchAutomations, postAutomationEnabled } from './automations'
 import { fetchMainBalance } from './balance'
+import { fetchCategories } from './categories'
 import { fetchSpendings, postSpending } from './spendings'
 
 export const api = {
@@ -20,7 +22,8 @@ export const api = {
   // TODO: no update endpoint yet, reconciliation stays on the mock.
   updateExpense: (id: number, patch: Partial<NewExpense>): Promise<Expense> => mockApi.updateExpense(id, patch),
 
-  // TODO: no workflow endpoints yet, workflows stay on the mock.
-  getWorkflows: (): Promise<Workflow[]> => mockApi.getWorkflows(),
-  setWorkflowActive: (id: string, active: boolean): Promise<Workflow> => mockApi.setWorkflowActive(id, active),
+  getCategories: (): Promise<Category[]> => fetchCategories(),
+
+  getAutomations: (): Promise<Automation[]> => fetchAutomations(),
+  setAutomationEnabled: (id: number, enabled: boolean): Promise<void> => postAutomationEnabled(id, enabled),
 }

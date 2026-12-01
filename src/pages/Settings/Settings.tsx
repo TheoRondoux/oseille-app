@@ -5,7 +5,8 @@ import Chip from '../../components/ui/Chip'
 import Field, { inputClass } from '../../components/ui/Field'
 import ToggleGroup from '../../components/ui/ToggleGroup'
 import PageHeader from '../../components/PageHeader'
-import { CATEGORIES } from '../../constants/categories'
+import Skeleton from '../../components/ui/Skeleton'
+import { useCategories } from '../../api/queries'
 import SettingsSection from './components/SettingsSection'
 
 const THEMES = ['Clair', 'Sombre', 'Automatique'] as const
@@ -16,6 +17,7 @@ export default function Settings() {
   const [connectionOk, setConnectionOk] = useState<boolean | null>(null)
   const [theme, setTheme] = useState<Theme>('Clair')
   const [autoCategorize, setAutoCategorize] = useState(true)
+  const { data: categories = [], isLoading: categoriesLoading, error: categoriesError } = useCategories()
 
   // Mocked connection test until the real n8n webhook exists.
   const testConnection = () => setConnectionOk(sheetId.trim().length > 0)
@@ -45,11 +47,15 @@ export default function Settings() {
         </Field>
       </SettingsSection>
 
-      <SettingsSection title="Catégories" description="Utilisées pour la répartition sur l'accueil.">
+      <SettingsSection title="Catégories" description="Celles de votre Google Sheet, utilisées pour la répartition sur l'accueil.">
+        {categoriesError && <p role="alert" className="text-[13px] text-err-ink">{categoriesError.message}</p>}
         <div className="flex flex-wrap gap-2">
-          {CATEGORIES.map((c) => (
+          {categoriesLoading &&
+            [0, 1, 2, 3, 4].map((row) => <Skeleton key={row} className="h-8 w-28 rounded-full" />)}
+          {categories.map((c) => (
             <span key={c.id} className="inline-flex items-center gap-2 rounded-full border border-line bg-white px-3 py-1.5 text-sm">
               <i className="size-2.5 rounded-full" style={{ background: c.color }} />
+              {c.emoji && <span aria-hidden="true">{c.emoji}</span>}
               {c.name}
             </span>
           ))}

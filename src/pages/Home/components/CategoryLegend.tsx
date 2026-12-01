@@ -14,12 +14,14 @@ interface Props {
   loading?: boolean
 }
 
+const SKELETON_ROWS = [0, 1, 2, 3, 4]
+
 export default function CategoryLegend({ parts, total, loading = false }: Props) {
   if (loading) {
     return (
       <div>
-        {parts.map((p) => (
-          <div key={p.id} className="flex items-center gap-2.5 border-t border-mint py-1.5">
+        {SKELETON_ROWS.map((row) => (
+          <div key={row} className="flex items-center gap-2.5 border-t border-mint py-1.5">
             <Skeleton className="size-3 shrink-0" />
             <Skeleton className="h-4 w-24" />
             <Skeleton className="ml-auto h-4 w-20" />

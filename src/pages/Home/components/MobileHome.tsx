@@ -14,15 +14,19 @@ import ExpenseList from './ExpenseList'
 // recent expenses, and a floating button to add an expense.
 export default function MobileHome() {
   const [addOpen, setAddOpen] = useState(false)
+  // Defaults to the whole current month, first to last day (local time).
   const [from, setFrom] = useState(() => {
-    const start = new Date()
-    start.setDate(1)
-    return localIso(start)
+    const today = new Date()
+    return localIso(new Date(today.getFullYear(), today.getMonth(), 1))
   })
-  const [to, setTo] = useState(() => localIso(new Date()))
+  const [to, setTo] = useState(() => {
+    const today = new Date()
+    return localIso(new Date(today.getFullYear(), today.getMonth() + 1, 0))
+  })
   const { accounts, isLoading: accountsLoading } = useAccounts()
   const { expenses, isLoading: expensesLoading } = useExpenses()
   const breakdown = useCategoryBreakdown(expenses, from, to)
+  const breakdownLoading = expensesLoading || breakdown.isLoading
 
   const mainAccount = accounts.find((a) => a.id === 'main')
 
@@ -58,17 +62,17 @@ export default function MobileHome() {
       <Card className="flex flex-col gap-3">
         <h2 className="text-base font-semibold">Répartition du {formatDay(from)} au {formatDay(to)}</h2>
         <div className="flex flex-col items-center gap-4">
-          <DonutChart parts={breakdown.parts} total={breakdown.total} size={220} loading={expensesLoading} />
+          <DonutChart parts={breakdown.parts} total={breakdown.total} size={220} loading={breakdownLoading} />
           <div className="grid w-full gap-1.5">
-            {expensesLoading &&
-              breakdown.parts.map((p) => (
-                <div key={p.id} className="flex items-center gap-2.5 border-t border-mint py-1.5">
+            {breakdownLoading &&
+              [0, 1, 2, 3, 4].map((row) => (
+                <div key={row} className="flex items-center gap-2.5 border-t border-mint py-1.5">
                   <Skeleton className="size-3 shrink-0" />
                   <Skeleton className="h-3.5 w-24" />
                   <Skeleton className="ml-auto h-3.5 w-20" />
                 </div>
               ))}
-            {!expensesLoading && breakdown.total > 0 && breakdown.parts.map((p) => (
+            {!breakdownLoading && breakdown.total > 0 && breakdown.parts.map((p) => (
               <div key={p.id} className="flex items-center gap-2.5 border-t border-mint py-1.5 text-[13px]">
                 <span className="size-3 shrink-0 rounded" style={{ background: p.color }} />
                 {p.name}

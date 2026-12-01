@@ -6,11 +6,13 @@ export interface Account {
   balance: number
 }
 
-export type CategoryId = 'housing' | 'food' | 'transport' | 'leisure' | 'other'
+// A category is identified by its raw label in the sheet, emoji included (e.g. "🔎Divers").
+export type CategoryId = string
 
 export interface Category {
   id: CategoryId
-  name: string
+  name: string // label without the emoji, e.g. "Divers"
+  emoji: string // may be empty
   color: string
 }
 
@@ -27,14 +29,17 @@ export interface Expense {
 
 export type NewExpense = Omit<Expense, 'id'>
 
-export type WorkflowStatus = 'ok' | 'error' | 'paused'
+// Result of the automation's last run; null if the API gives none (e.g. never run).
+export type AutomationStatus = 'success' | 'error'
 
-export interface Workflow {
-  id: string
-  name: string
+// An n8n automation: it can only be read and switched on or off from the app.
+export interface Automation {
+  id: number
+  name: string // technical name, e.g. "monthly-expenses"
+  label: string // display name
   description: string
-  active: boolean
-  trigger: string
-  lastRun: string
-  status: WorkflowStatus
+  enabled: boolean
+  status: AutomationStatus | null
+  createdAt: string // ISO date-time
+  updatedAt: string // ISO date-time
 }

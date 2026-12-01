@@ -3,9 +3,9 @@ import Button from '../ui/Button'
 import Checkbox from '../ui/Checkbox'
 import Field, { inputClass } from '../ui/Field'
 import ToggleGroup from '../ui/ToggleGroup'
-import { useCreateExpense } from '../../api/queries'
+import { useCategories, useCreateExpense } from '../../api/queries'
 import { useAccounts } from '../../context/AccountsContext'
-import { AUTO_CATEGORY_LABEL, CATEGORIES } from '../../constants/categories'
+import { AUTO_CATEGORY_LABEL, getCategoryName } from '../../constants/categories'
 import type { AccountId, CategoryId, NewExpense } from '../../types'
 import { todayIso } from '../../utils/format'
 
@@ -43,6 +43,7 @@ const emptyForm = (account: AccountId): FormState => ({
 
 export default function ExpenseForm({ defaultAccount, onSuccess, onCancel }: Props) {
   const { accounts } = useAccounts()
+  const { data: categories = [] } = useCategories()
   const [form, setForm] = useState<FormState>(() => emptyForm(defaultAccount))
   const [validationError, setValidationError] = useState<string | null>(null)
   const createExpense = useCreateExpense()
@@ -99,8 +100,8 @@ export default function ExpenseForm({ defaultAccount, onSuccess, onCancel }: Pro
       <Field label="Catégorie">
         <select className={inputClass} value={form.category} onChange={(e) => update('category', e.target.value as CategoryChoice)}>
           <option value="auto">{AUTO_CATEGORY_LABEL}</option>
-          {CATEGORIES.map((c) => (
-            <option key={c.id} value={c.id}>{c.name}</option>
+          {categories.map((c) => (
+            <option key={c.id} value={c.id}>{getCategoryName(c.id)}</option>
           ))}
         </select>
       </Field>

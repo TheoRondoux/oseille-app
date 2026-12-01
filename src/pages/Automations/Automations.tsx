@@ -1,34 +1,35 @@
-import Button from '../../components/ui/Button'
 import PageHeader from '../../components/PageHeader'
-import { useSetWorkflowActive, useWorkflows } from '../../api/queries'
-import type { Workflow } from '../../types'
-import NewWorkflowCard from './components/NewWorkflowCard'
-import WorkflowCard, { WorkflowCardSkeleton } from './components/WorkflowCard'
+import { useAutomations, useSetAutomationEnabled } from '../../api/queries'
+import AutomationCard, { AutomationCardSkeleton } from './components/AutomationCard'
 
+// Automations are managed in n8n: the app only lists them and switches them on or off.
 export default function Automations() {
-  const { data: workflows = [], isLoading, error } = useWorkflows()
-  const setActive = useSetWorkflowActive()
+  const { data: automations = [], isLoading, error } = useAutomations()
+  const setEnabled = useSetAutomationEnabled()
 
-  const handleToggle = (workflow: Workflow) =>
-    setActive.mutate({ id: workflow.id, active: !workflow.active })
+  const pendingId = setEnabled.isPending ? setEnabled.variables?.id : undefined
+  const errorMessage = error?.message ?? setEnabled.error?.message
 
   return (
     <>
-      <PageHeader
-        title="Automatisations"
-        subtitle="Les workflows n8n qui agissent sur votre Google Sheet."
-        actions={<Button>Nouvelle automatisation</Button>}
-      />
+      <PageHeader title="Automatisations" subtitle="Les workflows n8n qui agissent sur votre Google Sheet." />
 
-      {error && <p role="alert" className="text-[13px] text-err-ink">{error.message}</p>}
+      {errorMessage && <p role="alert" className="text-[13px] text-err-ink">{errorMessage}</p>}
 
       <section className="grid grid-cols-2 gap-4 max-md:grid-cols-1">
-        {isLoading && <WorkflowCardSkeleton />}
-        {isLoading && <WorkflowCardSkeleton />}
-        {workflows.map((wf) => (
-          <WorkflowCard key={wf.id} workflow={wf} onToggle={() => handleToggle(wf)} />
+        {isLoading && <AutomationCardSkeleton />}
+        {isLoading && <AutomationCardSkeleton />}
+        {automations.map((automation) => (
+          <AutomationCard
+            key={automation.id}
+            automation={automation}
+            disabled={pendingId === automation.id}
+            onToggle={() => setEnabled.mutate({ id: automation.id, enabled: !automation.enabled })}
+          />
         ))}
-        <NewWorkflowCard />
+        {!isLoading && !error && automations.length === 0 && (
+          <p className="text-sm text-ink-soft">Aucune automatisation pour le moment.</p>
+        )}
       </section>
     </>
   )

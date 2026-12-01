@@ -6,7 +6,7 @@ export interface SpendingLine {
   id?: number // stable id from the sheet; position is used only if it is missing
   date: string // French long date, e.g. "1 février 2027"
   libelle: string
-  category: string // may carry an emoji, e.g. "🔎Divers"
+  category: string | null // may carry an emoji, e.g. "🔎Divers"
   debit: number
   credit: number
   checked: boolean // matches the bank statement
@@ -29,14 +29,6 @@ const MONTHS: Record<string, string> = {
   decembre: '12',
 }
 
-const CATEGORY_BY_LABEL: Record<string, CategoryId> = {
-  logement: 'housing',
-  alimentation: 'food',
-  transport: 'transport',
-  loisirs: 'leisure',
-  divers: 'other',
-}
-
 // "1 février 2027" or "1er février 2027" -> "2027-02-01"
 export function parseFrenchDate(raw: string): string {
   const normalized = raw.normalize('NFD').replace(COMBINING_MARKS, '').toLowerCase().trim()
@@ -46,10 +38,10 @@ export function parseFrenchDate(raw: string): string {
   return `${match[3]}-${month}-${match[1].padStart(2, '0')}`
 }
 
-// "🔎Divers" -> "other". Unknown labels fall back to "other" so they still show up in the app.
-export function parseCategory(raw: string): CategoryId {
-  const label = raw.replace(/[^\p{L}\s]/gu, '').normalize('NFD').replace(COMBINING_MARKS, '').trim().toLowerCase()
-  return CATEGORY_BY_LABEL[label] ?? 'other'
+// The raw label is the category id (same format as GET /categories). An empty cell means no category.
+export function parseCategory(raw: string | null | undefined): CategoryId | null {
+  const label = raw?.trim()
+  return label ? label : null
 }
 
 // The API has no account per line yet: every line is treated as the main account (temporary).

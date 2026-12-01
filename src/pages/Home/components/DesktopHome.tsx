@@ -39,6 +39,7 @@ export default function DesktopHome() {
   const { expenses, isLoading: expensesLoading } = useExpenses()
   const { from, to } = periodRange(period)
   const breakdown = useCategoryBreakdown(expenses, from, to)
+  const breakdownLoading = expensesLoading || breakdown.isLoading
 
   const mainAccount = accounts.find((a) => a.id === 'main')
   const savingsAccount = accounts.find((a) => a.id === 'savings')
@@ -89,9 +90,9 @@ export default function DesktopHome() {
 
         <Card>
           <h2 className="mb-3 text-lg font-semibold">Répartition du {formatDay(from)} au {formatDay(to)}</h2>
-          <DonutChart parts={breakdown.parts} total={breakdown.total} size={280} loading={expensesLoading} />
-          {(expensesLoading || breakdown.total > 0) && (
-            <CategoryLegend parts={breakdown.parts} total={breakdown.total} loading={expensesLoading} />
+          <DonutChart parts={breakdown.parts} total={breakdown.total} size={280} loading={breakdownLoading} />
+          {(breakdownLoading || breakdown.total > 0) && (
+            <CategoryLegend parts={breakdown.parts} total={breakdown.total} loading={breakdownLoading} />
           )}
         </Card>
       </section>
