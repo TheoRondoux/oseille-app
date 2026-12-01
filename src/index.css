@@ -48,7 +48,7 @@
     to { transform: translateY(0); }
   }
   @keyframes sheet-out {
-    from { transform: translateY(0); }
+    from { transform: translateY(var(--sheet-offset, 0px)); }
     to { transform: translateY(100%); }
   }
   @keyframes page-in {
