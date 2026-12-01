@@ -4,6 +4,7 @@ dist
 .DS_Store
 .idea
 .vscode
+.claude
 
 # Environment files: may contain real URLs or credentials
 .env
