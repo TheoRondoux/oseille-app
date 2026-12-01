@@ -40,7 +40,7 @@ export default function MobileHome() {
         </div>
       </div>
 
-      <div className="rounded-[18px] bg-brand p-[18px] text-white">
+      <div className="rounded-[18px] bg-[linear-gradient(135deg,#15803D_0%,#15803D_45%,#A3E635_100%)] p-[18px] text-white">
         <div className="text-[13px] text-[#dcfce7]">Compte principal · au 1 déc.</div>
         <div className="my-1 font-display text-[34px] font-semibold">{mainAccount ? formatEur(mainAccount.balance) : '—'}</div>
       </div>
@@ -67,7 +67,7 @@ export default function MobileHome() {
       <button
         type="button"
         onClick={() => setAddOpen(true)}
-        className="fixed right-5 bottom-[100px] z-20 cursor-pointer rounded-full bg-brand px-5 py-3.5 font-semibold text-white shadow-lg"
+        className="fixed right-5 bottom-[100px] z-20 cursor-pointer rounded-full bg-[linear-gradient(135deg,#15803D_0%,#15803D_45%,#A3E635_100%)] px-5 py-3.5 font-semibold text-white shadow-lg"
       >
         + Dépense
       </button>
