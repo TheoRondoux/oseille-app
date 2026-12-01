@@ -5,7 +5,7 @@ import tailwindcss from '@tailwindcss/vite'
 // Local dev: /api is proxied to n8n by Vite, the same way nginx does it in Docker.
 // The credentials are read from .env here, on the server side: Vite never bundles them.
 export default defineConfig(({ mode }) => {
-  const env = loadEnv(mode, process.cwd(), '')
+  const env = loadEnv(mode, '.', '')
 
   return {
     plugins: [react(), tailwindcss()],
