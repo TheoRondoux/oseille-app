@@ -8,7 +8,7 @@ interface Option<T extends string> {
 interface Props<T extends string> {
   label: string // group aria-label
   options: Option<T>[]
-  value: T
+  value: T | null // null = no option selected
   onChange: (value: T) => void
   variant?: 'segment' | 'pill'
 }

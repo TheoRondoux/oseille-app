@@ -1,5 +1,6 @@
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import Nav from './components/Nav/Nav'
+import SplashScreen from './components/SplashScreen'
 import Home from './pages/Home'
 import Accounts from './pages/Accounts'
 import Automations from './pages/Automations'
@@ -10,6 +11,7 @@ export default function App() {
 
   return (
     <div className="flex min-h-screen max-md:flex-col">
+      <SplashScreen />
       <Nav />
       <main className="flex min-w-0 flex-1 flex-col gap-6 px-10 py-8 max-md:px-4 max-md:pb-[calc(7rem+env(safe-area-inset-bottom))] max-md:pt-5">
         {/* Keyed by path so each page replays its entrance animation on navigation. */}

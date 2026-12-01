@@ -39,7 +39,7 @@ export default function ExpenseTable({ expenses, onToggleReconciled, emptyMessag
             <tr key={e.id} className="border-b border-mint">
               <td className="whitespace-nowrap px-2 py-3">{formatDay(e.date)}</td>
               <td className="px-2 py-3">{e.label}</td>
-              <td className="px-2 py-3 text-ink-soft">
+              <td className="whitespace-nowrap px-2 py-3 text-ink-soft">
                 {getCategoryName(e.category)}
                 {e.automated && ' · auto'}
               </td>

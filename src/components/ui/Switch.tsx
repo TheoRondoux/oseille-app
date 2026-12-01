@@ -3,16 +3,18 @@ interface Props {
   onChange: () => void
   labelOn: string
   labelOff: string
+  disabled?: boolean
 }
 
-export default function Switch({ checked, onChange, labelOn, labelOff }: Props) {
+export default function Switch({ checked, onChange, labelOn, labelOff, disabled = false }: Props) {
   return (
     <button
       type="button"
       role="switch"
       aria-checked={checked}
       onClick={onChange}
-      className="flex cursor-pointer items-center gap-2 text-[13px] font-semibold text-ink"
+      disabled={disabled}
+      className="flex cursor-pointer items-center gap-2 text-[13px] font-semibold text-ink disabled:cursor-wait disabled:opacity-60"
     >
       <span
         aria-hidden="true"
