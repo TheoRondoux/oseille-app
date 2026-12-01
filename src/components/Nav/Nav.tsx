@@ -22,7 +22,7 @@ export default function Nav() {
           end={item.to === '/'}
           className={({ isActive }) =>
             `flex items-center gap-2.5 rounded-[10px] px-3 py-2.5 font-medium max-md:flex-1 max-md:flex-col max-md:justify-center max-md:px-1 max-md:py-2 max-md:text-xs ${
-              isActive ? 'bg-brand text-white' : 'text-line'
+              isActive ? 'bg-[linear-gradient(135deg,#15803D_0%,#15803D_45%,#A3E635_100%)] text-white' : 'text-line'
             }`
           }
         >
