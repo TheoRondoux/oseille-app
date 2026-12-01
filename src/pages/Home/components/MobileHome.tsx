@@ -47,13 +47,15 @@ export default function MobileHome() {
 
       <Card className="flex flex-col gap-3">
         <h2 className="text-base font-semibold">Répartition du 1 nov. au 1 déc.</h2>
-        <div className="flex items-center gap-3.5">
-          <DonutChart parts={breakdown.parts} total={breakdown.total} size={120} />
-          <div className="grid flex-1 gap-1.5">
+        <div className="flex flex-col items-center gap-4">
+          <DonutChart parts={breakdown.parts} total={breakdown.total} size={220} />
+          <div className="grid w-full gap-1.5">
             {breakdown.parts.map((p) => (
-              <div key={p.id} className="flex items-center gap-2 text-[13px]">
-                <span className="size-2.5 shrink-0 rounded-[3px]" style={{ background: p.color }} />
-                {p.name} {breakdown.total ? Math.round((p.value / breakdown.total) * 100) : 0} %
+              <div key={p.id} className="flex items-center gap-2.5 border-t border-mint py-1.5 text-[13px]">
+                <span className="size-3 shrink-0 rounded" style={{ background: p.color }} />
+                {p.name}
+                <span className="ml-auto text-ink-soft">{breakdown.total ? Math.round((p.value / breakdown.total) * 100) : 0} %</span>
+                <b className="min-w-20 text-right">{formatEur(p.value)}</b>
               </div>
             ))}
           </div>
