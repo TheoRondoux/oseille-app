@@ -43,6 +43,7 @@ export default function MobileHome() {
       <div className="rounded-[18px] bg-brand p-[18px] text-white">
         <div className="text-[13px] text-[#dcfce7]">Compte principal · au 1 déc.</div>
         <div className="my-1 font-display text-[34px] font-semibold">{mainAccount ? formatEur(mainAccount.balance) : '—'}</div>
+        <div className="text-[13px] text-[#dcfce7]">Dépensé ce mois : {formatEur(breakdown.total)}</div>
       </div>
 
       <Card className="flex flex-col gap-3">
