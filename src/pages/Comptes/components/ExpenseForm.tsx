@@ -1,0 +1,105 @@
+import { useState, type FormEvent } from 'react'
+import Button from '../../../components/ui/Button'
+import Checkbox from '../../../components/ui/Checkbox'
+import Field, { inputClass } from '../../../components/ui/Field'
+import { useCreateExpense } from '../../../api/queries'
+import { CATEGORIES } from '../../../constants/categories'
+import type { Account, AccountId, CategoryId, NewExpense } from '../../../types'
+import { todayIso } from '../../../utils/format'
+
+interface Props {
+  accounts: Account[]
+  defaultAccount: AccountId
+}
+
+interface FormState {
+  label: string
+  amount: string
+  category: CategoryId
+  date: string
+  account: AccountId
+  visibleInBank: boolean
+}
+
+const emptyForm = (account: AccountId): FormState => ({
+  label: '',
+  amount: '',
+  category: 'alimentation',
+  date: todayIso(),
+  account,
+  visibleInBank: false,
+})
+
+export default function ExpenseForm({ accounts, defaultAccount }: Props) {
+  const [form, setForm] = useState<FormState>(() => emptyForm(defaultAccount))
+  const [validationError, setValidationError] = useState<string | null>(null)
+  const createExpense = useCreateExpense()
+
+  const update = <K extends keyof FormState>(key: K, value: FormState[K]) =>
+    setForm((prev) => ({ ...prev, [key]: value }))
+
+  function handleSubmit(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault()
+    const amount = Number.parseFloat(form.amount.replace(',', '.'))
+    if (!form.label.trim() || Number.isNaN(amount)) {
+      setValidationError('Libellé et montant sont requis.')
+      return
+    }
+    setValidationError(null)
+
+    const payload: NewExpense = {
+      label: form.label.trim(),
+      amount: -Math.abs(amount),
+      category: form.category,
+      date: form.date,
+      account: form.account,
+      reconciled: form.visibleInBank,
+      automated: false,
+    }
+    createExpense.mutate(payload, {
+      onSuccess: () => setForm(emptyForm(defaultAccount)),
+    })
+  }
+
+  const errorMessage = validationError ?? (createExpense.error ? createExpense.error.message : null)
+
+  return (
+    <form className="flex flex-col gap-3.5" onSubmit={handleSubmit}>
+      <Field label="Libellé">
+        <input className={inputClass} type="text" placeholder="Ex. Pharmacie" value={form.label} onChange={(e) => update('label', e.target.value)} />
+      </Field>
+      <Field label="Montant">
+        <input className={inputClass} type="text" inputMode="decimal" placeholder="0,00 €" value={form.amount} onChange={(e) => update('amount', e.target.value)} />
+      </Field>
+      <Field label="Catégorie">
+        <select className={inputClass} value={form.category} onChange={(e) => update('category', e.target.value as CategoryId)}>
+          {CATEGORIES.map((c) => (
+            <option key={c.id} value={c.id}>{c.name}</option>
+          ))}
+        </select>
+      </Field>
+      <Field label="Date">
+        <input className={inputClass} type="date" value={form.date} onChange={(e) => update('date', e.target.value)} />
+      </Field>
+      <Field label="Compte">
+        <select className={inputClass} value={form.account} onChange={(e) => update('account', e.target.value as AccountId)}>
+          {accounts.map((a) => (
+            <option key={a.id} value={a.id}>{a.name}</option>
+          ))}
+        </select>
+      </Field>
+      <Checkbox checked={form.visibleInBank} onChange={(v) => update('visibleInBank', v)}>
+        Déjà visible dans ma banque
+      </Checkbox>
+
+      {errorMessage && <p role="alert" className="text-[13px] text-err-ink">{errorMessage}</p>}
+
+      <Button type="submit" disabled={createExpense.isPending}>
+        {createExpense.isPending ? 'Enregistrement…' : 'Enregistrer la dépense'}
+      </Button>
+      <Button variant="ghost" onClick={() => setForm(emptyForm(defaultAccount))}>
+        Annuler
+      </Button>
+    </form>
+  )
+}
