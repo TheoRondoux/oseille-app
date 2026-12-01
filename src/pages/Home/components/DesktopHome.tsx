@@ -69,7 +69,7 @@ export default function DesktopHome() {
 
         <Card>
           <h2 className="mb-3 text-lg font-semibold">Répartition du 1 nov. au 1 déc.</h2>
-          <DonutChart parts={breakdown.parts} total={breakdown.total} />
+          <DonutChart parts={breakdown.parts} total={breakdown.total} size={280} />
           <CategoryLegend parts={breakdown.parts} total={breakdown.total} />
         </Card>
       </section>
