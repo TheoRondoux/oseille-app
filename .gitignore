@@ -2,6 +2,8 @@ node_modules
 dist
 *.log
 .DS_Store
+.idea
+.vscode
 
 # Environment files: may contain real URLs or credentials
 .env
