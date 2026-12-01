@@ -69,7 +69,7 @@ export default function MobileHome() {
         onClick={() => setAddOpen(true)}
         className="fixed right-5 bottom-[100px] z-20 cursor-pointer rounded-full bg-[linear-gradient(135deg,#15803D_0%,#15803D_45%,#A3E635_100%)] px-5 py-3.5 font-semibold text-white shadow-lg"
       >
-        + Dépense
+        + Mouvement
       </button>
 
       <AddExpenseDialog open={addOpen} onClose={() => setAddOpen(false)} defaultAccount="main" />

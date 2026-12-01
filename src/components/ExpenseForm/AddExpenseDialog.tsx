@@ -11,7 +11,7 @@ interface Props {
 // "Add expense" flow: bottom sheet on mobile, modal on desktop.
 export default function AddExpenseDialog({ open, onClose, defaultAccount }: Props) {
   return (
-    <ResponsiveDialog open={open} title="Nouvelle dépense" onClose={onClose}>
+    <ResponsiveDialog open={open} title="Nouveau mouvement" onClose={onClose}>
       <ExpenseForm defaultAccount={defaultAccount} onSuccess={onClose} onCancel={onClose} />
     </ResponsiveDialog>
   )

@@ -52,7 +52,7 @@ export default function Accounts() {
               value={accountId}
               onChange={setAccountId}
             />
-            <Button onClick={() => setAddOpen(true)}>Ajouter une dépense</Button>
+            <Button onClick={() => setAddOpen(true)}>Ajouter un mouvement</Button>
           </div>
         }
       />

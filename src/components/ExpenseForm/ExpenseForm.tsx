@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react'
 import Button from '../ui/Button'
 import Checkbox from '../ui/Checkbox'
 import Field, { inputClass } from '../ui/Field'
+import ToggleGroup from '../ui/ToggleGroup'
 import { useAccounts, useCreateExpense } from '../../api/queries'
 import { AUTO_CATEGORY_LABEL, CATEGORIES } from '../../constants/categories'
 import type { AccountId, CategoryId, NewExpense } from '../../types'
@@ -16,8 +17,12 @@ interface Props {
 // 'auto' means the user did not pick a category: it is saved as null.
 type CategoryChoice = CategoryId | 'auto'
 
+// A movement is either a debit (money out) or a credit (money in).
+type Direction = 'debit' | 'credit'
+
 interface FormState {
   label: string
+  direction: Direction
   amount: string
   category: CategoryChoice
   date: string
@@ -27,6 +32,7 @@ interface FormState {
 
 const emptyForm = (account: AccountId): FormState => ({
   label: '',
+  direction: 'debit',
   amount: '',
   category: 'auto',
   date: todayIso(),
@@ -54,7 +60,8 @@ export default function ExpenseForm({ defaultAccount, onSuccess, onCancel }: Pro
 
     const payload: NewExpense = {
       label: form.label.trim(),
-      amount: -Math.abs(amount), // expenses are stored as negative amounts
+      // Debits are stored as negative amounts, credits as positive ones.
+      amount: form.direction === 'debit' ? -Math.abs(amount) : Math.abs(amount),
       category: form.category === 'auto' ? null : form.category,
       date: form.date,
       account: form.account,
@@ -76,6 +83,15 @@ export default function ExpenseForm({ defaultAccount, onSuccess, onCancel }: Pro
       <Field label="Libellé">
         <input className={inputClass} type="text" placeholder="Ex. Pharmacie" value={form.label} onChange={(e) => update('label', e.target.value)} />
       </Field>
+      <ToggleGroup
+        label="Sens du mouvement"
+        value={form.direction}
+        onChange={(value) => update('direction', value)}
+        options={[
+          { value: 'debit', label: 'Débit' },
+          { value: 'credit', label: 'Crédit' },
+        ]}
+      />
       <Field label="Montant">
         <input className={inputClass} type="text" inputMode="decimal" placeholder="0,00 €" value={form.amount} onChange={(e) => update('amount', e.target.value)} />
       </Field>
@@ -104,7 +120,7 @@ export default function ExpenseForm({ defaultAccount, onSuccess, onCancel }: Pro
       {errorMessage && <p role="alert" className="text-[13px] text-err-ink">{errorMessage}</p>}
 
       <Button type="submit" disabled={createExpense.isPending}>
-        {createExpense.isPending ? 'Enregistrement…' : 'Enregistrer la dépense'}
+        {createExpense.isPending ? 'Enregistrement…' : 'Enregistrer le mouvement'}
       </Button>
       {onCancel && (
         <Button variant="ghost" onClick={onCancel}>

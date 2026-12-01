@@ -31,7 +31,7 @@ export default function DesktopHome() {
       <PageHeader
         eyebrow="1 décembre 2026"
         title="Bonjour"
-        actions={<Button onClick={() => setAddOpen(true)}>Ajouter une dépense</Button>}
+        actions={<Button onClick={() => setAddOpen(true)}>Ajouter un mouvement</Button>}
       />
 
       <Card className="flex">
@@ -48,7 +48,7 @@ export default function DesktopHome() {
         <KpiCard
           label="Compte principal · au 1 déc."
           value={mainAccount ? formatEur(mainAccount.balance) : '—'}
-          note={toReconcileCount > 0 ? `${toReconcileCount} dépenses à pointer` : undefined}
+          note={toReconcileCount > 0 ? `${toReconcileCount} mouvements à pointer` : undefined}
           noteTone="warn"
         />
         <KpiCard

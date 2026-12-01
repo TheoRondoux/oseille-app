@@ -13,7 +13,7 @@ export default function ExpenseList({ expenses }: Props) {
   return (
     <Card>
       <div className="mb-3 flex items-center justify-between">
-        <h2 className="text-lg font-semibold">Dernières dépenses</h2>
+        <h2 className="text-lg font-semibold">Derniers mouvements</h2>
         <Link className="text-ink-soft" to="/accounts">
           Tout voir
         </Link>
