@@ -27,15 +27,15 @@ export default function MobileHome() {
         <h1 className="font-display text-[28px] font-semibold">Bonjour</h1>
       </header>
 
-      <div className="flex gap-2">
-        <div className="min-w-0 flex-1">
+      <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-2">
+        <div className="min-w-0 overflow-hidden">
           <Field label="Du">
-            <input className={`${inputClass} min-w-0 text-sm`} type="date" value={from} onChange={(e) => setFrom(e.target.value)} />
+            <input className={`${inputClass} w-full min-w-0 appearance-none px-2.5 text-sm`} type="date" value={from} onChange={(e) => setFrom(e.target.value)} />
           </Field>
         </div>
-        <div className="min-w-0 flex-1">
+        <div className="min-w-0 overflow-hidden">
           <Field label="Au">
-            <input className={`${inputClass} min-w-0 text-sm`} type="date" value={to} onChange={(e) => setTo(e.target.value)} />
+            <input className={`${inputClass} w-full min-w-0 appearance-none px-2.5 text-sm`} type="date" value={to} onChange={(e) => setTo(e.target.value)} />
           </Field>
         </div>
       </div>
