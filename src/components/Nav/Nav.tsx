@@ -14,7 +14,7 @@ export default function Nav() {
       aria-label="Navigation principale"
       className="flex w-[232px] shrink-0 flex-col gap-1 bg-nav px-4 py-7 max-md:fixed max-md:inset-x-0 max-md:bottom-0 max-md:z-10 max-md:w-auto max-md:flex-row max-md:justify-around max-md:p-2"
     >
-      <div className="px-3 pb-6 font-display text-[26px] text-white max-md:hidden">Oseille</div>
+      <img src="/logo-oseille-fond-sombre.svg" alt="Oseille" className="mb-6 w-full px-3 max-md:hidden" />
       {ITEMS.map((item) => (
         <NavLink
           key={item.to}
