@@ -1,14 +1,28 @@
 const eur = new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR' })
 const dayMonth = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'short' })
+const dayMonthYear = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' })
 
 export function formatEur(value: number): string {
   return eur.format(value)
 }
 
+// "6 déc." for the current year, "6 déc. 2025" / "6 janv. 2027" for any other year.
 export function formatDay(isoDate: string): string {
-  return dayMonth.format(new Date(isoDate))
+  const date = new Date(isoDate)
+  const isOtherYear = Number(isoDate.slice(0, 4)) !== new Date().getFullYear()
+  return (isOtherYear ? dayMonthYear : dayMonth).format(date)
 }
 
 export function todayIso(): string {
   return new Date().toISOString().slice(0, 10)
+}
+
+// A Date as "yyyy-mm-dd" in local time.
+export function localIso(date: Date): string {
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`
+}
+
+// Current month as "yyyy-mm", in local time (toISOString would use UTC and be off around midnight).
+export function currentMonthIso(now: Date = new Date()): string {
+  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`
 }

@@ -2,18 +2,23 @@ import { useMemo, useState } from 'react'
 import AddExpenseDialog from '../../components/ExpenseForm/AddExpenseDialog'
 import Button from '../../components/ui/Button'
 import Card from '../../components/ui/Card'
+import Field, { inputClass } from '../../components/ui/Field'
 import Pagination from '../../components/ui/Pagination'
 import Stat from '../../components/ui/Stat'
 import ToggleGroup from '../../components/ui/ToggleGroup'
 import PageHeader from '../../components/PageHeader'
-import { useAccounts, useExpenses, useSetExpenseReconciled } from '../../api/queries'
+import { useSetExpenseReconciled } from '../../api/queries'
+import { useExpenses } from '../../context/ExpensesContext'
+import { useAccounts } from '../../context/AccountsContext'
 import type { AccountId, Expense } from '../../types'
-import { formatEur } from '../../utils/format'
-import ExpenseTable from './components/ExpenseTable'
+import { currentMonthIso, formatEur } from '../../utils/format'
+import Skeleton from '../../components/ui/Skeleton'
+import ExpenseTable, { ExpenseTableSkeleton } from './components/ExpenseTable'
 
 type Filter = 'all' | 'toReconcile' | 'reconciled'
 
-const PAGE_SIZE = 10
+const PAGE_SIZES = [10, 20, 50, 100]
+const DEFAULT_PAGE_SIZE = 20
 
 const FILTERS: { value: Filter; label: string }[] = [
   { value: 'all', label: 'Toutes' },
@@ -21,25 +26,50 @@ const FILTERS: { value: Filter; label: string }[] = [
   { value: 'reconciled', label: 'Pointées' },
 ]
 
+// Lowercase without accents, so "cheque" finds "Chèques".
+function normalizeText(value: string): string {
+  return value.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim()
+}
+
 export default function Accounts() {
   const [accountId, setAccountId] = useState<AccountId>('main')
   const [filter, setFilter] = useState<Filter>('all')
   const [page, setPage] = useState(1)
+  const [pageSize, setPageSize] = useState(DEFAULT_PAGE_SIZE)
+  const [search, setSearch] = useState('')
+  const [from, setFrom] = useState('')
+  const [to, setTo] = useState('')
   const [addOpen, setAddOpen] = useState(false)
 
-  const { data: accounts = [] } = useAccounts()
-  const { data: expenses = [], isLoading } = useExpenses(accountId)
+  const { accounts, isLoading: accountsLoading } = useAccounts()
+  const { expenses: allExpenses, isLoading } = useExpenses()
+  const expenses = useMemo(() => allExpenses.filter((e) => e.account === accountId), [allExpenses, accountId])
   const setReconciled = useSetExpenseReconciled()
 
   const account = accounts.find((a) => a.id === accountId)
-  const spentThisMonth = expenses.filter((e) => e.amount < 0).reduce((sum, e) => sum + Math.abs(e.amount), 0)
+  const thisMonth = currentMonthIso()
+  const spentThisMonth = expenses
+    .filter((e) => e.amount < 0 && e.date.startsWith(thisMonth))
+    .reduce((sum, e) => sum + Math.abs(e.amount), 0)
   const toReconcileCount = expenses.filter((e) => !e.reconciled).length
 
   const visibleExpenses = useMemo(() => {
-    if (filter === 'toReconcile') return expenses.filter((e) => !e.reconciled)
-    if (filter === 'reconciled') return expenses.filter((e) => e.reconciled)
-    return expenses
-  }, [expenses, filter])
+    const query = normalizeText(search)
+    const amountQuery = query.replace(',', '.')
+    return expenses.filter((e) => {
+      if (filter === 'toReconcile' && e.reconciled) return false
+      if (filter === 'reconciled' && !e.reconciled) return false
+      if (from && e.date < from) return false
+      if (to && e.date > to) return false
+      if (!query) return true
+      const abs = Math.abs(e.amount)
+      return (
+        normalizeText(e.label).includes(query) ||
+        String(abs).includes(amountQuery) ||
+        abs.toFixed(2).includes(amountQuery)
+      )
+    })
+  }, [expenses, filter, search, from, to])
 
   // Changing the account or the filter starts again from the first page.
   const changeAccount = (id: AccountId) => {
@@ -51,9 +81,34 @@ export default function Accounts() {
     setPage(1)
   }
 
-  const pageCount = Math.max(1, Math.ceil(visibleExpenses.length / PAGE_SIZE))
+  const changeSearch = (value: string) => {
+    setSearch(value)
+    setPage(1)
+  }
+  const changeFrom = (value: string) => {
+    setFrom(value)
+    setPage(1)
+  }
+  const changeTo = (value: string) => {
+    setTo(value)
+    setPage(1)
+  }
+  const hasSearchFilters = search !== '' || from !== '' || to !== ''
+  const resetSearchFilters = () => {
+    setSearch('')
+    setFrom('')
+    setTo('')
+    setPage(1)
+  }
+
+  const changePageSize = (size: number) => {
+    setPageSize(size)
+    setPage(1)
+  }
+
+  const pageCount = Math.max(1, Math.ceil(visibleExpenses.length / pageSize))
   const currentPage = Math.min(page, pageCount)
-  const pageExpenses = visibleExpenses.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE)
+  const pageExpenses = visibleExpenses.slice((currentPage - 1) * pageSize, currentPage * pageSize)
 
   const handleToggleReconciled = (expense: Expense) =>
     setReconciled.mutate({ id: expense.id, reconciled: !expense.reconciled })
@@ -64,12 +119,16 @@ export default function Accounts() {
         title="Comptes"
         actions={
           <div className="flex flex-wrap items-center gap-3">
-            <ToggleGroup
-              label="Choisir le compte"
-              options={accounts.map((a) => ({ value: a.id, label: a.name }))}
-              value={accountId}
-              onChange={changeAccount}
-            />
+            {accountsLoading ? (
+              <Skeleton className="h-10 w-56 rounded-xl" />
+            ) : (
+              <ToggleGroup
+                label="Choisir le compte"
+                options={accounts.map((a) => ({ value: a.id, label: a.name }))}
+                value={accountId}
+                onChange={changeAccount}
+              />
+            )}
             <Button onClick={() => setAddOpen(true)}>Ajouter un mouvement</Button>
           </div>
         }
@@ -77,20 +136,65 @@ export default function Accounts() {
 
       <Card className="flex flex-wrap items-center justify-between gap-4">
         <div className="flex flex-wrap gap-6">
-          <Stat label="Solde" value={account ? formatEur(account.balance) : '—'} />
-          <Stat label="Dépensé ce mois" value={formatEur(spentThisMonth)} />
-          <Stat label="À pointer" value={toReconcileCount} />
+          <Stat label="Solde" value={account ? formatEur(account.balance) : '—'} loading={accountsLoading} />
+          <Stat label="Dépensé ce mois" value={formatEur(spentThisMonth)} loading={isLoading} />
+          <Stat label="À pointer" value={toReconcileCount} loading={isLoading} />
         </div>
         <ToggleGroup variant="pill" label="Filtrer" options={FILTERS} value={filter} onChange={changeFilter} />
+        <div className="flex w-full flex-wrap items-end gap-3 border-t border-line pt-4">
+          <div className="w-full sm:min-w-48 sm:w-auto sm:flex-1">
+            <Field label="Recherche">
+              <input
+                className={inputClass}
+                type="search"
+                placeholder="Libellé ou montant"
+                value={search}
+                onChange={(e) => changeSearch(e.target.value)}
+              />
+            </Field>
+          </div>
+          <div className="grid w-full grid-cols-2 gap-3 sm:flex sm:w-auto">
+            <div className="min-w-0 overflow-hidden sm:overflow-visible">
+              <Field label="Du">
+                <input className={`${inputClass} min-w-0 appearance-none`} type="date" value={from} max={to || undefined} onChange={(e) => changeFrom(e.target.value)} />
+              </Field>
+            </div>
+            <div className="min-w-0 overflow-hidden sm:overflow-visible">
+              <Field label="Au">
+                <input className={`${inputClass} min-w-0 appearance-none`} type="date" value={to} min={from || undefined} onChange={(e) => changeTo(e.target.value)} />
+              </Field>
+            </div>
+          </div>
+          {hasSearchFilters && (
+            <Button variant="ghost" className="max-sm:w-full" onClick={resetSearchFilters}>
+              Effacer
+            </Button>
+          )}
+        </div>
       </Card>
 
       <section>
         {isLoading ? (
-          <Card>Chargement…</Card>
+          <ExpenseTableSkeleton rows={pageSize} />
         ) : (
           <>
-            <ExpenseTable expenses={pageExpenses} onToggleReconciled={handleToggleReconciled} />
-            <Pagination page={currentPage} pageCount={pageCount} onPageChange={setPage} />
+            <ExpenseTable
+              expenses={pageExpenses}
+              onToggleReconciled={handleToggleReconciled}
+              emptyMessage={
+                hasSearchFilters || filter !== 'all'
+                  ? 'Aucun mouvement ne correspond à vos filtres.'
+                  : 'Aucun mouvement pour le moment.'
+              }
+            />
+            <Pagination
+              page={currentPage}
+              pageCount={pageCount}
+              onPageChange={setPage}
+              pageSize={pageSize}
+              pageSizes={PAGE_SIZES}
+              onPageSizeChange={changePageSize}
+            />
           </>
         )}
       </section>

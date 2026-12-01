@@ -1,36 +1,31 @@
-// TanStack Query hooks: the only data entry point for pages and components.
+// TanStack Query hooks for mutations and workflows. Accounts and the movements list live in
+// src/context: they load once and reload only when a movement is added.
 // Components never know whether data comes from mocks or from n8n.
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import type { AccountId, NewExpense } from '../types'
+import { useAccounts } from '../context/AccountsContext'
+import { useExpenses } from '../context/ExpensesContext'
+import type { NewExpense } from '../types'
 import { api } from './n8n'
 
 export const queryKeys = {
-  accounts: ['accounts'] as const,
-  expenses: (account?: AccountId) => ['expenses', account ?? 'all'] as const,
   workflows: ['workflows'] as const,
 }
 
-export function useAccounts() {
-  return useQuery({ queryKey: queryKeys.accounts, queryFn: () => api.getAccounts() })
-}
-
-export function useExpenses(account?: AccountId) {
-  return useQuery({ queryKey: queryKeys.expenses(account), queryFn: () => api.getExpenses(account) })
-}
-
+// Adding a movement changes both the list and the balance: it is the one place that reloads them.
 export function useCreateExpense() {
-  const queryClient = useQueryClient()
+  const { refreshAccounts } = useAccounts()
+  const { refreshExpenses } = useExpenses()
   return useMutation({
     mutationFn: (input: NewExpense) => api.createExpense(input),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['expenses'] }),
+    onSuccess: () => Promise.all([refreshExpenses(), refreshAccounts()]),
   })
 }
 
 export function useSetExpenseReconciled() {
-  const queryClient = useQueryClient()
+  const { patchExpense } = useExpenses()
   return useMutation({
     mutationFn: ({ id, reconciled }: { id: number; reconciled: boolean }) => api.updateExpense(id, { reconciled }),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['expenses'] }),
+    onSuccess: (_updated, { id, reconciled }) => patchExpense(id, { reconciled }),
   })
 }
 

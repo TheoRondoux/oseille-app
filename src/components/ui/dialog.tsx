@@ -1,3 +1,4 @@
+import { IconX } from '@tabler/icons-react'
 import type { ReactNode } from 'react'
 
 // Props shared by the desktop modal and the mobile bottom sheet.
@@ -18,7 +19,7 @@ export function DialogHeader({ title, onClose }: { title: string; onClose: () =>
         aria-label="Fermer"
         className="cursor-pointer rounded-lg px-2 py-1 text-ink-soft hover:bg-mint"
       >
-        ✕
+        <IconX size={20} aria-hidden="true" />
       </button>
     </div>
   )

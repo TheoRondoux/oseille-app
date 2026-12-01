@@ -4,8 +4,9 @@ import Button from '../../../components/ui/Button'
 import Card from '../../../components/ui/Card'
 import ToggleGroup from '../../../components/ui/ToggleGroup'
 import PageHeader from '../../../components/PageHeader'
-import { useAccounts, useExpenses } from '../../../api/queries'
-import { formatEur } from '../../../utils/format'
+import { useExpenses } from '../../../context/ExpensesContext'
+import { useAccounts } from '../../../context/AccountsContext'
+import { formatDay, formatEur, localIso } from '../../../utils/format'
 import { useCategoryBreakdown } from '../useCategoryBreakdown'
 import CategoryLegend from './CategoryLegend'
 import DonutChart from './DonutChart'
@@ -15,12 +16,29 @@ import KpiCard from './KpiCard'
 const PERIODS = ['7 jours', '30 jours', 'Ce mois', 'Cette année'] as const
 type Period = (typeof PERIODS)[number]
 
+// Date range [from, to] (ISO, local time) covered by a period shortcut.
+// The rolling periods end today; "Ce mois" covers the whole month, first to last day.
+function periodRange(period: Period): { from: string; to: string } {
+  const today = new Date()
+  if (period === 'Ce mois') {
+    const first = new Date(today.getFullYear(), today.getMonth(), 1)
+    const last = new Date(today.getFullYear(), today.getMonth() + 1, 0)
+    return { from: localIso(first), to: localIso(last) }
+  }
+  const start = new Date(today)
+  if (period === '7 jours') start.setDate(today.getDate() - 6)
+  else if (period === '30 jours') start.setDate(today.getDate() - 29)
+  else start.setMonth(0, 1)
+  return { from: localIso(start), to: localIso(today) }
+}
+
 export default function DesktopHome() {
   const [period, setPeriod] = useState<Period>('30 jours')
   const [addOpen, setAddOpen] = useState(false)
-  const { data: accounts = [] } = useAccounts()
-  const { data: expenses = [] } = useExpenses()
-  const breakdown = useCategoryBreakdown(expenses)
+  const { accounts, isLoading: accountsLoading } = useAccounts()
+  const { expenses, isLoading: expensesLoading } = useExpenses()
+  const { from, to } = periodRange(period)
+  const breakdown = useCategoryBreakdown(expenses, from, to)
 
   const mainAccount = accounts.find((a) => a.id === 'main')
   const savingsAccount = accounts.find((a) => a.id === 'savings')
@@ -50,27 +68,31 @@ export default function DesktopHome() {
           value={mainAccount ? formatEur(mainAccount.balance) : '—'}
           note={toReconcileCount > 0 ? `${toReconcileCount} mouvements à pointer` : undefined}
           noteTone="warn"
+          loading={accountsLoading}
         />
         <KpiCard
           label="Épargne · au 1 déc."
           value={savingsAccount ? formatEur(savingsAccount.balance) : '—'}
-          note="+150,00 € sur la période"
+          loading={accountsLoading}
         />
         <KpiCard
           label="Solde total · au 1 déc."
           value={mainAccount && savingsAccount ? formatEur(mainAccount.balance + savingsAccount.balance) : '—'}
           note="Dernier pointage : 28 nov."
           noteTone="muted"
+          loading={accountsLoading}
         />
       </section>
 
       <section className="grid grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] gap-4 max-md:grid-cols-1">
-        <ExpenseList expenses={expenses.slice(0, 5)} />
+        <ExpenseList expenses={expenses.slice(0, 5)} loading={expensesLoading} />
 
         <Card>
-          <h2 className="mb-3 text-lg font-semibold">Répartition du 1 nov. au 1 déc.</h2>
-          <DonutChart parts={breakdown.parts} total={breakdown.total} size={280} />
-          <CategoryLegend parts={breakdown.parts} total={breakdown.total} />
+          <h2 className="mb-3 text-lg font-semibold">Répartition du {formatDay(from)} au {formatDay(to)}</h2>
+          <DonutChart parts={breakdown.parts} total={breakdown.total} size={280} loading={expensesLoading} />
+          {(expensesLoading || breakdown.total > 0) && (
+            <CategoryLegend parts={breakdown.parts} total={breakdown.total} loading={expensesLoading} />
+          )}
         </Card>
       </section>
 

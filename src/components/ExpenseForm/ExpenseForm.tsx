@@ -3,7 +3,8 @@ import Button from '../ui/Button'
 import Checkbox from '../ui/Checkbox'
 import Field, { inputClass } from '../ui/Field'
 import ToggleGroup from '../ui/ToggleGroup'
-import { useAccounts, useCreateExpense } from '../../api/queries'
+import { useCreateExpense } from '../../api/queries'
+import { useAccounts } from '../../context/AccountsContext'
 import { AUTO_CATEGORY_LABEL, CATEGORIES } from '../../constants/categories'
 import type { AccountId, CategoryId, NewExpense } from '../../types'
 import { todayIso } from '../../utils/format'
@@ -41,7 +42,7 @@ const emptyForm = (account: AccountId): FormState => ({
 })
 
 export default function ExpenseForm({ defaultAccount, onSuccess, onCancel }: Props) {
-  const { data: accounts = [] } = useAccounts()
+  const { accounts } = useAccounts()
   const [form, setForm] = useState<FormState>(() => emptyForm(defaultAccount))
   const [validationError, setValidationError] = useState<string | null>(null)
   const createExpense = useCreateExpense()
