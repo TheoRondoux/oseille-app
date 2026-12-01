@@ -165,6 +165,8 @@ Ne commite jamais de `.env` ni d'identifiants. Si tu découvres une faille, ne l
 
 Publier une release GitHub construit et pousse l'image `ghcr.io/theorondoux/oseille-app` avec les tags `X.Y.Z`, `X.Y` et `latest` (voir [`docker-publish.yml`](.github/workflows/docker-publish.yml)).
 
+Seul le mainteneur publie les releases. Une fois ta pull request fusionnée, ta modification sera disponible dans l'image Docker à la prochaine release.
+
 ## Licence
 
 Distribué sous licence [MIT](LICENSE).
