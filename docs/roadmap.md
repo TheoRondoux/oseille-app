@@ -26,7 +26,8 @@ C'est l'axe principal du projet. Aujourd'hui, brancher son API demande de conna�
 - [ ] **Écran de configuration** : renseigner et tester la connexion à son API depuis l'app
 - [ ] **Renommer les variables** `OSEILLE_N8N_URL` / `OSEILLE_N8N_AUTH` en `OSEILLE_API_URL` / `OSEILLE_API_AUTH` (avec compatibilité des anciens noms pendant une période de transition)
 - [ ] **Date au format ISO** (`2027-02-01`) dans `GET /spendings`, à la place du français long
-- [ ] **Catégories configurables** plutôt que les cinq catégories figées
+- [ ] **Catégories configurables** via `GET /categories` plutôt que les cinq catégories figées
+- [ ] **Automatisations réelles** via `GET /automatisations` et `PATCH /automatisations/{id}`
 - [ ] **Backends d'exemple** prêts à copier : workflows n8n, petit serveur Node, schéma SQL
 - [ ] **Spécification OpenAPI** du contrat, pour générer ou valider son backend
 

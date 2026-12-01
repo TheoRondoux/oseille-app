@@ -10,6 +10,9 @@ Oseille ne stocke rien : toutes les données viennent d'une API HTTP que tu four
 - [`GET /spendings`](#get-spendings)
 - [`POST /spendings`](#post-spendings)
 - [`GET /spendings/balance`](#get-spendingsbalance)
+- [`GET /categories`](#get-categories-à-venir) (à venir)
+- [`GET /automatisations`](#get-automatisations-à-venir) (à venir)
+- [`PATCH /automatisations/{id}`](#patch-automatisationsid-à-venir) (à venir)
 - [Erreurs](#erreurs)
 - [Tester ton API](#tester-ton-api)
 - [Pas encore couvert](#pas-encore-couvert)
@@ -157,6 +160,96 @@ Forme enveloppée (pratique avec n8n) :
 
 `balance` doit être un nombre. Dans les deux formes, s'il est absent ou d'un autre type, l'app affiche une erreur « Solde introuvable dans la réponse ».
 
+## `GET /categories` (à venir)
+
+> ⚠️ **Contrat proposé, pas encore appelé par l'app.** Aujourd'hui les cinq catégories sont figées dans le code (voir [roadmap](roadmap.md)). Tu peux déjà implémenter cette route : elle sera utilisée dès que les catégories seront configurables.
+
+Renvoie la liste des catégories disponibles.
+
+### Réponse `200`
+
+```json
+{
+  "categories": [
+    { "id": "housing", "name": "Logement", "color": "#15803D" },
+    { "id": "food", "name": "Alimentation", "color": "#65A30D" },
+    { "id": "transport", "name": "Transport", "color": "#0F766E" },
+    { "id": "leisure", "name": "Loisirs", "color": "#B45309" },
+    { "id": "other", "name": "Autres", "color": "#64748B" }
+  ]
+}
+```
+
+| Champ   | Type     | Description |
+| ------- | -------- | ----------- |
+| `id`    | `string` | Identifiant stable, utilisé pour référencer la catégorie. |
+| `name`  | `string` | Nom affiché dans l'app. |
+| `color` | `string` | Couleur hexadécimale (`#RRGGBB`) utilisée dans les graphiques et les pastilles. |
+
+## `GET /automatisations` (à venir)
+
+> ⚠️ **Contrat proposé, pas encore appelé par l'app.** La page Automatisations utilise des données de démonstration.
+
+Renvoie les automatisations (workflows) configurées côté backend, par exemple l'ajout des dépenses récurrentes ou une alerte de solde bas.
+
+### Réponse `200`
+
+```json
+{
+  "automatisations": [
+    {
+      "id": "monthly",
+      "name": "Dépenses mensuelles",
+      "description": "Ajoute automatiquement les dépenses récurrentes.",
+      "active": true,
+      "trigger": "Le 1er de chaque mois, 06:00",
+      "lastRun": "1 déc. 2026 · 4 dépenses ajoutées",
+      "status": "ok"
+    }
+  ]
+}
+```
+
+| Champ         | Type      | Description |
+| ------------- | --------- | ----------- |
+| `id`          | `string`  | Identifiant stable. |
+| `name`        | `string`  | Nom affiché. |
+| `description` | `string`  | Ce que fait l'automatisation. |
+| `active`      | `boolean` | `true` si elle est activée. |
+| `trigger`     | `string`  | Déclencheur, en texte libre prêt à afficher (`"Chaque dimanche, 18:00"`). |
+| `lastRun`     | `string`  | Dernière exécution, en texte libre prêt à afficher (`"Jamais"` si aucune). |
+| `status`      | `string`  | `"ok"`, `"error"` ou `"paused"`. |
+
+## `PATCH /automatisations/{id}` (à venir)
+
+> ⚠️ **Contrat proposé, pas encore appelé par l'app.**
+
+Active ou désactive une automatisation.
+
+### Requête
+
+```json
+{ "active": false }
+```
+
+### Réponse `200`
+
+L'automatisation mise à jour, au même format qu'un élément de `GET /automatisations` :
+
+```json
+{
+  "id": "monthly",
+  "name": "Dépenses mensuelles",
+  "description": "Ajoute automatiquement les dépenses récurrentes.",
+  "active": false,
+  "trigger": "Le 1er de chaque mois, 06:00",
+  "lastRun": "1 déc. 2026 · 4 dépenses ajoutées",
+  "status": "paused"
+}
+```
+
+Un identifiant inconnu doit renvoyer un `404` (voir [Erreurs](#erreurs)).
+
 ## Erreurs
 
 Pour tout statut non `2xx`, l'app affiche le champ `message` du corps JSON s'il existe, sinon `Erreur <statut>` :
@@ -181,11 +274,11 @@ Puis lance Oseille avec `npm run dev` (voir le [README](../README.md#développem
 
 ## Pas encore couvert
 
-Ces fonctions utilisent encore des données de démonstration. L'API n'a rien à implémenter pour elles aujourd'hui :
+Ces fonctions utilisent encore des données de démonstration ou des valeurs figées dans l'app :
 
+- les catégories et les automatisations : leur contrat est décrit plus haut (« à venir »), l'app ne l'appelle pas encore ;
 - le solde du compte épargne ;
 - la modification d'un mouvement (par exemple le rapprochement) ;
-- les automatisations (workflows) ;
 - le compte, la date, la catégorie et le rapprochement à la création d'un mouvement.
 
 Le contrat évoluera avec ces fonctions. Le format de date en français long est une contrainte actuelle liée au premier backend : il pourra être remplacé par un format ISO (`2027-02-01`).
