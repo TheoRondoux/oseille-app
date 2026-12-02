@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
 import AddExpenseDialog from '../../components/ExpenseForm/AddExpenseDialog'
+import EditExpenseDialog from '../../components/ExpenseForm/EditExpenseDialog'
 import Button from '../../components/ui/Button'
 import Card from '../../components/ui/Card'
 import Field, { inputClass } from '../../components/ui/Field'
@@ -7,6 +8,7 @@ import Pagination from '../../components/ui/Pagination'
 import Stat from '../../components/ui/Stat'
 import ToggleGroup from '../../components/ui/ToggleGroup'
 import PageHeader from '../../components/PageHeader'
+import { canUse } from '../../api'
 import { useReconcileState, useSetExpenseReconciled } from '../../api/queries'
 import { useExpenses } from '../../context/ExpensesContext'
 import { useAccounts } from '../../context/AccountsContext'
@@ -40,6 +42,7 @@ export default function Accounts() {
   const [from, setFrom] = useState('')
   const [to, setTo] = useState('')
   const [addOpen, setAddOpen] = useState(false)
+  const [editing, setEditing] = useState<Expense | null>(null)
 
   const { accounts, isLoading: accountsLoading } = useAccounts()
   const { expenses: allExpenses, isLoading } = useExpenses()
@@ -192,7 +195,8 @@ export default function Accounts() {
             )}
             <ExpenseTable
               expenses={pageExpenses}
-              onToggleReconciled={handleToggleReconciled}
+              onToggleReconciled={canUse('reconcileSpending') ? handleToggleReconciled : undefined}
+              onEdit={canUse('updateSpending') ? setEditing : undefined}
               reconcilingIds={reconcile.pending}
               failedIds={reconcile.failed}
               showCategory={isMain}
@@ -217,6 +221,7 @@ export default function Accounts() {
       </section>
 
       <AddExpenseDialog open={addOpen} onClose={() => setAddOpen(false)} defaultAccount={accountId} />
+      <EditExpenseDialog expense={editing} onClose={() => setEditing(null)} />
     </>
   )
 }

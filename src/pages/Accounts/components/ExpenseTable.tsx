@@ -9,7 +9,8 @@ import { formatDay, formatEur } from '../../../utils/format'
 
 interface Props {
   expenses: Expense[]
-  onToggleReconciled: (expense: Expense) => void
+  onToggleReconciled?: (expense: Expense) => void // absent: the state is shown but cannot be changed
+  onEdit?: (expense: Expense) => void // clicking a row (or its label) opens it for editing
   reconcilingIds?: Set<number> // rows whose reconciled state is being saved
   failedIds?: Map<number, string> // rows whose last save failed, with the error message
   showCategory?: boolean // false for an account without categories (savings)
@@ -25,6 +26,7 @@ const NO_FAILURES = new Map<number, string>()
 export default function ExpenseTable({
   expenses,
   onToggleReconciled,
+  onEdit,
   reconcilingIds = NO_IDS,
   failedIds = NO_FAILURES,
   showCategory = true,
@@ -55,9 +57,30 @@ export default function ExpenseTable({
             </tr>
           )}
           {expenses.map((e) => (
-            <tr key={e.id} className="border-b border-mint">
+            <tr
+              key={e.id}
+              className={`border-b border-mint ${onEdit ? 'cursor-pointer hover:bg-mint/40' : ''}`}
+              onClick={onEdit && (() => onEdit(e))}
+            >
               <td className="whitespace-nowrap px-2 py-3">{formatDay(e.date)}</td>
-              <td className="px-2 py-3">{e.label}</td>
+              <td className="px-2 py-3">
+                {/* The row is clickable with the mouse; the label is the keyboard way in. */}
+                {onEdit ? (
+                  <button
+                    type="button"
+                    className="text-left hover:underline focus-visible:underline"
+                    aria-label={`Modifier « ${e.label} »`}
+                    onClick={(event) => {
+                      event.stopPropagation()
+                      onEdit(e)
+                    }}
+                  >
+                    {e.label}
+                  </button>
+                ) : (
+                  e.label
+                )}
+              </td>
               {showSubAccount && <td className="whitespace-nowrap px-2 py-3 text-ink-soft">{e.subAccount ?? '—'}</td>}
               {showCategory && (
                 <td className="whitespace-nowrap px-2 py-3 text-ink-soft">
@@ -67,7 +90,8 @@ export default function ExpenseTable({
               )}
               <td className="whitespace-nowrap px-2 py-3 text-right font-semibold tabular-nums">{formatEur(e.amount)}</td>
               {reconcilable && (
-              <td className="px-2 py-3">
+              // Ticking the box must not open the movement.
+              <td className="px-2 py-3" onClick={(event) => event.stopPropagation()}>
                 {reconcilingIds.has(e.id) ? (
                   <Checkbox checked={!e.reconciled} onChange={() => {}} disabled aria-label={`${e.label} pointé`}>
                     <Chip tone="muted">
@@ -77,6 +101,8 @@ export default function ExpenseTable({
                       </span>
                     </Chip>
                   </Checkbox>
+                ) : !onToggleReconciled ? (
+                  <Chip tone={e.reconciled ? 'default' : 'warn'}>{e.reconciled ? 'Pointé' : 'À pointer'}</Chip>
                 ) : (
                   <Checkbox checked={e.reconciled} onChange={() => onToggleReconciled(e)} aria-label={`${e.label} pointé`}>
                     {failedIds.has(e.id) ? (

@@ -43,7 +43,8 @@ C'est l'axe principal du projet. Aujourd'hui, brancher son API demande de conna�
 - [x] Enregistrer le compte (et le livret pour l'épargne) à la création
 - [x] Mouvements par compte côté API (`GET /spendings?account=main|savings`)
 - [x] Enregistrer le pointage dans le backend (`PATCH /spendings`)
-- [ ] Modifier et supprimer un mouvement
+- [x] Modifier un mouvement (`PUT /spendings`)
+- [ ] Supprimer un mouvement
 - [x] Solde du compte épargne (`GET /spendings/balance?account=savings`)
 
 ## 💡 Idées

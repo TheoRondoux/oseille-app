@@ -9,6 +9,7 @@ import {
   setActiveConfig,
   type ServerState,
 } from './api/apiConfig'
+import { canUse } from './api'
 import Nav from './components/Nav/Nav'
 import SplashScreen from './components/SplashScreen'
 import Button from './components/ui/Button'
@@ -125,7 +126,10 @@ function AppShell() {
               <Routes>
                 <Route path="/" element={<Home />} />
                 <Route path="/accounts" element={<Accounts />} />
-                <Route path="/automations" element={<Automations />} />
+                <Route
+                  path="/automations"
+                  element={canUse('listAutomations') ? <Automations /> : <Navigate to="/" replace />}
+                />
                 <Route path="/settings" element={<Settings />} />
                 <Route path="*" element={<Navigate to="/" replace />} />
               </Routes>

@@ -87,6 +87,14 @@ export const mockApi: Api = {
     return clone(created)
   },
 
+  async updateExpense(expense: Expense) {
+    await latency()
+    const same = (e: Expense) => e.account === expense.account && e.id === expense.id
+    const { label, amount, category, date, subAccount } = expense
+    expenses = expenses.map((e) => (same(e) ? { ...e, label, amount, category, date, subAccount } : e))
+    return clone(expenses.find(same) ?? expense)
+  },
+
   async setExpenseReconciled(id: number, reconciled: boolean) {
     await latency(200)
     expenses = expenses.map((e) => (e.account === 'main' && e.id === id ? { ...e, reconciled } : e))

@@ -1,5 +1,5 @@
-// The movements: "Lister les mouvements", "Ajouter un mouvement" and "Pointer un mouvement"
-// (by default GET, POST and PATCH /spendings). Listing and adding take the account; reconciliation only
+// The movements: "Lister les mouvements", "Ajouter un mouvement", "Pointer un mouvement" and
+// "Modifier un mouvement" (by default GET, POST, PATCH and PUT /spendings). Listing and adding take the account; reconciliation only
 // exists on the main account.
 import type { AccountId, Expense, NewExpense } from '../../types'
 import type { ApiConfig } from '../apiConfig'
@@ -31,6 +31,25 @@ export async function postSpending(input: NewExpense): Promise<Expense> {
     },
   })
   return { ...input, id: response?.id ?? Date.now() }
+}
+
+// Rewrites a movement in place: same fields as when adding it, plus its id. The account cannot change (the id
+// is only unique within its account), and the category is required on the main account: there is no automatic
+// choice when editing. The reconciled state is left as it is.
+export async function putSpending(expense: Expense): Promise<Expense> {
+  await request<unknown>('updateSpending', {
+    params: { id: expense.id },
+    body: {
+      id: expense.id,
+      libelle: expense.label,
+      amount: Math.round(Math.abs(expense.amount) * 100) / 100,
+      type: expense.amount < 0 ? 'DEBIT' : 'CREDIT',
+      date: expense.date,
+      account: expense.account,
+      ...(expense.account === 'savings' ? { subAccount: expense.subAccount } : { category: expense.category }),
+    },
+  })
+  return expense
 }
 
 // Marks a movement as matching (or not) the bank statement.

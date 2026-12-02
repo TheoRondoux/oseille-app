@@ -11,6 +11,7 @@ Oseille ne stocke rien : toutes les données viennent d'une API HTTP que tu four
 - [`GET /spendings`](#get-spendings)
 - [`POST /spendings`](#post-spendings)
 - [`PATCH /spendings`](#patch-spendings)
+- [`PUT /spendings`](#put-spendings)
 - [`GET /spendings/balance`](#get-spendingsbalance)
 - [`GET /categories`](#get-categories)
 - [`GET /automatisations`](#get-automatisations)
@@ -36,10 +37,11 @@ Les chemins et méthodes ci-dessous sont les **valeurs par défaut** proposées 
 | Lire les soldes              | oui         | `GET /spendings/balance?account={account}`     | `{account}`          |
 | Lister les catégories        | oui         | `GET /categories`                              |                      |
 | Pointer un mouvement         | non         | `PATCH /spendings`                             | `{id}`               |
+| Modifier un mouvement        | non         | `PUT /spendings`                               | `{id}`               |
 | Lister les automatisations   | non         | `GET /automatisations`                         |                      |
 | Activer une automatisation   | non         | `PATCH /automatisations`                       | `{id}`               |
 
-Les paramètres s'écrivent entre accolades dans le chemin (`/comptes/{account}/mouvements`, `/mouvements/{id}/pointage`) et sont remplacés par l'app. `{account}` vaut `main` ou `savings` (voir [Comptes](#comptes)). Une action optionnelle non configurée affiche une erreur à l'endroit où elle sert.
+Les paramètres s'écrivent entre accolades dans le chemin (`/comptes/{account}/mouvements`, `/mouvements/{id}/pointage`) et sont remplacés par l'app. `{account}` vaut `main` ou `savings` (voir [Comptes](#comptes)). Une action optionnelle non configurée est masquée ou désactivée dans l'app : les mouvements ne s'ouvrent pas pour être modifiés, la case de pointage devient une simple étiquette, la page Automatisations disparaît du menu, et ses interrupteurs sont désactivés sans « Activer une automatisation ».
 
 Le bouton « Tester » n'appelle que les actions de **lecture** (`GET` par défaut) et vérifie que la réponse a le bon format. Les actions qui écrivent ne sont jamais testées, pour ne pas modifier tes données.
 
@@ -93,7 +95,8 @@ Le serveur enregistre la configuration dans `OSEILLE_CONFIG_FILE` (`/data/config
     "createSpending": { "method": "POST", "path": "/spendings" },
     "balance": { "method": "GET", "path": "/spendings/balance?account={account}" },
     "categories": { "method": "GET", "path": "/categories" },
-    "reconcileSpending": { "method": "PATCH", "path": "/spendings" }
+    "reconcileSpending": { "method": "PATCH", "path": "/spendings" },
+    "updateSpending": { "method": "PUT", "path": "/spendings" }
   }
 }
 ```
@@ -113,6 +116,7 @@ Résumé des routes par défaut (relatives à l'URL de base) :
 | `GET`   | `/spendings`         | Liste des mouvements d'un compte             |
 | `POST`  | `/spendings`         | Ajout d'un mouvement                         |
 | `PATCH` | `/spendings`         | Pointage d'un mouvement                      |
+| `PUT`   | `/spendings`         | Modification d'un mouvement                  |
 | `GET`   | `/spendings/balance` | Solde d'un compte                            |
 | `GET`   | `/categories`        | Catégories disponibles                       |
 | `GET`   | `/automatisations`   | Automatisations et leur dernier état         |
@@ -129,7 +133,7 @@ Oseille gère deux comptes : le compte principal (`main`) et l'épargne (`saving
 
 Toute autre valeur renvoie `400` avec un `message` (voir [Erreurs](#erreurs)). Les identifiants (`id`) des mouvements ne sont uniques qu'au sein d'un compte.
 
-`POST /spendings` prend le compte dans son corps (champ `account`). `PATCH /spendings` (le pointage) ne concerne que le compte principal.
+`POST /spendings` et `PUT /spendings` prennent le compte dans leur corps (champ `account`). `PATCH /spendings` (le pointage) ne concerne que le compte principal.
 
 L'épargne est répartie en livrets (Livret A, LDD…) : chaque ligne d'épargne porte son livret dans `subAccount`.
 
@@ -255,6 +259,47 @@ Pointe ou dépointe un mouvement, c'est-à-dire le marque comme rapproché (ou n
 La réponse reprend l'état enregistré. Un corps invalide (`id` qui n'est pas un entier, `checked` qui n'est pas un booléen) renvoie `400` avec un `message` (voir [Erreurs](#erreurs)).
 
 > Avec le backend Google Sheets, `id` est le numéro de ligne de la feuille : il vaut au moins `2`, la ligne `1` contenant les en-têtes.
+
+## `PUT /spendings`
+
+Modifie un mouvement existant : ouvert d'un clic sur un mouvement, dans l'app.
+
+### Requête
+
+```json
+{
+  "id": 12,
+  "libelle": "Café",
+  "amount": 3.5,
+  "type": "DEBIT",
+  "date": "2027-02-01",
+  "account": "main",
+  "category": "🍽️Alimentation"
+}
+```
+
+Les champs sont ceux de [`POST /spendings`](#post-spendings), avec quelques différences : tous sont obligatoires, car le mouvement est réécrit en entier.
+
+| Champ        | Type     | Description |
+| ------------ | -------- | ----------- |
+| `id`         | `number` | `id` du mouvement, tel que renvoyé par [`GET /spendings`](#get-spendings) pour ce compte. |
+| `libelle`    | `string` | Nouveau libellé. |
+| `amount`     | `number` | Montant **positif** en euros, arrondi au centime. Le sens est porté par `type`. |
+| `type`       | `string` | `"DEBIT"` ou `"CREDIT"`. |
+| `date`       | `string` | Date au format ISO `AAAA-MM-JJ`. |
+| `account`    | `string` | `"main"` ou `"savings"` : le compte du mouvement. Il ne change pas, un mouvement ne passe pas d'un compte à l'autre. |
+| `category`   | `string` | Compte principal : une entrée de [`GET /categories`](#get-categories). Pas de choix automatique à la modification. |
+| `subAccount` | `string` | Épargne : le livret du mouvement (`"Livret A"`). |
+
+L'état de pointage n'est pas envoyé et doit rester tel quel.
+
+### Réponse `200`
+
+```json
+{ "id": 12, "account": "main" }
+```
+
+Le corps de la réponse doit être du JSON valide ; l'app ne le lit pas et recharge la liste et les soldes. Un corps invalide renvoie `400`, un `id` qui ne désigne aucun mouvement de ce compte renvoie `404`, avec un `message` (voir [Erreurs](#erreurs)).
 
 ## `GET /spendings/balance`
 
@@ -384,7 +429,7 @@ Puis lance Oseille avec `npm run dev` (voir le [README](../README.md#développem
 Ces fonctions utilisent encore des données de démonstration ou des valeurs par défaut :
 
 - le pointage d'un mouvement sur l'épargne ;
-- la modification d'un mouvement autre que le pointage (libellé, montant, catégorie…) ;
+- la suppression d'un mouvement, et son passage d'un compte à l'autre ;
 - le compte à la création d'un mouvement.
 
 Le contrat évoluera avec ces fonctions.
