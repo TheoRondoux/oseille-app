@@ -13,13 +13,16 @@ import {
   type EndpointConfig,
   type ServerAuth,
 } from '../../api/apiConfig'
-import { getEndpoint, type EndpointKey } from '../../api/endpoints'
+import { ENDPOINTS, getEndpoint, type EndpointKey } from '../../api/endpoints'
 import Button from '../../components/ui/Button'
 import Card from '../../components/ui/Card'
 import ConnectionSection from './components/ConnectionSection'
 import EndpointDialog, { type EndpointDialogState } from './components/EndpointDialog'
 import EndpointSection from './components/EndpointSection'
 import { isTestable, useEndpointTests, type TestResult } from './useEndpointTests'
+
+// Required endpoints that can be called safely: they must answer before the app can start.
+const REQUIRED_TESTS = ENDPOINTS.filter((e) => e.required && isTestable(e.key)).map((e) => e.key)
 
 const STEPS = [
   { id: 'setup-api', label: 'API : URL et authentification' },
@@ -45,6 +48,10 @@ export default function Setup({ initial, auth, baseUrl, editing = false }: Props
   const errors = useMemo(() => validateConfig(config), [config])
   const invalid = hasErrors(errors)
   const currentStep = !baseUrl ? 0 : errors.endpoints ? 1 : 2
+  // The app is only started on a base URL and required endpoints that answer (writes cannot be tested: they only
+  // need a valid path).
+  const requiredOk = REQUIRED_TESTS.every((key) => tests.results[key]?.status === 'ok')
+  const canSave = Boolean(baseUrl) && !invalid && requiredOk
   const setEndpoint = (key: EndpointKey, endpoint: EndpointConfig | undefined) => {
     setConfig((c) => {
       const endpoints = { ...c.endpoints }
@@ -73,7 +80,7 @@ export default function Setup({ initial, auth, baseUrl, editing = false }: Props
 
   const save = async () => {
     setShowErrors(true)
-    if (invalid || !baseUrl) return
+    if (!canSave) return
     setSaving(true)
     setSaveError(null)
     const results = await tests.runAll(config)
@@ -92,7 +99,7 @@ export default function Setup({ initial, auth, baseUrl, editing = false }: Props
     window.location.replace('/')
   }
 
-  const banner: BannerInfo = saveError ? { tone: 'error', text: saveError } : getBanner(config, baseUrl, errors, showErrors, tests.results)
+  const banner: BannerInfo = saveError ? { tone: 'error', text: saveError } : getBanner(config, baseUrl, errors, showErrors, tests.results, requiredOk)
 
   return (
     <div className="mx-auto flex w-full max-w-[1200px] gap-8 px-10 py-10 max-md:flex-col max-md:gap-4 max-md:px-4 max-md:pt-5 max-md:pb-[calc(9.5rem+env(safe-area-inset-bottom))]">
@@ -173,13 +180,13 @@ export default function Setup({ initial, auth, baseUrl, editing = false }: Props
             3. Test et enregistrement
           </h2>
           <Banner banner={banner} />
-          <SaveActions onTest={testAll} onSave={save} saving={saving} />
+          <SaveActions onTest={testAll} onSave={save} saving={saving} canSave={canSave} />
         </Card>
       </main>
 
       <div className="fixed inset-x-0 bottom-0 z-10 flex flex-col gap-2 border-t border-line bg-white px-4 pt-3 pb-[max(1.5rem,env(safe-area-inset-bottom))] md:hidden">
         <Banner banner={banner} />
-        <SaveActions onTest={testAll} onSave={save} saving={saving} />
+        <SaveActions onTest={testAll} onSave={save} saving={saving} canSave={canSave} />
       </div>
 
       <EndpointDialog state={dialog} config={config} onClose={() => setDialog(null)} onConfirm={confirmDialog} />
@@ -187,13 +194,20 @@ export default function Setup({ initial, auth, baseUrl, editing = false }: Props
   )
 }
 
-function SaveActions({ onTest, onSave, saving }: { onTest: () => void; onSave: () => void; saving: boolean }) {
+interface SaveActionsProps {
+  onTest: () => void
+  onSave: () => void
+  saving: boolean
+  canSave: boolean // base URL set and every required endpoint tested OK
+}
+
+function SaveActions({ onTest, onSave, saving, canSave }: SaveActionsProps) {
   return (
     <div className="flex flex-wrap items-center justify-between gap-3 max-md:flex-col max-md:items-stretch max-md:gap-2">
       <Button variant="ghost" onClick={onTest} disabled={saving}>
         Tester toute la configuration
       </Button>
-      <Button onClick={onSave} disabled={saving}>
+      <Button onClick={onSave} disabled={saving || !canSave}>
         {saving ? 'Test en cours…' : 'Enregistrer la configuration'}
       </Button>
     </div>
@@ -218,15 +232,19 @@ function getBanner(
   errors: ReturnType<typeof validateConfig>,
   showErrors: boolean,
   results: ReturnType<typeof useEndpointTests>['results'],
+  requiredOk: boolean,
 ): BannerInfo {
   if (!baseUrl) {
     return { tone: 'error', text: "OSEILLE_API_BASE_URL n'est pas défini sur le serveur : l'API ne peut être ni testée ni utilisée." }
   }
   if (showErrors && hasErrors(errors)) return { tone: 'error', text: 'Complétez les champs signalés avant de tester ou d’enregistrer.' }
 
+  const untested: BannerInfo = requiredOk
+    ? null
+    : { tone: 'warn', text: "Testez la configuration : les endpoints obligatoires doivent répondre avant de lancer l'app." }
   const testable = (Object.keys(config.endpoints) as EndpointKey[]).filter(isTestable)
   const done = testable.filter((key) => results[key] && results[key]?.status !== 'pending')
-  if (done.length === 0) return null
+  if (done.length === 0) return untested
   const failed = testable.filter((key) => results[key]?.status === 'error')
   const ok = testable.filter((key) => results[key]?.status === 'ok')
   if (failed.length) {
@@ -236,6 +254,7 @@ function getBanner(
       text: `${ok.length} endpoint${ok.length > 1 ? 's' : ''} sur ${testable.length} répond${ok.length > 1 ? 'ent' : ''}. Corrigez ${names} avant d'enregistrer.`,
     }
   }
-  if (ok.length === testable.length) return { tone: 'ok', text: 'Tous les endpoints testés répondent.' }
-  return null
+  if (testable.some((key) => results[key]?.status === 'pending')) return null
+  if (!requiredOk) return untested
+  return { tone: 'ok', text: 'Tous les endpoints testés répondent.' }
 }
