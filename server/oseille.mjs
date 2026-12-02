@@ -17,7 +17,7 @@ const TARGET_HEADER = 'x-oseille-target'
 
 /** Reads the credentials from the environment. Throws when they are inconsistent. */
 export function readAuth(env) {
-  const basic = env.OSEILLE_API_AUTH || env.OSEILLE_N8N_AUTH // old name still accepted
+  const basic = env.OSEILLE_API_AUTH
   const key = env.OSEILLE_API_KEY
   if (basic && key) throw new Error('OSEILLE_API_AUTH (Basic) ou OSEILLE_API_KEY, pas les deux.')
   // The base URL can be changed from the app: without a fixed origin, anyone reaching Oseille could point it at
@@ -34,10 +34,9 @@ export function readAuth(env) {
   return { type: 'none', header: null, value: null }
 }
 
-// The API's base URL from the environment. The old OSEILLE_N8N_URL pointed above the /oseille webhooks.
+// The API's base URL from the environment.
 function readBaseUrl(env) {
   if (env.OSEILLE_API_BASE_URL) return env.OSEILLE_API_BASE_URL.trim()
-  if (env.OSEILLE_N8N_URL) return `${env.OSEILLE_N8N_URL.trim().replace(/\/+$/, '')}/oseille`
   return null
 }
 

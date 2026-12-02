@@ -71,8 +71,6 @@ Renseigne **soit** `OSEILLE_API_AUTH`, **soit** `OSEILLE_API_KEY`, selon l'authe
 
 Avec n8n, `OSEILLE_API_BASE_URL` vaut typiquement `https://<ton-hote-n8n>/webhook/oseille`, et chaque route est un webhook dont le chemin est `oseille/spendings`, `oseille/categories`, etc.
 
-> Les anciens noms `OSEILLE_N8N_URL` (URL **sans** `/oseille`, ajouté automatiquement) et `OSEILLE_N8N_AUTH` restent acceptés.
-
 Génère la valeur de `OSEILLE_API_AUTH` :
 
 ```powershell

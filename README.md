@@ -60,7 +60,7 @@ Ouvre <http://localhost:8080> : l'écran de bienvenue s'affiche, puis la configu
 | `OSEILLE_API_AUTH`       | Auth Basic : `user:password` encodé en base64.                                                |
 | `OSEILLE_API_KEY`        | Ou une clé d'API, envoyée dans l'en-tête `OSEILLE_API_KEY_HEADER` (`X-Api-Key` par défaut).   |
 
-> Choisis `OSEILLE_API_AUTH` **ou** `OSEILLE_API_KEY` selon l'authentification de ton API (ou aucune). Les variables sont passées au démarrage du conteneur et ne sont jamais écrites dans l'image. La configuration (URL et endpoints, sans identifiants) est enregistrée dans `/data/config.json` : garde le volume `/data` pour la conserver entre deux mises à jour. Les anciens noms `OSEILLE_N8N_URL` / `OSEILLE_N8N_AUTH` restent acceptés. Détails : [docs/connecter-mon-api.md](docs/connecter-mon-api.md#configuration).
+> Choisis `OSEILLE_API_AUTH` **ou** `OSEILLE_API_KEY` selon l'authentification de ton API (ou aucune). Les variables sont passées au démarrage du conteneur et ne sont jamais écrites dans l'image. La configuration (URL et endpoints, sans identifiants) est enregistrée dans `/data/config.json` : garde le volume `/data` pour la conserver entre deux mises à jour. Détails : [docs/connecter-mon-api.md](docs/connecter-mon-api.md#configuration).
 
 > ⚠️ Oseille n'a pas encore d'authentification propre : ne l'expose pas publiquement sans la protéger (reverse proxy avec authentification, VPN…).
 
