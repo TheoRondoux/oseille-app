@@ -14,11 +14,25 @@ interface Props {
 }
 
 const RADIUS = 70
-const CIRCUMFERENCE = 2 * Math.PI * RADIUS
+const CENTER = 100
 
-// Donut chart: each segment is a circle stroke whose dash length matches its share.
+// Point on the ring at a share of the turn (0 = 12 o'clock, clockwise).
+function pointAt(share: number): string {
+  const angle = share * 2 * Math.PI - Math.PI / 2
+  return `${CENTER + RADIUS * Math.cos(angle)} ${CENTER + RADIUS * Math.sin(angle)}`
+}
+
+// Arc of the ring between two shares of the turn. Explicit arcs rather than dashes on a circle stroke:
+// browsers measure a circle's length slightly differently from 2πr, so the last dash used to wrap past
+// 12 o'clock and overlap the first segment.
+function arcPath(start: number, end: number): string {
+  const largeArc = end - start > 0.5 ? 1 : 0
+  return `M ${pointAt(start)} A ${RADIUS} ${RADIUS} 0 ${largeArc} 1 ${pointAt(end)}`
+}
+
+// Donut chart: each segment is an arc whose length matches its share.
 export default function DonutChart({ parts, total, size = 200, loading = false }: Props) {
-  let offset = 0
+  let start = 0
 
   if (loading) {
     // Same footprint as the chart: a ring (thick border) instead of the segments.
@@ -53,21 +67,18 @@ export default function DonutChart({ parts, total, size = 200, loading = false }
   return (
     <div className="mb-2 flex shrink-0 justify-center">
       <svg width={size} height={size} viewBox="0 0 200 200" role="img" aria-label="Répartition des dépenses par catégorie">
-        <g transform="rotate(-90 100 100)" fill="none" strokeWidth={26}>
+        <g fill="none" strokeWidth={26}>
           {parts.map((p) => {
-            const length = total ? (p.value / total) * CIRCUMFERENCE : 0
-            const segment = (
-              <circle
-                key={p.id}
-                cx={100}
-                cy={100}
-                r={RADIUS}
-                stroke={p.color}
-                strokeDasharray={`${length} ${CIRCUMFERENCE - length}`}
-                strokeDashoffset={-offset}
-              />
-            )
-            offset += length
+            const share = p.value / total
+            if (share <= 0) return null
+            // A single category takes the whole ring: an arc cannot start and end on the same point.
+            const segment =
+              share >= 1 ? (
+                <circle key={p.id} cx={CENTER} cy={CENTER} r={RADIUS} stroke={p.color} />
+              ) : (
+                <path key={p.id} d={arcPath(start, Math.min(start + share, 1))} stroke={p.color} />
+              )
+            start += share
             return segment
           })}
         </g>
