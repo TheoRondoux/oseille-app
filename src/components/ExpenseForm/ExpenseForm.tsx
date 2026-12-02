@@ -82,8 +82,11 @@ export default function ExpenseForm({ defaultAccount, onSuccess, onCancel }: Pro
 
   return (
     <form className="flex flex-col gap-3.5" onSubmit={handleSubmit}>
-      <Field label="Libellé">
-        <input className={inputClass} type="text" placeholder="Ex. Pharmacie" value={form.label} onChange={(e) => update('label', e.target.value)} />
+      <p className="text-[12px] text-ink-soft">
+        Les champs marqués d'un <span className="text-err-ink">*</span> sont obligatoires.
+      </p>
+      <Field label="Libellé" required>
+        <input className={inputClass} type="text" aria-required placeholder="Ex. Pharmacie" value={form.label} onChange={(e) => update('label', e.target.value)} />
       </Field>
       <ToggleGroup
         label="Sens du mouvement"
@@ -94,8 +97,8 @@ export default function ExpenseForm({ defaultAccount, onSuccess, onCancel }: Pro
           { value: 'credit', label: 'Crédit' },
         ]}
       />
-      <Field label="Montant">
-        <input className={inputClass} type="text" inputMode="decimal" placeholder="0,00 €" value={form.amount} onChange={(e) => update('amount', e.target.value)} />
+      <Field label="Montant" required>
+        <input className={inputClass} type="text" inputMode="decimal" aria-required placeholder="0,00 €" value={form.amount} onChange={(e) => update('amount', e.target.value)} />
       </Field>
       <Field label="Catégorie">
         <select className={inputClass} value={form.category} onChange={(e) => update('category', e.target.value as CategoryChoice)}>
