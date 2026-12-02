@@ -57,29 +57,56 @@ Le bouton « Tester » n'appelle que les actions de **lecture** (`GET` par défa
 
 Dans ce cas, ton API doit autoriser l'origine d'Oseille (**CORS**) : répondre aux requêtes `OPTIONS` et renvoyer `Access-Control-Allow-Origin`, `Access-Control-Allow-Headers` (`Content-Type`, `Authorization` ou l'en-tête de ta clé) et `Access-Control-Allow-Methods`. Les identifiants sont stockés dans le navigateur : toute personne ayant accès à ce profil de navigateur peut les lire.
 
-**Par le proxy d'Oseille.** Pour ne garder aucun identifiant dans le navigateur, laisse l'URL de base sur ce domaine (`/api/oseille`, la valeur par défaut) et l'authentification sur « Aucune ». Le navigateur appelle `/api/...`, et le proxy (Vite en développement, nginx en production) retire le préfixe `/api`, ajoute l'authentification Basic puis relaie vers ton API :
+**Par le proxy d'Oseille.** Pour ne garder aucun identifiant dans le navigateur, laisse l'URL de base sur ce domaine (`/api/oseille`, la valeur par défaut) et l'authentification sur « Aucune ». Le navigateur appelle `/api/...`, et le proxy (Vite en développement, nginx en production) retire le préfixe `/api`, ajoute les identifiants puis relaie vers ton API :
 
 ```
-GET /api/oseille/spendings   ──►   proxy   ──►   GET <OSEILLE_N8N_URL>/oseille/spendings
-                                    └─ ajoute  Authorization: Basic <OSEILLE_N8N_AUTH>
+GET /api/oseille/spendings   ──►   proxy   ──►   GET <OSEILLE_API_BASE_URL>/oseille/spendings
+                                    └─ ajoute  Authorization: Basic <OSEILLE_API_AUTH>
+                                       ou      X-Api-Key: <OSEILLE_API_KEY>
 ```
 
-Pas de CORS à gérer : pour le navigateur, l'API est sur le même domaine. Le proxy se règle par variables d'environnement :
+Pas de CORS à gérer : pour le navigateur, l'API est sur le même domaine. Le proxy se règle par variables d'environnement, selon l'authentification de ton API :
 
-| Variable           | Rôle                                                                      | Exemple                      |
-| ------------------ | ------------------------------------------------------------------------- | ---------------------------- |
-| `OSEILLE_N8N_URL`  | URL vers laquelle `/api` est relayé.                                      | `https://api.exemple.fr/api` |
-| `OSEILLE_N8N_AUTH` | `utilisateur:mot_de_passe` encodé en base64, envoyé en auth Basic.        | `b3NlaWxsZTpzZWNyZXQ=`       |
+| Variable                 | Rôle                                                                        | Exemple                      |
+| ------------------------ | --------------------------------------------------------------------------- | ---------------------------- |
+| `OSEILLE_API_BASE_URL`   | URL vers laquelle `/api` est relayé.                                        | `https://api.exemple.fr/api` |
+| `OSEILLE_API_AUTH`       | Auth Basic : `utilisateur:mot_de_passe` encodé en base64.                   | `b3NlaWxsZTpzZWNyZXQ=`       |
+| `OSEILLE_API_KEY`        | Clé d'API, envoyée dans l'en-tête `OSEILLE_API_KEY_HEADER`.                 | `sk_live_…`                  |
+| `OSEILLE_API_KEY_HEADER` | Nom de l'en-tête de la clé. Par défaut `X-Api-Key`.                         | `X-Oseille-Key`              |
 
-Avec l'exemple ci-dessus et l'URL de base `/api/oseille`, l'app appelle `https://api.exemple.fr/api/oseille/spendings`. Avec n8n, `OSEILLE_N8N_URL` vaut typiquement `https://<ton-hote-n8n>/webhook`, et chaque route est un webhook dont le chemin est `oseille/spendings`, `oseille/categories`, etc.
+Renseigne **soit** `OSEILLE_API_AUTH`, **soit** `OSEILLE_API_KEY` (le conteneur refuse de démarrer avec les deux), ou aucun si ton API est ouverte. Sans `OSEILLE_API_BASE_URL`, le proxy est désactivé.
 
-> Le préfixe `N8N` est historique : ces variables fonctionnent avec n'importe quelle API.
+Avec l'exemple ci-dessus et l'URL de base `/api/oseille`, l'app appelle `https://api.exemple.fr/api/oseille/spendings`. Avec n8n, `OSEILLE_API_BASE_URL` vaut typiquement `https://<ton-hote-n8n>/webhook`, et chaque route est un webhook dont le chemin est `oseille/spendings`, `oseille/categories`, etc.
 
-Génère la valeur d'auth :
+> Les anciens noms `OSEILLE_N8N_URL` et `OSEILLE_N8N_AUTH` restent acceptés.
+
+Génère la valeur de `OSEILLE_API_AUTH` :
 
 ```powershell
 [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes("utilisateur:mot_de_passe"))
 ```
+
+### Configuration fournie par le serveur
+
+`OSEILLE_API_CONFIG` pré-remplit la page de configuration pour tous les appareils. C'est le JSON produit par **Paramètres › API › Exporter** :
+
+```json
+{
+  "baseUrl": "/api/oseille",
+  "auth": { "type": "none" },
+  "endpoints": {
+    "listSpendings": { "method": "GET", "path": "/spendings?account={account}" },
+    "createSpending": { "method": "POST", "path": "/spendings" },
+    "balance": { "method": "GET", "path": "/spendings/balance?account={account}" },
+    "categories": { "method": "GET", "path": "/categories" },
+    "reconcileSpending": { "method": "PATCH", "path": "/spendings" }
+  }
+}
+```
+
+L'écran de bienvenue s'affiche toujours au premier lancement ; l'étape suivante est pré-remplie avec cette configuration, qu'il reste à tester et enregistrer. Chaque endpoint reste modifiable, et « Reprendre la configuration du serveur » rétablit ces valeurs.
+
+Cette variable est servie au navigateur (`/config.js`) : elle ne doit contenir **aucun identifiant**. Une configuration en auth Basic ou par clé d'API est ignorée (un message l'indique dans les logs du conteneur) ; garde les identifiants dans `OSEILLE_API_AUTH` ou `OSEILLE_API_KEY`, côté proxy.
 
 ## Format général
 

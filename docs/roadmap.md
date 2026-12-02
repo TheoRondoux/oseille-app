@@ -28,7 +28,8 @@ Une app de suivi de dépenses légère, que chacun héberge lui-même et connect
 C'est l'axe principal du projet. Aujourd'hui, brancher son API demande de connaître le contrat et de configurer des variables d'environnement.
 
 - [x] **Écran de configuration** : URL, authentification (Basic, clé d'API) et endpoints configurables et testables depuis l'app, mode démo
-- [ ] **Renommer les variables** `OSEILLE_N8N_URL` / `OSEILLE_N8N_AUTH` en `OSEILLE_API_URL` / `OSEILLE_API_AUTH` (avec compatibilité des anciens noms pendant une période de transition)
+- [x] **Renommer les variables** `OSEILLE_N8N_URL` / `OSEILLE_N8N_AUTH` en `OSEILLE_API_BASE_URL` / `OSEILLE_API_AUTH` ou `OSEILLE_API_KEY` (anciens noms toujours acceptés)
+- [x] **Configuration fournie par le serveur** (`OSEILLE_API_CONFIG`), modifiable depuis l'app
 - [x] **Date au format ISO** (`2027-02-01`) dans `GET /spendings`, à la place du français long
 - [ ] **Créer et modifier les catégories** depuis l'app (aujourd'hui elles sont lues depuis le backend, en lecture seule), avec des couleurs choisies par l'utilisateur
 - [ ] **Créer une automatisation** depuis l'app (aujourd'hui, on peut seulement les lire et les activer ou désactiver)

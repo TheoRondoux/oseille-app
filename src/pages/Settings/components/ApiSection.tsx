@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { isDemoMode, loadApiConfig, toFile } from '../../../api/apiConfig'
+import { getServerApiConfig, isDemoMode, loadApiConfig, matchesServerConfig, toFile } from '../../../api/apiConfig'
 import Button from '../../../components/ui/Button'
 import SettingsSection from './SettingsSection'
 
@@ -39,6 +39,8 @@ export default function ApiSection() {
             {config.baseUrl}
           </code>
           {endpointCount} endpoint{endpointCount > 1 ? 's' : ''} configuré{endpointCount > 1 ? 's' : ''}
+          {getServerApiConfig() &&
+            (matchesServerConfig(config) ? ' · configuration du serveur' : ' · modifiée sur cet appareil')}
         </div>
       )}
       <div className="flex flex-wrap gap-2.5">

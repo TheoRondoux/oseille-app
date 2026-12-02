@@ -46,15 +46,21 @@ Pas de compte à créer, pas de tiers qui revend tes habitudes de consommation.
 
 ```powershell
 docker run -d -p 8080:80 `
-  -e OSEILLE_N8N_URL=https://<ton-api>/<chemin-de-base> `
-  -e OSEILLE_N8N_AUTH=<base64 de user:password> `
+  -e OSEILLE_API_BASE_URL=https://<ton-api>/<chemin-de-base> `
+  -e OSEILLE_API_AUTH=<base64 de user:password> `
   ghcr.io/theorondoux/oseille-app:latest
 ```
 
-Ouvre <http://localhost:8080> : l'écran de configuration s'affiche, déjà rempli pour passer par le proxy `/api`. Teste, enregistre, c'est prêt.
+Ouvre <http://localhost:8080> : l'écran de bienvenue s'affiche, puis la configuration, déjà remplie pour passer par le proxy `/api`. Teste, enregistre, c'est prêt.
 
-> Les variables sont passées au démarrage du conteneur et ne sont jamais écrites dans l'image. Elles ne servent qu'au proxy `/api` : sans elles, configure directement l'URL et les identifiants de ton API dans l'app.
-> Pour des raisons historiques, elles gardent le préfixe `N8N` : `OSEILLE_N8N_URL` est l'URL de base de ton API (n'importe laquelle) et `OSEILLE_N8N_AUTH` l'identifiant `user:password` encodé en base64, envoyé en authentification Basic.
+| Variable                 | Rôle                                                                                  |
+| ------------------------ | ------------------------------------------------------------------------------------- |
+| `OSEILLE_API_BASE_URL`   | URL de ton API, vers laquelle le proxy `/api` relaie.                                 |
+| `OSEILLE_API_AUTH`       | Auth Basic : `user:password` encodé en base64.                                        |
+| `OSEILLE_API_KEY`        | Ou une clé d'API, envoyée dans l'en-tête `OSEILLE_API_KEY_HEADER` (`X-Api-Key` par défaut). |
+| `OSEILLE_API_CONFIG`     | Facultatif : configuration (endpoints…) pré-remplie pour tous les appareils, sans identifiants. |
+
+> Choisis `OSEILLE_API_AUTH` **ou** `OSEILLE_API_KEY` selon l'authentification de ton API (ou aucune). Les variables sont passées au démarrage du conteneur et ne sont jamais écrites dans l'image. Sans elles, configure directement l'URL et les identifiants de ton API dans l'app. Les anciens noms `OSEILLE_N8N_URL` / `OSEILLE_N8N_AUTH` restent acceptés. Détails : [docs/connecter-mon-api.md](docs/connecter-mon-api.md#configuration).
 
 ## Comment ça marche
 
@@ -65,7 +71,7 @@ Au premier lancement (et tant que les endpoints obligatoires ne sont pas configu
                  └─ envoie l'auth configurée (Basic, clé d'API)       (CORS requis)
 
  Par proxy :  Navigateur ──► /api/* ──► proxy (Vite en dev, nginx en prod) ──► ton API ──► tes données
-                                           └─ ajoute l'en-tête Authorization
+                                           └─ ajoute l'auth (Basic ou clé d'API)
 ```
 
 Le proxy garde les identifiants côté serveur ; en direct, ils sont stockés dans le navigateur.
@@ -108,8 +114,10 @@ Copy-Item .env.example .env
 Renseigne le `.env` :
 
 ```
-OSEILLE_N8N_URL=https://<ton-api>/<chemin-de-base>
-OSEILLE_N8N_AUTH=<base64 de "utilisateur:mot_de_passe">
+OSEILLE_API_BASE_URL=https://<ton-api>/<chemin-de-base>
+# Selon l'authentification de ton API, l'un ou l'autre :
+OSEILLE_API_AUTH=<base64 de "utilisateur:mot_de_passe">
+# OSEILLE_API_KEY=<ta clé>
 ```
 
 Puis :

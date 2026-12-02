@@ -19,12 +19,13 @@ server {
     add_header Cache-Control "public, max-age=31536000, immutable";
   }
 
-  # API calls go to n8n. The Basic auth header is added here, server-side:
-  # the credentials never reach the browser. OSEILLE_N8N_AUTH is base64("user:password").
+  # API calls go to the user's API. The credentials (Basic auth or API key) are added here, server-side, so
+  # they never reach the browser. The OSEILLE_PROXY_* values come from docker/15-oseille-proxy.envsh; an empty
+  # value drops the header (no credentials).
   location /api/ {
-    proxy_pass ${OSEILLE_N8N_URL}/;
+    proxy_pass ${OSEILLE_PROXY_URL}/;
     proxy_ssl_server_name on;
     proxy_set_header Host $proxy_host;
-    proxy_set_header Authorization "Basic ${OSEILLE_N8N_AUTH}";
+    proxy_set_header ${OSEILLE_PROXY_AUTH_HEADER} "${OSEILLE_PROXY_AUTH_VALUE}";
   }
 }

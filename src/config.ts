@@ -6,6 +6,7 @@
 
 interface RuntimeConfig {
   apiBaseUrl?: string
+  apiConfig?: string // base64 of the JSON in OSEILLE_API_CONFIG: the setup page's prefill (see apiConfig.ts)
 }
 
 declare global {
@@ -16,4 +17,5 @@ declare global {
 
 export const config = {
   apiBaseUrl: window.__OSEILLE_CONFIG__?.apiBaseUrl || '/api',
+  apiConfig: window.__OSEILLE_CONFIG__?.apiConfig || null,
 }

@@ -2,7 +2,7 @@
 // config file exported from another device, or try the demo).
 import { useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { parseApiConfig } from '../../api/apiConfig'
+import { getServerApiConfig, parseApiConfig } from '../../api/apiConfig'
 import Button from '../../components/ui/Button'
 import Card from '../../components/ui/Card'
 import DemoDialog from './DemoDialog'
@@ -18,6 +18,7 @@ export default function Welcome() {
   const fileInput = useRef<HTMLInputElement>(null)
   const [importError, setImportError] = useState<string | null>(null)
   const [demoOpen, setDemoOpen] = useState(false)
+  const hasServerConfig = getServerApiConfig() !== null
 
   // The imported config opens in the setup page, to be tested before it is saved.
   const importFile = async (file: File) => {
@@ -51,6 +52,13 @@ export default function Welcome() {
           <b>Aucune connexion à votre banque n'est requise.</b> Vous pointez vos mouvements vous-même, comme sur votre
           relevé.
         </p>
+
+        {hasServerConfig && (
+          <p className="rounded-xl border border-line bg-white px-3.5 py-3 text-[15px]">
+            <b>Ce serveur fournit déjà une configuration.</b> Elle est pré-remplie à l'étape suivante : il ne reste qu'à
+            la vérifier et à l'enregistrer, et vous pourrez modifier chaque endpoint.
+          </p>
+        )}
 
         <Card className="flex flex-col gap-3.5 rounded-[18px]" aria-label="Ce qui vous attend">
           {STEPS.map((step, index) => (

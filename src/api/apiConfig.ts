@@ -32,9 +32,14 @@ const CONFIG_KEY = 'oseille.api-config'
 const DEMO_KEY = 'oseille.demo'
 const CONFIG_VERSION = 1
 
-// Prefilled on first run: the reference contract behind this deployment's /api proxy, so an existing
-// Docker or `npm run dev` setup only needs to be tested and saved.
+// Prefill of the setup page: the config provided by the server (OSEILLE_API_CONFIG) when there is one,
+// otherwise the reference contract behind this deployment's /api proxy. Either way an existing Docker or
+// `npm run dev` setup only needs to be tested and saved; the user can still edit every field.
 export function defaultApiConfig(): ApiConfig {
+  return getServerApiConfig() ?? referenceApiConfig()
+}
+
+function referenceApiConfig(): ApiConfig {
   return {
     baseUrl: `${runtimeConfig.apiBaseUrl.replace(/\/+$/, '')}/oseille`,
     auth: { type: 'none', username: '', password: '', keyName: 'X-Api-Key', keyLocation: 'header', key: '' },
@@ -117,7 +122,7 @@ const isRecord = (value: unknown): value is Record<string, unknown> =>
 // fields take their default. Returns null when it is not a config at all.
 export function parseApiConfig(raw: unknown): ApiConfig | null {
   if (!isRecord(raw) || !isString(raw.baseUrl)) return null
-  const defaults = defaultApiConfig()
+  const defaults = referenceApiConfig()
   const auth = isRecord(raw.auth) ? raw.auth : {}
   const type: AuthType = auth.type === 'basic' || auth.type === 'apiKey' ? auth.type : 'none'
 
@@ -142,6 +147,36 @@ export function parseApiConfig(raw: unknown): ApiConfig | null {
     },
     endpoints,
   }
+}
+
+// ---- Server-provided config ----
+
+let serverConfig: ApiConfig | null | undefined
+
+// The config written into /config.js at container start (docker/40-runtime-config.sh), or null.
+// config.js is public, so credentials are never taken from it: authentication is forced to "none".
+export function getServerApiConfig(): ApiConfig | null {
+  if (serverConfig !== undefined) return serverConfig
+  serverConfig = null
+  if (!runtimeConfig.apiConfig) return serverConfig
+  try {
+    const bytes = Uint8Array.from(atob(runtimeConfig.apiConfig), (c) => c.charCodeAt(0))
+    const parsed = parseApiConfig(JSON.parse(new TextDecoder().decode(bytes)))
+    if (!parsed) throw new Error('baseUrl manquant')
+    if (parsed.auth.type !== 'none') console.warn('OSEILLE_API_CONFIG : identifiants ignorés (config.js est public).')
+    serverConfig = { ...parsed, auth: referenceApiConfig().auth }
+  } catch (e) {
+    console.warn('OSEILLE_API_CONFIG ignorée : JSON invalide.', e)
+  }
+  return serverConfig
+}
+
+// Same base URL and endpoints as the server's config (authentication aside, since the server has none).
+export function matchesServerConfig(config: ApiConfig): boolean {
+  const server = getServerApiConfig()
+  if (!server) return false
+  const shape = (c: ApiConfig) => JSON.stringify([c.baseUrl.trim(), ENDPOINTS.map((e) => c.endpoints[e.key] ?? null)])
+  return config.auth.type === 'none' && shape(config) === shape(server)
 }
 
 // ---- Storage ----

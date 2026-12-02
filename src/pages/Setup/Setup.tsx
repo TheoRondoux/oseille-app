@@ -5,7 +5,9 @@ import { IconArrowLeft } from '@tabler/icons-react'
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import {
+  getServerApiConfig,
   hasErrors,
+  matchesServerConfig,
   saveApiConfig,
   validateConfig,
   type ApiConfig,
@@ -91,6 +93,13 @@ export default function Setup({ initial, editing = false }: Props) {
     window.location.replace('/')
   }
 
+  const serverConfig = getServerApiConfig()
+  const resetToServer = () => {
+    if (!serverConfig) return
+    setConfig(serverConfig)
+    tests.reset()
+  }
+
   const banner = getBanner(config, errors, showErrors, tests.results)
 
   return (
@@ -152,6 +161,21 @@ export default function Setup({ initial, editing = false }: Props) {
             Paramètres.
           </p>
         </header>
+
+        {serverConfig && (
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-[#dcfce7] px-3.5 py-3 text-sm">
+            <span>
+              {matchesServerConfig(config)
+                ? 'Ce serveur fournit une configuration : vérifiez-la, testez-la puis enregistrez-la.'
+                : 'Ce serveur fournit une configuration. Vous pouvez y revenir à tout moment.'}
+            </span>
+            {!matchesServerConfig(config) && (
+              <Button variant="ghost" className="py-1.5 text-[13px]" onClick={resetToServer}>
+                Reprendre la configuration du serveur
+              </Button>
+            )}
+          </div>
+        )}
 
         <ConnectionSection
           config={config}
