@@ -98,7 +98,8 @@ export default function DesktopHome() {
         </div>
       </Card>
 
-      <section className="grid grid-cols-3 gap-4 max-md:grid-cols-1">
+      {/* Next to the 232px sidebar, three cards only fit from lg up: below, they stack. */}
+      <section className="grid grid-cols-1 gap-4 lg:grid-cols-3">
         <KpiCard
           label="Compte principal · au 1 déc."
           value={mainAccount ? formatEur(mainAccount.balance) : '—'}
@@ -120,7 +121,8 @@ export default function DesktopHome() {
         />
       </section>
 
-      <section className="grid grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] gap-4 max-md:grid-cols-1">
+      {/* The donut is 280px wide: list and chart sit side by side only from xl up. */}
+      <section className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
         <ExpenseList expenses={expenses.slice(0, 5)} loading={expensesLoading} />
 
         <Card>
