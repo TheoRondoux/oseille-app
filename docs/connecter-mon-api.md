@@ -75,7 +75,7 @@ Renvoie tous les mouvements.
   "lines": [
     {
       "id": 12,
-      "date": "1 février 2027",
+      "date": "2027-02-01",
       "libelle": "Courses Carrefour",
       "category": "🍽️Alimentation",
       "debit": 54.2,
@@ -84,7 +84,7 @@ Renvoie tous les mouvements.
     },
     {
       "id": 13,
-      "date": "3 février 2027",
+      "date": "2027-02-03",
       "libelle": "Salaire",
       "category": null,
       "debit": 0,
@@ -100,7 +100,7 @@ Renvoie tous les mouvements.
 | Champ      | Type             | Obligatoire | Description |
 | ---------- | ---------------- | ----------- | ----------- |
 | `id`       | `number`         | recommandé  | Identifiant stable du mouvement. S'il manque, l'app utilise la position dans la liste (fragile : à éviter). |
-| `date`     | `string`         | oui         | Date **en français, au format long** : `"1 février 2027"` ou `"1er février 2027"`. Les accents et la casse sont ignorés. Toute autre forme provoque une erreur. |
+| `date`     | `string`         | oui         | Date au format ISO `AAAA-MM-JJ` : `"2027-02-01"`. Le format long en français (`"1 février 2027"`, `"1er février 2027"`) reste accepté pour les anciens backends. Toute autre forme provoque une erreur. |
 | `libelle`  | `string`         | oui         | Libellé du mouvement. |
 | `category` | `string \| null` | oui         | Libellé de la catégorie, **identique à une entrée de [`GET /categories`](#get-categories)**, emoji compris. `null` ou vide : aucune catégorie (affichée « Sélection automatique »). |
 | `debit`    | `number`         | oui         | Montant sorti, positif. `0` pour un revenu. |
@@ -299,4 +299,6 @@ Ces fonctions utilisent encore des données de démonstration ou des valeurs par
 - la modification d'un mouvement autre que le pointage (libellé, montant, catégorie…) ;
 - le compte à la création d'un mouvement.
 
-Le contrat évoluera avec ces fonctions. Le format de date en français long est une contrainte actuelle liée au premier backend : il pourra être remplacé par un format ISO (`2027-02-01`).
+Le contrat évoluera avec ces fonctions.
+
+> Avec Google Sheets, lis la colonne de dates en `SERIAL_NUMBER` (nombre de jours depuis le 30/12/1899) et convertis-la en ISO : `FORMATTED_STRING` renvoie la date telle qu'elle est affichée, donc dépend du format d'affichage de la feuille.

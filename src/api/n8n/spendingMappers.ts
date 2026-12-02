@@ -4,7 +4,7 @@ import type { CategoryId, Expense } from '../../types'
 // One line of GET /spendings, as the n8n workflow returns it.
 export interface SpendingLine {
   id?: number // stable id from the sheet; position is used only if it is missing
-  date: string // French long date, e.g. "1 février 2027"
+  date: string // ISO "2027-02-01"; the French long form "1 février 2027" is still accepted
   libelle: string
   category: string | null // may carry an emoji, e.g. "🔎Divers"
   debit: number
@@ -29,8 +29,10 @@ const MONTHS: Record<string, string> = {
   decembre: '12',
 }
 
-// "1 février 2027" or "1er février 2027" -> "2027-02-01"
-export function parseFrenchDate(raw: string): string {
+// "2027-02-01" is kept as is; "1 février 2027" or "1er février 2027" -> "2027-02-01".
+// The French form was the first backend's format: it stays accepted so an older workflow still works.
+export function parseSpendingDate(raw: string): string {
+  if (/^\d{4}-\d{2}-\d{2}$/.test(raw.trim())) return raw.trim()
   const normalized = raw.normalize('NFD').replace(COMBINING_MARKS, '').toLowerCase().trim()
   const match = normalized.match(/^(\d{1,2})(?:er)?\s+([a-z]+)\s+(\d{4})$/)
   const month = match ? MONTHS[match[2]] : undefined
@@ -48,7 +50,7 @@ export function parseCategory(raw: string | null | undefined): CategoryId | null
 export function toExpense(line: SpendingLine, index: number): Expense {
   return {
     id: line.id ?? index + 1,
-    date: parseFrenchDate(line.date),
+    date: parseSpendingDate(line.date),
     label: line.libelle,
     category: parseCategory(line.category),
     account: 'main',
