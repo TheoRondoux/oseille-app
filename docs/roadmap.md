@@ -29,7 +29,7 @@ C'est l'axe principal du projet. Aujourd'hui, brancher son API demande de conna�
 
 - [ ] **Écran de configuration** : renseigner et tester la connexion à son API depuis l'app
 - [ ] **Renommer les variables** `OSEILLE_N8N_URL` / `OSEILLE_N8N_AUTH` en `OSEILLE_API_URL` / `OSEILLE_API_AUTH` (avec compatibilité des anciens noms pendant une période de transition)
-- [ ] **Date au format ISO** (`2027-02-01`) dans `GET /spendings`, à la place du français long
+- [x] **Date au format ISO** (`2027-02-01`) dans `GET /spendings`, à la place du français long
 - [ ] **Créer et modifier les catégories** depuis l'app (aujourd'hui elles sont lues depuis le backend, en lecture seule), avec des couleurs choisies par l'utilisateur
 - [ ] **Créer une automatisation** depuis l'app (aujourd'hui, on peut seulement les lire et les activer ou désactiver)
 - [ ] **Backends d'exemple** prêts à copier : workflows n8n, petit serveur Node, schéma SQL
@@ -37,9 +37,10 @@ C'est l'axe principal du projet. Aujourd'hui, brancher son API demande de conna�
 
 ## 🗓️ Données et fonctionnalités
 
-- [ ] Enregistrer compte, date, catégorie et état de rapprochement à la création (`POST /spendings` ne transmet aujourd'hui que libellé, montant et type)
+- [x] Enregistrer la date et la catégorie à la création (`POST /spendings`)
+- [ ] Enregistrer le compte à la création
 - [ ] Un compte par mouvement côté API (aujourd'hui, tous les mouvements sont rattachés au compte principal)
-- [ ] Enregistrer le pointage dans le backend : l'interface permet déjà de pointer un mouvement, mais le changement n'est pas encore sauvegardé côté API
+- [x] Enregistrer le pointage dans le backend (`PATCH /spendings`)
 - [ ] Modifier et supprimer un mouvement
 - [ ] Solde du compte épargne (affiché à `0` en attendant)
 

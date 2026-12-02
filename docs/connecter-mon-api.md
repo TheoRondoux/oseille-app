@@ -100,7 +100,7 @@ Renvoie tous les mouvements.
 | Champ      | Type             | Obligatoire | Description |
 | ---------- | ---------------- | ----------- | ----------- |
 | `id`       | `number`         | recommandé  | Identifiant stable du mouvement. S'il manque, l'app utilise la position dans la liste (fragile : à éviter). |
-| `date`     | `string`         | oui         | Date au format ISO `AAAA-MM-JJ` : `"2027-02-01"`. Le format long en français (`"1 février 2027"`, `"1er février 2027"`) reste accepté pour les anciens backends. Toute autre forme provoque une erreur. |
+| `date`     | `string`         | oui         | Date au format ISO `AAAA-MM-JJ` : `"2027-02-01"`. Toute autre forme provoque une erreur. |
 | `libelle`  | `string`         | oui         | Libellé du mouvement. |
 | `category` | `string \| null` | oui         | Libellé de la catégorie, **identique à une entrée de [`GET /categories`](#get-categories)**, emoji compris. `null` ou vide : aucune catégorie (affichée « Sélection automatique »). |
 | `debit`    | `number`         | oui         | Montant sorti, positif. `0` pour un revenu. |
