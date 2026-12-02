@@ -37,7 +37,8 @@ Pas de compte à créer, pas de tiers qui revend tes habitudes de consommation.
 | 💶 **Solde en un coup d'œil** | Le solde de ton compte principal, dès l'ouverture de l'app. |
 | 📋 **Tous tes mouvements** | Débits et crédits listés clairement, toujours synchronisés avec ton backend. |
 | 📱 **Pensée mobile d'abord** | Deux interfaces dédiées (mobile et desktop), pas un simple « responsive » étiré. Icônes et correctif iOS inclus : l'app s'installe sur l'écran d'accueil comme une vraie app. |
-| 🔒 **Zéro secret côté navigateur** | Le front n'appelle jamais ton API directement : un proxy ajoute les identifiants côté serveur. Rien de sensible dans le code envoyé au client. |
+| 🔌 **N'importe quelle API** | Au premier lancement, un écran de configuration : URL, authentification (Basic, clé d'API ou aucune), chemin et méthode de chaque action, test de chaque endpoint. Un mode démo permet d'essayer sans rien brancher. |
+| 🔒 **Identifiants hors du navigateur, si tu veux** | Passe par le proxy intégré : il ajoute les identifiants côté serveur, rien de sensible n'est stocké dans le navigateur. |
 | 🐳 **Déploiement en une commande** | Une image Docker prête à l'emploi, publiée automatiquement à chaque release. |
 | 🧩 **100 % à toi** | Tes données restent là où tu les mets. Tu choisis le backend : n8n, serveur maison, serverless… |
 
@@ -50,34 +51,40 @@ docker run -d -p 8080:80 `
   ghcr.io/theorondoux/oseille-app:latest
 ```
 
-Ouvre <http://localhost:8080> : c'est prêt.
+Ouvre <http://localhost:8080> : l'écran de configuration s'affiche, déjà rempli pour passer par le proxy `/api`. Teste, enregistre, c'est prêt.
 
-> Les variables sont passées au démarrage du conteneur et ne sont jamais écrites dans l'image.
+> Les variables sont passées au démarrage du conteneur et ne sont jamais écrites dans l'image. Elles ne servent qu'au proxy `/api` : sans elles, configure directement l'URL et les identifiants de ton API dans l'app.
 > Pour des raisons historiques, elles gardent le préfixe `N8N` : `OSEILLE_N8N_URL` est l'URL de base de ton API (n'importe laquelle) et `OSEILLE_N8N_AUTH` l'identifiant `user:password` encodé en base64, envoyé en authentification Basic.
 
 ## Comment ça marche
 
+Au premier lancement (et tant que les endpoints obligatoires ne sont pas configurés), Oseille affiche un écran de bienvenue puis une page de configuration. La configuration est enregistrée dans le navigateur et reste modifiable dans **Paramètres › API**. Deux façons de joindre ton API :
+
 ```
- Navigateur ──► /api/* ──► proxy (Vite en dev, nginx en prod) ──► ton API ──► tes données
-                               └─ ajoute l'en-tête Authorization
+ Direct :     Navigateur ──────────────────────────────────────────► ton API ──► tes données
+                 └─ envoie l'auth configurée (Basic, clé d'API)       (CORS requis)
+
+ Par proxy :  Navigateur ──► /api/* ──► proxy (Vite en dev, nginx en prod) ──► ton API ──► tes données
+                                           └─ ajoute l'en-tête Authorization
 ```
 
-Le navigateur parle uniquement à son propre domaine. Le proxy se charge de l'authentification vers ton API.
+Le proxy garde les identifiants côté serveur ; en direct, ils sont stockés dans le navigateur.
 
 ## Brancher ton API
 
-Oseille attend ces routes, sous le chemin `/oseille`, relayées depuis `/api` vers l'URL de base que tu configures (par exemple `GET /api/oseille/spendings` appelle `<URL_DE_BASE>/oseille/spendings`) :
+Pour chaque action de l'app, la page de configuration demande une méthode et un chemin, relatifs à l'URL de base. Les valeurs par défaut :
 
-| Méthode | Route                | Rôle                                           |
-| ------- | -------------------- | ---------------------------------------------- |
-| `GET`   | `/spendings`         | Liste des mouvements                           |
-| `POST`  | `/spendings`         | Ajout d'un mouvement (libellé, montant, type)  |
-| `GET`   | `/spendings/balance` | Solde du compte principal                      |
-| `GET`   | `/categories`        | Catégories disponibles                         |
-| `GET`   | `/automatisations`   | Automatisations et leur dernier état           |
-| `PATCH` | `/automatisations`   | Active ou désactive une automatisation         |
+| Action                      | Par défaut                                 | Obligatoire |
+| --------------------------- | ------------------------------------------ | ----------- |
+| Lister les mouvements       | `GET /spendings?account={account}`         | oui         |
+| Ajouter un mouvement        | `POST /spendings`                          | oui         |
+| Lire les soldes             | `GET /spendings/balance?account={account}` | oui         |
+| Lister les catégories       | `GET /categories`                          | oui         |
+| Pointer un mouvement        | `PATCH /spendings`                         | non         |
+| Lister les automatisations  | `GET /automatisations`                     | non         |
+| Activer une automatisation  | `PATCH /automatisations`                   | non         |
 
-Implémente-les avec la technologie de ton choix. Avec n8n, un webhook par route suffit.
+Implémente-les avec la technologie de ton choix, aux chemins que tu veux. Avec n8n, un webhook par route suffit.
 
 📘 **Tous les formats de requêtes et de réponses sont décrits dans [docs/connecter-mon-api.md](docs/connecter-mon-api.md).**
 
@@ -111,7 +118,7 @@ Puis :
 npm run dev
 ```
 
-Ces variables sont lues côté serveur par Vite (proxy `/api`) et ne sont jamais incluses dans le bundle.
+Ces variables sont lues côté serveur par Vite (proxy `/api`) et ne sont jamais incluses dans le bundle. Elles sont facultatives si tu configures dans l'app une URL directe vers ton API.
 
 | Commande            | Description                                  |
 | ------------------- | -------------------------------------------- |
@@ -124,11 +131,12 @@ Ces variables sont lues côté serveur par Vite (proxy `/api`) et ne sont jamais
 
 ```
 src/
-├── api/n8n/        Appels à l'API (spendings, balance, catégories, automatisations)
+├── api/            Catalogue des endpoints, configuration enregistrée (apiConfig.ts), données de démo (mock.ts)
+│   └── http/       Appels à l'API configurée (spendings, balance, catégories, automatisations)
 ├── components/     Composants UI (Button, Card, Modal, ResponsiveDialog…) et formulaire de dépense
 ├── hooks/          useMediaQuery, useDismiss, usePresence
-├── pages/          Home, Accounts, Automations, Settings
-└── config.ts       Configuration runtime (apiBaseUrl)
+├── pages/          Welcome, Setup, Home, Accounts, Automations, Settings
+└── config.ts       Configuration runtime du déploiement (apiBaseUrl du proxy)
 docker/             Écriture de config.js au démarrage du conteneur
 nginx/              Template de configuration nginx
 ```
@@ -139,7 +147,7 @@ nginx/              Template de configuration nginx
 - [x] Ajout d'une dépense / d'un revenu (mobile + desktop)
 - [x] Catégories et automatisations depuis le backend
 - [x] Image Docker publiée automatiquement
-- [ ] Écran de configuration pour connecter son propre backend
+- [x] Écran de configuration pour connecter son propre backend (et mode démo)
 - [x] Pointage, date et catégorie enregistrés dans le backend
 - [x] Ajout d'un mouvement sur le compte principal ou l'épargne
 - [ ] Modification d'un mouvement

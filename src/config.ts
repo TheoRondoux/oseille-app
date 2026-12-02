@@ -1,7 +1,8 @@
-// Runtime configuration.
-// In production (Docker), /config.js is written at container start. The API is always reached through /api
-// on the app's own domain, and nginx (or the Vite dev proxy) forwards it to n8n with the credentials.
-// Anything here ends up in the browser: never store secrets (tokens, passwords) in the front.
+// Runtime configuration of the deployment.
+// In production (Docker), /config.js is written at container start. apiBaseUrl is where this deployment's
+// proxy to the API lives (nginx, or the Vite dev proxy): the setup page prefills the base URL with it.
+// The API connection itself is entered on the setup page and saved in the browser (src/api/apiConfig.ts).
+// Anything here ends up in the browser: never store secrets (tokens, passwords) in this file.
 
 interface RuntimeConfig {
   apiBaseUrl?: string

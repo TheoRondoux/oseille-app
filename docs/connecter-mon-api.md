@@ -21,23 +21,57 @@ Oseille ne stocke rien : toutes les données viennent d'une API HTTP que tu four
 
 ## Principe
 
-Le navigateur n'appelle jamais ton API directement. Il appelle `/api/oseille/...` sur le domaine d'Oseille, et un proxy (Vite en développement, nginx en production) retire le préfixe `/api`, ajoute l'authentification, puis relaie vers ton API :
+Au premier démarrage, Oseille affiche une page de **configuration** : l'URL de base de ton API, l'authentification et, pour chaque action de l'app, la méthode et le chemin à appeler. Tant que les endpoints obligatoires ne sont pas renseignés et testés, l'app n'affiche que cette page (et l'écran de bienvenue, qui propose aussi un **mode démo** avec des données fictives).
 
-```
-GET /api/oseille/spendings   ──►   proxy   ──►   GET <URL_DE_BASE>/oseille/spendings
-                                    └─ ajoute  Authorization: Basic <OSEILLE_N8N_AUTH>
-```
+La configuration est enregistrée dans le navigateur (`localStorage`) et reste modifiable dans **Paramètres › API**. Elle peut y être exportée en fichier JSON, puis importée sur un autre appareil (« J'ai déjà une configuration » sur l'écran de bienvenue).
 
-Toutes les routes de l'app vivent sous le chemin **`/oseille`**, ajouté à l'URL de base que tu configures. Les identifiants ne sont jamais envoyés au navigateur : ton API reçoit une requête authentifiée en Basic.
+Les chemins et méthodes ci-dessous sont les **valeurs par défaut** proposées par la page de configuration. Tu peux en choisir d'autres ; seuls les formats de requête et de réponse sont imposés.
+
+### Actions configurables
+
+| Action                       | Obligatoire | Par défaut                                     | Paramètres de chemin |
+| ---------------------------- | ----------- | ---------------------------------------------- | -------------------- |
+| Lister les mouvements        | oui         | `GET /spendings?account={account}`             | `{account}`          |
+| Ajouter un mouvement         | oui         | `POST /spendings`                              |                      |
+| Lire les soldes              | oui         | `GET /spendings/balance?account={account}`     | `{account}`          |
+| Lister les catégories        | oui         | `GET /categories`                              |                      |
+| Pointer un mouvement         | non         | `PATCH /spendings`                             | `{id}`               |
+| Lister les automatisations   | non         | `GET /automatisations`                         |                      |
+| Activer une automatisation   | non         | `PATCH /automatisations`                       | `{id}`               |
+
+Les paramètres s'écrivent entre accolades dans le chemin (`/comptes/{account}/mouvements`, `/mouvements/{id}/pointage`) et sont remplacés par l'app. `{account}` vaut `main` ou `savings` (voir [Comptes](#comptes)). Une action optionnelle non configurée affiche une erreur à l'endroit où elle sert.
+
+Le bouton « Tester » n'appelle que les actions de **lecture** (`GET` par défaut) et vérifie que la réponse a le bon format. Les actions qui écrivent ne sont jamais testées, pour ne pas modifier tes données.
 
 ## Configuration
 
+### Deux façons de joindre ton API
+
+**Directement depuis le navigateur.** URL de base absolue (`https://api.exemple.fr/oseille`) et authentification au choix :
+
+| Authentification | Envoi                                                                    |
+| ---------------- | ------------------------------------------------------------------------ |
+| Basic            | En-tête `Authorization: Basic <base64 de identifiant:mot_de_passe>`.     |
+| Clé d'API        | En-tête au nom choisi (`X-Api-Key: …`) ou paramètre d'URL (`?key=…`).    |
+| Aucune           | Rien : API ouverte, ou authentification ajoutée par un proxy.            |
+
+Dans ce cas, ton API doit autoriser l'origine d'Oseille (**CORS**) : répondre aux requêtes `OPTIONS` et renvoyer `Access-Control-Allow-Origin`, `Access-Control-Allow-Headers` (`Content-Type`, `Authorization` ou l'en-tête de ta clé) et `Access-Control-Allow-Methods`. Les identifiants sont stockés dans le navigateur : toute personne ayant accès à ce profil de navigateur peut les lire.
+
+**Par le proxy d'Oseille.** Pour ne garder aucun identifiant dans le navigateur, laisse l'URL de base sur ce domaine (`/api/oseille`, la valeur par défaut) et l'authentification sur « Aucune ». Le navigateur appelle `/api/...`, et le proxy (Vite en développement, nginx en production) retire le préfixe `/api`, ajoute l'authentification Basic puis relaie vers ton API :
+
+```
+GET /api/oseille/spendings   ──►   proxy   ──►   GET <OSEILLE_N8N_URL>/oseille/spendings
+                                    └─ ajoute  Authorization: Basic <OSEILLE_N8N_AUTH>
+```
+
+Pas de CORS à gérer : pour le navigateur, l'API est sur le même domaine. Le proxy se règle par variables d'environnement :
+
 | Variable           | Rôle                                                                      | Exemple                      |
 | ------------------ | ------------------------------------------------------------------------- | ---------------------------- |
-| `OSEILLE_N8N_URL`  | URL de base de ton API. `/oseille` et la route y sont ajoutés.            | `https://api.exemple.fr/api` |
+| `OSEILLE_N8N_URL`  | URL vers laquelle `/api` est relayé.                                      | `https://api.exemple.fr/api` |
 | `OSEILLE_N8N_AUTH` | `utilisateur:mot_de_passe` encodé en base64, envoyé en auth Basic.        | `b3NlaWxsZTpzZWNyZXQ=`       |
 
-Avec l'exemple ci-dessus, l'app appelle `https://api.exemple.fr/api/oseille/spendings`. Avec n8n, `OSEILLE_N8N_URL` vaut typiquement `https://<ton-hote-n8n>/webhook`, et chaque route est un webhook dont le chemin est `oseille/spendings`, `oseille/categories`, etc.
+Avec l'exemple ci-dessus et l'URL de base `/api/oseille`, l'app appelle `https://api.exemple.fr/api/oseille/spendings`. Avec n8n, `OSEILLE_N8N_URL` vaut typiquement `https://<ton-hote-n8n>/webhook`, et chaque route est un webhook dont le chemin est `oseille/spendings`, `oseille/categories`, etc.
 
 > Le préfixe `N8N` est historique : ces variables fonctionnent avec n'importe quelle API.
 
@@ -53,7 +87,7 @@ Génère la valeur d'auth :
 - Les montants sont des nombres en euros, avec le point comme séparateur décimal.
 - Un statut HTTP `2xx` signale le succès, tout autre statut est traité comme une erreur (voir [Erreurs](#erreurs)).
 
-Résumé des routes (toutes sous `/oseille`) :
+Résumé des routes par défaut (relatives à l'URL de base) :
 
 | Méthode | Route                | Rôle                                         |
 | ------- | -------------------- | -------------------------------------------- |
@@ -324,7 +358,7 @@ curl.exe -u "utilisateur:mot_de_passe" -X POST -H "Content-Type: application/jso
   https://api.exemple.fr/api/oseille/spendings
 ```
 
-Puis lance Oseille avec `npm run dev` (voir le [README](../README.md#développement-local)) et ouvre l'onglet réseau du navigateur : les appels `/api/oseille/...` doivent répondre `200`.
+Puis lance Oseille avec `npm run dev` (voir le [README](../README.md#développement-local)) : sur la page de configuration, « Tester toute la configuration » appelle chaque endpoint de lecture et affiche son statut. En cas d'erreur « API injoignable », vérifie l'URL et les en-têtes CORS de ton API dans l'onglet réseau du navigateur.
 
 ## Pas encore couvert
 

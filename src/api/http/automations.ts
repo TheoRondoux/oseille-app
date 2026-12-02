@@ -1,5 +1,7 @@
-// GET and PATCH /automatisations: the n8n automations, which can only be read and switched on or off.
+// "Lister les automatisations" and "Activer une automatisation" (default GET and PATCH /automatisations):
+// the backend's automations, which can only be read and switched on or off.
 import type { Automation, AutomationStatus } from '../../types'
+import type { ApiConfig } from '../apiConfig'
 import { request } from './client'
 
 // One row of GET /automatisations, as the n8n workflow returns it.
@@ -30,13 +32,10 @@ function toLines(data: AutomationsResponse | null): AutomationLine[] {
   return [data]
 }
 
-export async function fetchAutomations(): Promise<Automation[]> {
-  return toLines(await request<AutomationsResponse | null>('/automatisations')).map(toAutomation)
+export async function fetchAutomations(config?: ApiConfig): Promise<Automation[]> {
+  return toLines(await request<AutomationsResponse | null>('listAutomations', {}, config)).map(toAutomation)
 }
 
 export async function postAutomationEnabled(id: number, enabled: boolean): Promise<void> {
-  await request<unknown>('/automatisations', {
-    method: 'PATCH',
-    body: JSON.stringify({ automId: id, enabled }),
-  })
+  await request<unknown>('toggleAutomation', { params: { id }, body: { automId: id, enabled } })
 }

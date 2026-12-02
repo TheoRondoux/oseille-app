@@ -3,8 +3,6 @@ import { createRoot } from 'react-dom/client'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { BrowserRouter } from 'react-router-dom'
 import App from './App'
-import { AccountsProvider } from './context/AccountsContext'
-import { ExpensesProvider } from './context/ExpensesContext'
 import './index.css'
 
 const queryClient = new QueryClient({
@@ -14,16 +12,13 @@ const queryClient = new QueryClient({
   },
 })
 
+// The accounts and movements providers live in App: they only start once the API is configured.
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <QueryClientProvider client={queryClient}>
-      <AccountsProvider>
-        <ExpensesProvider>
-          <BrowserRouter>
-            <App />
-          </BrowserRouter>
-        </ExpensesProvider>
-      </AccountsProvider>
+      <BrowserRouter>
+        <App />
+      </BrowserRouter>
     </QueryClientProvider>
   </StrictMode>,
 )
