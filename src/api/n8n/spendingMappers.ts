@@ -1,5 +1,5 @@
 // Conversion helpers between the GET /spendings format and the app's Expense model.
-import type { CategoryId, Expense } from '../../types'
+import type { AccountId, CategoryId, Expense } from '../../types'
 
 // One line of GET /spendings, as the n8n workflow returns it.
 export interface SpendingLine {
@@ -25,14 +25,15 @@ export function parseCategory(raw: string | null | undefined): CategoryId | null
   return label ? label : null
 }
 
-// The API has no account per line yet: every line is treated as the main account (temporary).
-export function toExpense(line: SpendingLine, index: number): Expense {
+// Each account is fetched on its own (GET /spendings?account=…), so the account comes from the request.
+// Ids are only unique within one account: an Expense is identified by its account and its id.
+export function toExpense(line: SpendingLine, index: number, account: AccountId): Expense {
   return {
     id: line.id ?? index + 1,
     date: parseSpendingDate(line.date),
     label: line.libelle,
     category: parseCategory(line.category),
-    account: 'main',
+    account,
     amount: line.credit - line.debit,
     reconciled: line.checked,
     automated: false,

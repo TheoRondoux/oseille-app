@@ -11,7 +11,8 @@ interface ExpensesContextValue {
   error: Error | null
   refreshExpenses: () => Promise<void>
   // Applies a change to one movement in the loaded list, without reloading it.
-  patchExpense: (id: number, patch: Partial<Expense>) => void
+  // Ids are only unique within an account, so the movement is found by both.
+  patchExpense: (target: Pick<Expense, 'account' | 'id'>, patch: Partial<Expense>) => void
 }
 
 const ExpensesContext = createContext<ExpensesContextValue | null>(null)
@@ -20,8 +21,10 @@ export function ExpensesProvider({ children }: { children: ReactNode }) {
   const { data, setData, isLoading, error, refresh } = useRefreshableResource<Expense[]>(() => api.getExpenses(), [])
 
   const patchExpense = useCallback(
-    (id: number, patch: Partial<Expense>) =>
-      setData((previous) => previous.map((e) => (e.id === id ? { ...e, ...patch } : e))),
+    (target: Pick<Expense, 'account' | 'id'>, patch: Partial<Expense>) =>
+      setData((previous) =>
+        previous.map((e) => (e.account === target.account && e.id === target.id ? { ...e, ...patch } : e)),
+      ),
     [setData],
   )
 

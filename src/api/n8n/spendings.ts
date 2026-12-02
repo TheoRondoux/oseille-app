@@ -1,5 +1,5 @@
 // GET, POST and PATCH /spendings: the movements of the sheet.
-// TODO: no account filter, and only the reconciled state can be updated.
+// GET takes the account; POST and PATCH only work on the main account so far.
 import type { AccountId, Expense, NewExpense } from '../../types'
 import { request } from './client'
 import { type SpendingLine, toExpense } from './spendingMappers'
@@ -8,9 +8,9 @@ interface SpendingsResponse {
   lines: SpendingLine[]
 }
 
-export async function fetchSpendings(account?: AccountId): Promise<Expense[]> {
-  const data = await request<SpendingsResponse>('/spendings')
-  return data.lines.map(toExpense).filter((expense) => !account || expense.account === account)
+export async function fetchSpendings(account: AccountId): Promise<Expense[]> {
+  const data = await request<SpendingsResponse>(`/spendings?account=${account}`)
+  return data.lines.map((line, index) => toExpense(line, index, account))
 }
 
 // Account and reconciled are not stored yet. A null category lets the backend pick one from the label.

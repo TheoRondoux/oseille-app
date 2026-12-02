@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import AddExpenseDialog from '../../../components/ExpenseForm/AddExpenseDialog'
 import Button from '../../../components/ui/Button'
 import Card from '../../../components/ui/Card'
@@ -39,7 +39,9 @@ export default function DesktopHome() {
   const [range, setRange] = useState(() => periodRange('30 jours'))
   const [addOpen, setAddOpen] = useState(false)
   const { accounts, isLoading: accountsLoading } = useAccounts()
-  const { expenses, isLoading: expensesLoading } = useExpenses()
+  const { expenses: allExpenses, isLoading: expensesLoading } = useExpenses()
+  // The dashboard is about day-to-day spending: savings movements stay on the Comptes page.
+  const expenses = useMemo(() => allExpenses.filter((e) => e.account === 'main'), [allExpenses])
   const { from, to } = range
 
   const selectPeriod = (next: Period) => {

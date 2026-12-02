@@ -135,14 +135,14 @@ nginx/              Template de configuration nginx
 
 ## Roadmap
 
-- [x] Solde du compte principal
-- [x] Liste des mouvements
+- [x] Solde et mouvements du compte principal et de l'épargne
 - [x] Ajout d'une dépense / d'un revenu (mobile + desktop)
 - [x] Catégories et automatisations depuis le backend
 - [x] Image Docker publiée automatiquement
 - [ ] Écran de configuration pour connecter son propre backend
-- [ ] Enregistrer compte, date, catégorie et rapprochement à l'ajout
-- [ ] Modification d'un mouvement, solde de l'épargne
+- [x] Pointage, date et catégorie enregistrés dans le backend
+- [ ] Enregistrer le compte à l'ajout
+- [ ] Modification d'un mouvement
 
 👉 Le détail, les idées et la façon de participer sont dans la [roadmap complète](docs/roadmap.md).
 

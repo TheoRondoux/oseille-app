@@ -46,9 +46,12 @@ export default function Accounts() {
   const expenses = useMemo(() => allExpenses.filter((e) => e.account === accountId), [allExpenses, accountId])
   const setReconciled = useSetExpenseReconciled()
   const reconcile = useReconcileState()
-  const failedExpense = reconcile.lastError && allExpenses.find((e) => e.id === reconcile.lastError?.id)
+  const failedExpense =
+    reconcile.lastError && allExpenses.find((e) => e.account === 'main' && e.id === reconcile.lastError?.id)
 
   const account = accounts.find((a) => a.id === accountId)
+  // Savings have no categories and no reconciliation: those columns, stats and filters are main-only.
+  const isMain = accountId === 'main'
   const thisMonth = currentMonthIso()
   const spentThisMonth = expenses
     .filter((e) => e.amount < 0 && e.date.startsWith(thisMonth))
@@ -74,8 +77,10 @@ export default function Accounts() {
   }, [expenses, filter, search, from, to])
 
   // Changing the account or the filter starts again from the first page.
+  // The reconciliation filter only exists on the main account: switching account clears it.
   const changeAccount = (id: AccountId) => {
     setAccountId(id)
+    setFilter('all')
     setPage(1)
   }
   const changeFilter = (value: Filter) => {
@@ -140,9 +145,9 @@ export default function Accounts() {
         <div className="flex flex-wrap gap-6">
           <Stat label="Solde" value={account ? formatEur(account.balance) : '—'} loading={accountsLoading} />
           <Stat label="Dépensé ce mois" value={formatEur(spentThisMonth)} loading={isLoading} />
-          <Stat label="À pointer" value={toReconcileCount} loading={isLoading} />
+          {isMain && <Stat label="À pointer" value={toReconcileCount} loading={isLoading} />}
         </div>
-        <ToggleGroup variant="pill" label="Filtrer" options={FILTERS} value={filter} onChange={changeFilter} />
+        {isMain && <ToggleGroup variant="pill" label="Filtrer" options={FILTERS} value={filter} onChange={changeFilter} />}
         <div className="flex w-full flex-wrap items-end gap-3 border-t border-line pt-4">
           <div className="w-full sm:min-w-48 sm:w-auto sm:flex-1">
             <Field label="Recherche">
@@ -180,7 +185,7 @@ export default function Accounts() {
           <ExpenseTableSkeleton rows={pageSize} />
         ) : (
           <>
-            {reconcile.lastError && (
+            {isMain && reconcile.lastError && (
               <p role="alert" className="mb-3 text-[13px] text-err-ink">
                 Le pointage {failedExpense ? `de « ${failedExpense.label} » ` : ''}a échoué : {reconcile.lastError.message}
               </p>
@@ -190,6 +195,8 @@ export default function Accounts() {
               onToggleReconciled={handleToggleReconciled}
               reconcilingIds={reconcile.pending}
               failedIds={reconcile.failed}
+              showCategory={isMain}
+              reconcilable={isMain}
               emptyMessage={
                 hasSearchFilters || filter !== 'all'
                   ? 'Aucun mouvement ne correspond à vos filtres.'

@@ -7,6 +7,7 @@ Oseille ne stocke rien : toutes les données viennent d'une API HTTP que tu four
 - [Principe](#principe)
 - [Configuration](#configuration)
 - [Format général](#format-général)
+- [Comptes](#comptes)
 - [`GET /spendings`](#get-spendings)
 - [`POST /spendings`](#post-spendings)
 - [`PATCH /spendings`](#patch-spendings)
@@ -56,17 +57,30 @@ Résumé des routes (toutes sous `/oseille`) :
 
 | Méthode | Route                | Rôle                                         |
 | ------- | -------------------- | -------------------------------------------- |
-| `GET`   | `/spendings`         | Liste des mouvements                         |
+| `GET`   | `/spendings`         | Liste des mouvements d'un compte             |
 | `POST`  | `/spendings`         | Ajout d'un mouvement                         |
 | `PATCH` | `/spendings`         | Pointage d'un mouvement                      |
-| `GET`   | `/spendings/balance` | Solde du compte principal                    |
+| `GET`   | `/spendings/balance` | Solde d'un compte                            |
 | `GET`   | `/categories`        | Catégories disponibles                       |
 | `GET`   | `/automatisations`   | Automatisations et leur dernier état         |
 | `PATCH` | `/automatisations`   | Active ou désactive une automatisation       |
 
+## Comptes
+
+Oseille gère deux comptes : le compte principal (`main`) et l'épargne (`savings`). Les routes de lecture prennent le compte en paramètre de requête `account` :
+
+| Valeur    | Compte           |
+| --------- | ---------------- |
+| `main`    | Compte principal. Valeur par défaut si `account` est absent. |
+| `savings` | Épargne. |
+
+Toute autre valeur renvoie `400` avec un `message` (voir [Erreurs](#erreurs)). Les identifiants (`id`) des mouvements ne sont uniques qu'au sein d'un compte.
+
+`POST /spendings` et `PATCH /spendings` ne concernent pour l'instant que le compte principal.
+
 ## `GET /spendings`
 
-Renvoie tous les mouvements.
+Renvoie les mouvements d'un compte : `GET /spendings?account=main` ou `GET /spendings?account=savings`.
 
 ### Réponse `200`
 
@@ -110,6 +124,8 @@ Renvoie tous les mouvements.
 Le montant affiché vaut `credit - debit` : une dépense s'affiche en négatif, un revenu en positif.
 
 Une catégorie absente de la liste de `GET /categories` reste affichée, avec une couleur grise par défaut.
+
+L'épargne n'a ni catégories ni pointage : ses lignes ont `category: null` et `checked: true`, et l'app masque ces deux colonnes pour ce compte.
 
 ## `POST /spendings`
 
@@ -172,7 +188,7 @@ La réponse reprend l'état enregistré. Un corps invalide (`id` qui n'est pas u
 
 ## `GET /spendings/balance`
 
-Renvoie le solde du compte principal.
+Renvoie le solde d'un compte : `GET /spendings/balance?account=main` ou `GET /spendings/balance?account=savings` (voir [Comptes](#comptes)).
 
 ### Réponse `200`
 
@@ -280,8 +296,10 @@ Pour tout statut non `2xx`, l'app affiche le champ `message` du corps JSON s'il 
 Vérifie ton API avec `curl`, en remplaçant l'URL et les identifiants :
 
 ```powershell
-curl.exe -u "utilisateur:mot_de_passe" https://api.exemple.fr/api/oseille/spendings
-curl.exe -u "utilisateur:mot_de_passe" https://api.exemple.fr/api/oseille/spendings/balance
+curl.exe -u "utilisateur:mot_de_passe" "https://api.exemple.fr/api/oseille/spendings?account=main"
+curl.exe -u "utilisateur:mot_de_passe" "https://api.exemple.fr/api/oseille/spendings?account=savings"
+curl.exe -u "utilisateur:mot_de_passe" "https://api.exemple.fr/api/oseille/spendings/balance?account=main"
+curl.exe -u "utilisateur:mot_de_passe" "https://api.exemple.fr/api/oseille/spendings/balance?account=savings"
 curl.exe -u "utilisateur:mot_de_passe" https://api.exemple.fr/api/oseille/categories
 curl.exe -u "utilisateur:mot_de_passe" https://api.exemple.fr/api/oseille/automatisations
 curl.exe -u "utilisateur:mot_de_passe" -X POST -H "Content-Type: application/json" `
@@ -295,7 +313,7 @@ Puis lance Oseille avec `npm run dev` (voir le [README](../README.md#développem
 
 Ces fonctions utilisent encore des données de démonstration ou des valeurs par défaut :
 
-- le solde du compte épargne (affiché à `0`) ;
+- l'ajout et le pointage d'un mouvement sur l'épargne ;
 - la modification d'un mouvement autre que le pointage (libellé, montant, catégorie…) ;
 - le compte à la création d'un mouvement.
 

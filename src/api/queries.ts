@@ -29,7 +29,8 @@ export function useSetExpenseReconciled() {
   return useMutation({
     mutationKey: setReconciledKey,
     mutationFn: ({ id, reconciled }: { id: number; reconciled: boolean }) => api.setExpenseReconciled(id, reconciled),
-    onSuccess: (reconciled, { id }) => patchExpense(id, { reconciled }),
+    // Only the main account can be reconciled (see api.setExpenseReconciled).
+    onSuccess: (reconciled, { id }) => patchExpense({ account: 'main', id }, { reconciled }),
   })
 }
 

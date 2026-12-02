@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import AddExpenseDialog from '../../../components/ExpenseForm/AddExpenseDialog'
 import Card from '../../../components/ui/Card'
 import Field, { inputClass } from '../../../components/ui/Field'
@@ -24,7 +24,9 @@ export default function MobileHome() {
     return localIso(new Date(today.getFullYear(), today.getMonth() + 1, 0))
   })
   const { accounts, isLoading: accountsLoading } = useAccounts()
-  const { expenses, isLoading: expensesLoading } = useExpenses()
+  const { expenses: allExpenses, isLoading: expensesLoading } = useExpenses()
+  // The home screen is about day-to-day spending: savings movements stay on the Comptes page.
+  const expenses = useMemo(() => allExpenses.filter((e) => e.account === 'main'), [allExpenses])
   const breakdown = useCategoryBreakdown(expenses, from, to)
   const breakdownLoading = expensesLoading || breakdown.isLoading
 
