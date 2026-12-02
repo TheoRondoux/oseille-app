@@ -9,6 +9,7 @@ Oseille ne stocke rien : toutes les données viennent d'une API HTTP que tu four
 - [Format général](#format-général)
 - [`GET /spendings`](#get-spendings)
 - [`POST /spendings`](#post-spendings)
+- [`PATCH /spendings`](#patch-spendings)
 - [`GET /spendings/balance`](#get-spendingsbalance)
 - [`GET /categories`](#get-categories)
 - [`GET /automatisations`](#get-automatisations)
@@ -57,6 +58,7 @@ Résumé des routes (toutes sous `/oseille`) :
 | ------- | -------------------- | -------------------------------------------- |
 | `GET`   | `/spendings`         | Liste des mouvements                         |
 | `POST`  | `/spendings`         | Ajout d'un mouvement                         |
+| `PATCH` | `/spendings`         | Pointage d'un mouvement                      |
 | `GET`   | `/spendings/balance` | Solde du compte principal                    |
 | `GET`   | `/categories`        | Catégories disponibles                       |
 | `GET`   | `/automatisations`   | Automatisations et leur dernier état         |
@@ -119,17 +121,21 @@ Ajoute un mouvement.
 {
   "libelle": "Café",
   "amount": "3.5",
-  "type": "DEBIT"
+  "type": "DEBIT",
+  "date": "2027-02-01",
+  "category": "🍽️Alimentation"
 }
 ```
 
-| Champ     | Type     | Description |
-| --------- | -------- | ----------- |
-| `libelle` | `string` | Libellé saisi par l'utilisateur. |
-| `amount`  | `string` | Montant **positif**, envoyé sous forme de chaîne (`"3.5"`). Le sens est porté par `type`. |
-| `type`    | `string` | `"DEBIT"` pour une dépense, `"CREDIT"` pour un revenu. |
+| Champ      | Type             | Obligatoire | Description |
+| ---------- | ---------------- | ----------- | ----------- |
+| `libelle`  | `string`         | oui         | Libellé saisi par l'utilisateur. |
+| `amount`   | `string`         | oui         | Montant **positif**, envoyé sous forme de chaîne (`"3.5"`). Le sens est porté par `type`. |
+| `type`     | `string`         | oui         | `"DEBIT"` pour une dépense, `"CREDIT"` pour un revenu. |
+| `date`     | `string \| null` | non         | Date du mouvement au format ISO `AAAA-MM-JJ`. Absente, `null` ou vide : date du jour. |
+| `category` | `string \| null` | non         | Libellé de la catégorie, **identique à une entrée de [`GET /categories`](#get-categories)**. Absente, `null` ou vide : la catégorie est choisie automatiquement à partir du libellé. |
 
-Seuls ces trois champs sont envoyés. Le compte, la date, la catégorie et l'état de rapprochement saisis dans le formulaire ne sont pas encore transmis (voir [Pas encore couvert](#pas-encore-couvert)).
+Un corps invalide (champ obligatoire manquant, `type` inconnu, `date` mal formée) renvoie `400` avec un `message` (voir [Erreurs](#erreurs)).
 
 ### Réponse `200`
 
@@ -137,7 +143,32 @@ Seuls ces trois champs sont envoyés. Le compte, la date, la catégorie et l'ét
 { "id": 14 }
 ```
 
-`id` est l'identifiant du mouvement créé. Il est facultatif : sans lui, l'app génère un identifiant temporaire côté client. Le corps de la réponse doit rester du JSON valide.
+`id` est l'identifiant du mouvement créé. Il est facultatif : sans lui, l'app génère un identifiant temporaire côté client. Le corps de la réponse doit rester du JSON valide, et peut contenir d'autres champs.
+
+## `PATCH /spendings`
+
+Pointe ou dépointe un mouvement, c'est-à-dire le marque comme rapproché (ou non) du relevé bancaire.
+
+### Requête
+
+```json
+{ "id": 12, "checked": true }
+```
+
+| Champ     | Type      | Description |
+| --------- | --------- | ----------- |
+| `id`      | `number`  | `id` du mouvement, tel que renvoyé par [`GET /spendings`](#get-spendings). |
+| `checked` | `boolean` | Nouvel état de pointage. |
+
+### Réponse `200`
+
+```json
+{ "id": 12, "checked": true }
+```
+
+La réponse reprend l'état enregistré. Un corps invalide (`id` qui n'est pas un entier, `checked` qui n'est pas un booléen) renvoie `400` avec un `message` (voir [Erreurs](#erreurs)).
+
+> Avec le backend Google Sheets, `id` est le numéro de ligne de la feuille : il vaut au moins `2`, la ligne `1` contenant les en-têtes.
 
 ## `GET /spendings/balance`
 
@@ -265,7 +296,7 @@ Puis lance Oseille avec `npm run dev` (voir le [README](../README.md#développem
 Ces fonctions utilisent encore des données de démonstration ou des valeurs par défaut :
 
 - le solde du compte épargne (affiché à `0`) ;
-- la modification d'un mouvement (par exemple le rapprochement) ;
-- le compte, la date, la catégorie et le rapprochement à la création d'un mouvement.
+- la modification d'un mouvement autre que le pointage (libellé, montant, catégorie…) ;
+- le compte et le rapprochement à la création d'un mouvement.
 
 Le contrat évoluera avec ces fonctions. Le format de date en français long est une contrainte actuelle liée au premier backend : il pourra être remplacé par un format ISO (`2027-02-01`).

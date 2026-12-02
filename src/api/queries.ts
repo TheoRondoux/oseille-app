@@ -25,8 +25,8 @@ export function useCreateExpense() {
 export function useSetExpenseReconciled() {
   const { patchExpense } = useExpenses()
   return useMutation({
-    mutationFn: ({ id, reconciled }: { id: number; reconciled: boolean }) => api.updateExpense(id, { reconciled }),
-    onSuccess: (_updated, { id, reconciled }) => patchExpense(id, { reconciled }),
+    mutationFn: ({ id, reconciled }: { id: number; reconciled: boolean }) => api.setExpenseReconciled(id, reconciled),
+    onSuccess: (reconciled, { id }) => patchExpense(id, { reconciled }),
   })
 }
 
