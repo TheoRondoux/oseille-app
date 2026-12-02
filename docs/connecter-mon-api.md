@@ -1,6 +1,6 @@
 # Connecter mon API
 
-Oseille ne stocke rien : toutes les données viennent d'une API HTTP que tu fournis. Ce document décrit le contrat que cette API doit respecter. Peu importe ce qu'il y a derrière (Google Sheets, PostgreSQL, un fichier, un service existant) et comment tu l'exposes (serveur maison, serverless, workflows n8n…).
+Oseille ne stocke rien : toutes les données viennent d'une API HTTP que tu fournis. Ce document décrit le contrat que cette API doit respecter. Peu importe ce qu'il y a derrière (Google Sheets, PostgreSQL, un fichier, un service existant) et comment tu l'exposes (serveur maison, serverless, outil d'automatisation…).
 
 ## Sommaire
 
@@ -68,8 +68,6 @@ Pas de CORS à gérer, et aucun identifiant dans le navigateur.
 | `OSEILLE_CONFIG_FILE`    | Fichier où la configuration est enregistrée.                                               | `/data/config.json` (défaut dans Docker) |
 
 Renseigne **soit** `OSEILLE_API_AUTH`, **soit** `OSEILLE_API_KEY`, selon l'authentification de ton API, ou aucun si elle est ouverte. Le serveur refuse de démarrer avec les deux.
-
-Avec n8n, `OSEILLE_API_BASE_URL` vaut typiquement `https://<ton-hote-n8n>/webhook/oseille`, et chaque route est un webhook dont le chemin est `oseille/spendings`, `oseille/categories`, etc.
 
 Génère la valeur de `OSEILLE_API_AUTH` :
 
@@ -273,7 +271,7 @@ Forme simple :
 { "balance": 1234.56 }
 ```
 
-Forme enveloppée (pratique avec n8n) :
+Forme enveloppée :
 
 ```json
 { "status": "ok", "body": { "balance": 1234.56 } }
@@ -329,7 +327,7 @@ Renvoie les automatisations (workflows) du backend, par exemple l'ajout des dép
 | `createdAt`        | `string`                      | oui         | Date-heure ISO 8601. |
 | `updatedAt`        | `string`                      | oui         | Date-heure ISO 8601. |
 
-L'app accepte trois formes de réponse, car n8n renvoie un objet seul quand il n'y a qu'une ligne :
+L'app accepte trois formes de réponse (certains outils renvoient un objet seul quand il n'y a qu'une ligne) :
 
 - `{ "automatisations": [ ... ] }` (recommandée) ;
 - un tableau `[ ... ]` ;

@@ -25,7 +25,7 @@
 
 Les apps de budget veulent ton compte bancaire, ton e-mail, ton abonnement et tes données. **Oseille fait l'inverse** : une app légère, rapide, que tu héberges toi-même, branchée sur *ton* API : celle que tu veux, là où tu stockes *tes* données (feuille de calcul, base de données, service maison…).
 
-Oseille n'impose aucun backend. Elle parle à une API HTTP qui respecte un contrat simple (voir [Brancher ton API](#brancher-ton-api)). Derrière, tu mets ce que tu veux : Google Sheets, PostgreSQL, un fichier, un service existant. Et tu l'exposes comme tu préfères : un serveur sur mesure, une fonction serverless, ou des workflows [n8n](https://n8n.io), qui est l'usage de référence du projet.
+Oseille n'impose aucun backend. Elle parle à une API HTTP qui respecte un contrat simple (voir [Brancher ton API](#brancher-ton-api)). Derrière, tu mets ce que tu veux : Google Sheets, PostgreSQL, un fichier, un service existant. Et tu l'exposes comme tu préfères : un serveur sur mesure, une fonction serverless, un outil d'automatisation…
 
 Pas de compte à créer, pas de tiers qui revend tes habitudes de consommation.
 
@@ -40,7 +40,7 @@ Pas de compte à créer, pas de tiers qui revend tes habitudes de consommation.
 | 🔌 **N'importe quelle API** | Au premier lancement, un écran de configuration : URL, chemin et méthode de chaque action, test de chaque endpoint. Un mode démo permet d'essayer sans rien brancher. |
 | 🔒 **Zéro secret côté navigateur** | Les identifiants (Basic ou clé d'API) restent dans le `.env` du serveur, qui les ajoute à chaque appel. La configuration est enregistrée sur le serveur, pour tous tes appareils. |
 | 🐳 **Déploiement en une commande** | Une image Docker prête à l'emploi, publiée automatiquement à chaque release. |
-| 🧩 **100 % à toi** | Tes données restent là où tu les mets. Tu choisis le backend : n8n, serveur maison, serverless… |
+| 🧩 **100 % à toi** | Tes données restent là où tu les mets. Tu choisis le backend : serveur maison, serverless, outil d'automatisation… |
 
 ## Démarrage rapide (Docker)
 
@@ -90,7 +90,7 @@ Pour chaque action de l'app, la page de configuration demande une méthode et un
 | Lister les automatisations  | `GET /automatisations`                     | non         |
 | Activer une automatisation  | `PATCH /automatisations`                   | non         |
 
-Implémente-les avec la technologie de ton choix, aux chemins que tu veux. Avec n8n, un webhook par route suffit.
+Implémente-les avec la technologie de ton choix, aux chemins que tu veux.
 
 📘 **Tous les formats de requêtes et de réponses sont décrits dans [docs/connecter-mon-api.md](docs/connecter-mon-api.md).**
 

@@ -34,7 +34,7 @@ C'est l'axe principal du projet. Aujourd'hui, brancher son API demande de conna�
 - [x] **Date au format ISO** (`2027-02-01`) dans `GET /spendings`, à la place du français long
 - [ ] **Créer et modifier les catégories** depuis l'app (aujourd'hui elles sont lues depuis le backend, en lecture seule), avec des couleurs choisies par l'utilisateur
 - [ ] **Créer une automatisation** depuis l'app (aujourd'hui, on peut seulement les lire et les activer ou désactiver)
-- [ ] **Backends d'exemple** prêts à copier : workflows n8n, petit serveur Node, schéma SQL
+- [ ] **Backends d'exemple** prêts à copier : petit serveur Node, schéma SQL…
 - [ ] **Spécification OpenAPI** du contrat, pour générer ou valider son backend
 
 ## 🗓️ Données et fonctionnalités
