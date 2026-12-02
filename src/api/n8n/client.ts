@@ -11,17 +11,8 @@ const API_PREFIX = '/oseille'
 export async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const response = await fetch(`${API_BASE}${API_PREFIX}${path}`, {
     ...init,
-    headers: {
-      'Content-Type': 'application/json',
-      // Tells an auth proxy (e.g. Authelia) to answer 401 instead of redirecting to its login page,
-      // which would break out of the standalone home-screen app on iOS.
-      'X-Requested-With': 'XMLHttpRequest',
-      ...init?.headers,
-    },
+    headers: { 'Content-Type': 'application/json', ...init?.headers },
   })
-  if (response.status === 401) {
-    throw new Error('Session expirée : recharge la page pour te reconnecter.')
-  }
   const data = await response.json().catch(() => null)
   if (!response.ok) throw new Error(data?.message ?? `Erreur ${response.status}`)
   return data as T
