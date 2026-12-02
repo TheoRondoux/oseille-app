@@ -22,6 +22,7 @@ export interface Expense {
   label: string
   category: CategoryId | null // null = automatic selection, not chosen by the user
   account: AccountId
+  subAccount: string | null // savings book, e.g. "Livret A"; null on the main account
   amount: number // negative = expense
   reconciled: boolean // matches the bank statement
   automated: boolean // created by an n8n workflow

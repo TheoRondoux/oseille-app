@@ -3,23 +3,28 @@
 import type { Account, AccountId, Automation, Category, Expense, NewExpense } from '../../types'
 import { mockApi } from '../mock'
 import { fetchAutomations, postAutomationEnabled } from './automations'
-import { fetchMainBalance } from './balance'
+import { fetchBalance } from './balance'
 import { fetchCategories } from './categories'
 import { fetchSpendings, patchSpendingChecked, postSpending } from './spendings'
 
 export const api = {
+  // Account names come from the mock; each balance comes from the API.
   async getAccounts(): Promise<Account[]> {
     const accounts = await mockApi.getAccounts()
-    const mainBalance = await fetchMainBalance()
-    // TODO: the savings balance has no endpoint yet, it is 0 until there is one.
-    return accounts.map((account) => ({ ...account, balance: account.id === 'main' ? mainBalance : 0 }))
+    const balances = await Promise.all(accounts.map((account) => fetchBalance(account.id)))
+    return accounts.map((account, i) => ({ ...account, balance: balances[i] }))
   },
 
-  getExpenses: (account?: AccountId): Promise<Expense[]> => fetchSpendings(account),
+  // Movements of every account, or of one account when given.
+  async getExpenses(account?: AccountId): Promise<Expense[]> {
+    const accounts: AccountId[] = account ? [account] : ['main', 'savings']
+    const lists = await Promise.all(accounts.map((id) => fetchSpendings(id)))
+    return lists.flat()
+  },
 
   createExpense: (input: NewExpense): Promise<Expense> => postSpending(input),
 
-  // Resolves with the reconciled state the backend stored.
+  // Main account only: savings movements have no reconciliation. Resolves with the state the backend stored.
   setExpenseReconciled: (id: number, reconciled: boolean): Promise<boolean> => patchSpendingChecked(id, reconciled),
 
   getCategories: (): Promise<Category[]> => fetchCategories(),

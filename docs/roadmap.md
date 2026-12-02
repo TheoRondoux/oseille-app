@@ -38,11 +38,11 @@ C'est l'axe principal du projet. Aujourd'hui, brancher son API demande de conna�
 ## 🗓️ Données et fonctionnalités
 
 - [x] Enregistrer la date et la catégorie à la création (`POST /spendings`)
-- [ ] Enregistrer le compte à la création
-- [ ] Un compte par mouvement côté API (aujourd'hui, tous les mouvements sont rattachés au compte principal)
+- [x] Enregistrer le compte (et le livret pour l'épargne) à la création
+- [x] Mouvements par compte côté API (`GET /spendings?account=main|savings`)
 - [x] Enregistrer le pointage dans le backend (`PATCH /spendings`)
 - [ ] Modifier et supprimer un mouvement
-- [ ] Solde du compte épargne (affiché à `0` en attendant)
+- [x] Solde du compte épargne (`GET /spendings/balance?account=savings`)
 
 ## 💡 Idées
 
