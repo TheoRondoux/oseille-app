@@ -1,7 +1,7 @@
 // Account balances, loaded once when the app starts and reloaded only through refreshAccounts().
 // Adding a movement is what calls it (see useCreateExpense).
 import { createContext, useContext, useMemo, type ReactNode } from 'react'
-import { api } from '../api/n8n'
+import { api } from '../api'
 import type { Account } from '../types'
 import { useRefreshableResource } from './useRefreshableResource'
 

@@ -9,9 +9,12 @@ const TONES: Record<Tone, string> = {
   muted: 'bg-mint text-ink-soft',
 }
 
-export default function Chip({ tone = 'default', children }: { tone?: Tone; children: ReactNode }) {
+export default function Chip({ tone = 'default', title, children }: { tone?: Tone; title?: string; children: ReactNode }) {
   return (
-    <span className={`inline-block rounded-full px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap ${TONES[tone]}`}>
+    <span
+      title={title}
+      className={`inline-block rounded-full px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap ${TONES[tone]}${title ? ' cursor-help' : ''}`}
+    >
       {children}
     </span>
   )

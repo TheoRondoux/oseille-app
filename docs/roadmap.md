@@ -19,7 +19,7 @@ Une app de suivi de dépenses légère, que chacun héberge lui-même et connect
 - Page Comptes : recherche (libellé, montant), filtre par période, filtre pointées / à pointer, pagination
 - Accueil : répartition des dépenses par catégorie sur 7 jours, 30 jours, le mois ou l'année
 - Correctif iOS : plus de zoom de page à la mise au point d'un champ
-- Proxy `/api` côté serveur : aucun identifiant dans le navigateur
+- Relais `/api` côté serveur : aucun identifiant dans le navigateur
 - Image Docker publiée automatiquement sur GHCR à chaque release
 - Documentation du contrat d'API ([connecter-mon-api.md](connecter-mon-api.md))
 
@@ -27,12 +27,14 @@ Une app de suivi de dépenses légère, que chacun héberge lui-même et connect
 
 C'est l'axe principal du projet. Aujourd'hui, brancher son API demande de connaître le contrat et de configurer des variables d'environnement.
 
-- [ ] **Écran de configuration** : renseigner et tester la connexion à son API depuis l'app
-- [ ] **Renommer les variables** `OSEILLE_N8N_URL` / `OSEILLE_N8N_AUTH` en `OSEILLE_API_URL` / `OSEILLE_API_AUTH` (avec compatibilité des anciens noms pendant une période de transition)
+- [x] **Écran de configuration** : endpoints configurables et testables depuis l'app, mode démo
+- [x] **Renommer les variables** `OSEILLE_N8N_URL` / `OSEILLE_N8N_AUTH` en `OSEILLE_API_BASE_URL` / `OSEILLE_API_AUTH` ou `OSEILLE_API_KEY`
+- [x] **Configuration enregistrée sur le serveur** (fichier JSON sur un volume Docker), partagée par tous les appareils ; URL de base et identifiants uniquement dans le `.env`
+- [ ] **Authentification de l'app** elle-même (aujourd'hui, il faut la protéger par un reverse proxy ou un VPN)
 - [x] **Date au format ISO** (`2027-02-01`) dans `GET /spendings`, à la place du français long
 - [ ] **Créer et modifier les catégories** depuis l'app (aujourd'hui elles sont lues depuis le backend, en lecture seule), avec des couleurs choisies par l'utilisateur
 - [ ] **Créer une automatisation** depuis l'app (aujourd'hui, on peut seulement les lire et les activer ou désactiver)
-- [ ] **Backends d'exemple** prêts à copier : workflows n8n, petit serveur Node, schéma SQL
+- [ ] **Backends d'exemple** prêts à copier : petit serveur Node, schéma SQL…
 - [ ] **Spécification OpenAPI** du contrat, pour générer ou valider son backend
 
 ## 🗓️ Données et fonctionnalités

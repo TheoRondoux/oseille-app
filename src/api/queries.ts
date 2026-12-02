@@ -1,11 +1,11 @@
 // TanStack Query hooks for mutations, categories and automations. Accounts and the movements list live in
 // src/context: they load once and reload only when a movement is added.
-// Components never know whether data comes from mocks or from n8n.
+// Components never know whether data comes from the demo or from the user's API.
 import { useMutation, useMutationState, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useAccounts } from '../context/AccountsContext'
 import { useExpenses } from '../context/ExpensesContext'
 import type { Automation, NewExpense } from '../types'
-import { api } from './n8n'
+import { api } from '.'
 
 export const queryKeys = {
   categories: ['categories'] as const,

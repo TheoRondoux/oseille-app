@@ -1,7 +1,7 @@
 // The list of movements, loaded once when the app starts and reloaded only through refreshExpenses().
 // Adding a movement is what calls it (see useCreateExpense). Pages filter the list themselves (account, dates…).
 import { createContext, useCallback, useContext, useMemo, type ReactNode } from 'react'
-import { api } from '../api/n8n'
+import { api } from '../api'
 import type { Expense } from '../types'
 import { useRefreshableResource } from './useRefreshableResource'
 

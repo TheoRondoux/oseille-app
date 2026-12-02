@@ -6,6 +6,7 @@ import ToggleGroup from '../../components/ui/ToggleGroup'
 import PageHeader from '../../components/PageHeader'
 import Skeleton from '../../components/ui/Skeleton'
 import { useCategories } from '../../api/queries'
+import ApiSection from './components/ApiSection'
 import SettingsSection from './components/SettingsSection'
 
 const THEMES = ['Clair', 'Sombre', 'Automatique'] as const
@@ -19,6 +20,8 @@ export default function Settings() {
   return (
     <div className="flex max-w-[880px] flex-col gap-5">
       <PageHeader title="Paramètres" />
+
+      <ApiSection />
 
       <SettingsSection title="Comptes" description="Les noms affichés dans l'app.">
         <Field label="Compte principal">

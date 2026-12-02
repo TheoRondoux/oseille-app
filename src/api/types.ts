@@ -1,0 +1,12 @@
+import type { Account, AccountId, Automation, Category, Expense, NewExpense } from '../types'
+
+// What the app needs from a backend. Implemented by the user's API (http/) and by the demo data (mock.ts).
+export interface Api {
+  getAccounts(): Promise<Account[]>
+  getExpenses(account?: AccountId): Promise<Expense[]> // every account when none is given
+  createExpense(input: NewExpense): Promise<Expense>
+  setExpenseReconciled(id: number, reconciled: boolean): Promise<boolean> // main account only
+  getCategories(): Promise<Category[]>
+  getAutomations(): Promise<Automation[]>
+  setAutomationEnabled(id: number, enabled: boolean): Promise<void>
+}

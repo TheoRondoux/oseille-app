@@ -1,6 +1,6 @@
 # Connecter mon API
 
-Oseille ne stocke rien : toutes les données viennent d'une API HTTP que tu fournis. Ce document décrit le contrat que cette API doit respecter. Peu importe ce qu'il y a derrière (Google Sheets, PostgreSQL, un fichier, un service existant) et comment tu l'exposes (serveur maison, serverless, workflows n8n…).
+Oseille ne stocke rien : toutes les données viennent d'une API HTTP que tu fournis. Ce document décrit le contrat que cette API doit respecter. Peu importe ce qu'il y a derrière (Google Sheets, PostgreSQL, un fichier, un service existant) et comment tu l'exposes (serveur maison, serverless, outil d'automatisation…).
 
 ## Sommaire
 
@@ -21,31 +21,84 @@ Oseille ne stocke rien : toutes les données viennent d'une API HTTP que tu four
 
 ## Principe
 
-Le navigateur n'appelle jamais ton API directement. Il appelle `/api/oseille/...` sur le domaine d'Oseille, et un proxy (Vite en développement, nginx en production) retire le préfixe `/api`, ajoute l'authentification, puis relaie vers ton API :
+Au premier démarrage, Oseille affiche un écran de bienvenue puis une page de **configuration** : pour chaque action de l'app, la méthode et le chemin à appeler, relatifs à l'URL de base de ton API. Tant que les endpoints obligatoires ne sont pas renseignés et testés, l'app n'affiche que ces écrans (l'écran de bienvenue propose aussi un **mode démo**, avec des données fictives, sur l'appareil où on l'active).
 
-```
-GET /api/oseille/spendings   ──►   proxy   ──►   GET <URL_DE_BASE>/oseille/spendings
-                                    └─ ajoute  Authorization: Basic <OSEILLE_N8N_AUTH>
-```
+La configuration (les endpoints) est **enregistrée sur le serveur Oseille**, dans un fichier JSON (un volume Docker en production) : elle est partagée par tous les appareils et reste modifiable dans **Paramètres › API**. L'**URL de base** et les **identifiants** n'en font pas partie : ils sont uniquement dans l'environnement du serveur (`.env`) et ne se modifient pas depuis l'app, voir [Configuration](#configuration).
 
-Toutes les routes de l'app vivent sous le chemin **`/oseille`**, ajouté à l'URL de base que tu configures. Les identifiants ne sont jamais envoyés au navigateur : ton API reçoit une requête authentifiée en Basic.
+Les chemins et méthodes ci-dessous sont les **valeurs par défaut** proposées par la page de configuration. Tu peux en choisir d'autres ; seuls les formats de requête et de réponse sont imposés.
+
+### Actions configurables
+
+| Action                       | Obligatoire | Par défaut                                     | Paramètres de chemin |
+| ---------------------------- | ----------- | ---------------------------------------------- | -------------------- |
+| Lister les mouvements        | oui         | `GET /spendings?account={account}`             | `{account}`          |
+| Ajouter un mouvement         | oui         | `POST /spendings`                              |                      |
+| Lire les soldes              | oui         | `GET /spendings/balance?account={account}`     | `{account}`          |
+| Lister les catégories        | oui         | `GET /categories`                              |                      |
+| Pointer un mouvement         | non         | `PATCH /spendings`                             | `{id}`               |
+| Lister les automatisations   | non         | `GET /automatisations`                         |                      |
+| Activer une automatisation   | non         | `PATCH /automatisations`                       | `{id}`               |
+
+Les paramètres s'écrivent entre accolades dans le chemin (`/comptes/{account}/mouvements`, `/mouvements/{id}/pointage`) et sont remplacés par l'app. `{account}` vaut `main` ou `savings` (voir [Comptes](#comptes)). Une action optionnelle non configurée affiche une erreur à l'endroit où elle sert.
+
+Le bouton « Tester » n'appelle que les actions de **lecture** (`GET` par défaut) et vérifie que la réponse a le bon format. Les actions qui écrivent ne sont jamais testées, pour ne pas modifier tes données.
 
 ## Configuration
 
-| Variable           | Rôle                                                                      | Exemple                      |
-| ------------------ | ------------------------------------------------------------------------- | ---------------------------- |
-| `OSEILLE_N8N_URL`  | URL de base de ton API. `/oseille` et la route y sont ajoutés.            | `https://api.exemple.fr/api` |
-| `OSEILLE_N8N_AUTH` | `utilisateur:mot_de_passe` encodé en base64, envoyé en auth Basic.        | `b3NlaWxsZTpzZWNyZXQ=`       |
+### Comment l'app joint ton API
 
-Avec l'exemple ci-dessus, l'app appelle `https://api.exemple.fr/api/oseille/spendings`. Avec n8n, `OSEILLE_N8N_URL` vaut typiquement `https://<ton-hote-n8n>/webhook`, et chaque route est un webhook dont le chemin est `oseille/spendings`, `oseille/categories`, etc.
+Le navigateur n'appelle jamais ton API directement : il appelle `/api/...` sur le domaine d'Oseille, et le serveur Oseille (Vite en développement, `server/index.mjs` dans l'image Docker) relaie vers `OSEILLE_API_BASE_URL` en ajoutant les identifiants :
 
-> Le préfixe `N8N` est historique : ces variables fonctionnent avec n'importe quelle API.
+```
+GET /api/spendings?account=main   ──►   serveur Oseille   ──►   GET <URL de base>/spendings?account=main
+                                         └─ ajoute  Authorization: Basic <OSEILLE_API_AUTH>
+                                            ou      X-Api-Key: <OSEILLE_API_KEY>
+```
 
-Génère la valeur d'auth :
+Pas de CORS à gérer, et aucun identifiant dans le navigateur.
+
+### Variables d'environnement
+
+| Variable                 | Rôle                                                                                       | Exemple                                  |
+| ------------------------ | ------------------------------------------------------------------------------------------ | ---------------------------------------- |
+| `OSEILLE_API_BASE_URL`   | URL de base de ton API. **Obligatoire.**                                                    | `https://api.exemple.fr/oseille`         |
+| `OSEILLE_API_AUTH`       | Auth Basic : `utilisateur:mot_de_passe` encodé en base64.                                  | `b3NlaWxsZTpzZWNyZXQ=`                   |
+| `OSEILLE_API_KEY`        | Clé d'API, envoyée dans l'en-tête `OSEILLE_API_KEY_HEADER`.                                | `sk_live_…`                              |
+| `OSEILLE_API_KEY_HEADER` | Nom de l'en-tête de la clé. Par défaut `X-Api-Key`.                                        | `X-Oseille-Key`                          |
+| `OSEILLE_CONFIG_FILE`    | Fichier où les endpoints sont enregistrés.                                                 | `/data/config.json` (défaut dans Docker) |
+
+Renseigne **soit** `OSEILLE_API_AUTH`, **soit** `OSEILLE_API_KEY`, selon l'authentification de ton API, ou aucun si elle est ouverte. Le serveur refuse de démarrer avec les deux.
+
+Génère la valeur de `OSEILLE_API_AUTH` :
 
 ```powershell
 [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes("utilisateur:mot_de_passe"))
 ```
+
+### Sécurité
+
+L'URL de base et les identifiants ne viennent que de l'environnement du serveur : personne ne peut, depuis l'app, rediriger les appels (et donc tes identifiants) vers un autre serveur. Pour changer d'API, modifie `OSEILLE_API_BASE_URL` et redémarre Oseille.
+
+Oseille n'a pas encore d'authentification propre : n'expose pas l'app publiquement sans la protéger (reverse proxy avec authentification, VPN, réseau local…).
+
+### Fichier de configuration
+
+Le serveur enregistre la configuration dans `OSEILLE_CONFIG_FILE` (`/data/config.json` dans l'image, à monter sur un volume). C'est aussi le format de **Paramètres › API › Exporter**, qu'on peut importer sur un autre serveur via « J'ai déjà une configuration » :
+
+```json
+{
+  "version": 1,
+  "endpoints": {
+    "listSpendings": { "method": "GET", "path": "/spendings?account={account}" },
+    "createSpending": { "method": "POST", "path": "/spendings" },
+    "balance": { "method": "GET", "path": "/spendings/balance?account={account}" },
+    "categories": { "method": "GET", "path": "/categories" },
+    "reconcileSpending": { "method": "PATCH", "path": "/spendings" }
+  }
+}
+```
+
+Tu peux aussi déposer ce fichier dans le volume avant le premier démarrage : l'app démarre alors directement, sans écran de configuration. Tout autre champ (URL de base ou identifiants d'un ancien fichier) est ignoré.
 
 ## Format général
 
@@ -53,7 +106,7 @@ Génère la valeur d'auth :
 - Les montants sont des nombres en euros, avec le point comme séparateur décimal.
 - Un statut HTTP `2xx` signale le succès, tout autre statut est traité comme une erreur (voir [Erreurs](#erreurs)).
 
-Résumé des routes (toutes sous `/oseille`) :
+Résumé des routes par défaut (relatives à l'URL de base) :
 
 | Méthode | Route                | Rôle                                         |
 | ------- | -------------------- | -------------------------------------------- |
@@ -217,7 +270,7 @@ Forme simple :
 { "balance": 1234.56 }
 ```
 
-Forme enveloppée (pratique avec n8n) :
+Forme enveloppée :
 
 ```json
 { "status": "ok", "body": { "balance": 1234.56 } }
@@ -273,7 +326,7 @@ Renvoie les automatisations (workflows) du backend, par exemple l'ajout des dép
 | `createdAt`        | `string`                      | oui         | Date-heure ISO 8601. |
 | `updatedAt`        | `string`                      | oui         | Date-heure ISO 8601. |
 
-L'app accepte trois formes de réponse, car n8n renvoie un objet seul quand il n'y a qu'une ligne :
+L'app accepte trois formes de réponse (certains outils renvoient un objet seul quand il n'y a qu'une ligne) :
 
 - `{ "automatisations": [ ... ] }` (recommandée) ;
 - un tableau `[ ... ]` ;
@@ -324,7 +377,7 @@ curl.exe -u "utilisateur:mot_de_passe" -X POST -H "Content-Type: application/jso
   https://api.exemple.fr/api/oseille/spendings
 ```
 
-Puis lance Oseille avec `npm run dev` (voir le [README](../README.md#développement-local)) et ouvre l'onglet réseau du navigateur : les appels `/api/oseille/...` doivent répondre `200`.
+Puis lance Oseille avec `npm run dev` (voir le [README](../README.md#développement-local)) : sur la page de configuration, « Tester toute la configuration » appelle chaque endpoint de lecture et affiche son statut. En cas d'erreur « API injoignable », vérifie l'URL de base et que le serveur Oseille peut joindre ton API (les détails sont dans ses logs).
 
 ## Pas encore couvert
 

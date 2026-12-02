@@ -1,23 +1,25 @@
-import { defineConfig, loadEnv } from 'vite'
+import { defineConfig, loadEnv, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
+import { createOseilleHandler } from './server/oseille.mjs'
 
-// Local dev: /api is proxied to n8n by Vite, the same way nginx does it in Docker.
-// The credentials are read from .env here, on the server side: Vite never bundles them.
+// Local dev runs the same server code as the Docker image (server/oseille.mjs): the API config is read from and
+// saved to a JSON file (./data/config.json by default), and /api is proxied with the credentials from .env.
+// The credentials are read here, on the server side: Vite never bundles them.
+function oseilleServer(env: Record<string, string>): Plugin {
+  return {
+    name: 'oseille-server',
+    configureServer(server) {
+      const handler = createOseilleHandler({ configFile: env.OSEILLE_CONFIG_FILE || 'data/config.json', env })
+      server.middlewares.use((req, res, next) => void handler(req, res, next))
+    },
+  }
+}
+
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, '.', '')
 
   return {
-    plugins: [react(), tailwindcss()],
-    server: {
-      proxy: {
-        '/api': {
-          target: env.OSEILLE_N8N_URL,
-          changeOrigin: true,
-          rewrite: (path) => path.replace(/^\/api/, ''),
-          headers: { Authorization: `Basic ${env.OSEILLE_N8N_AUTH}` },
-        },
-      },
-    },
+    plugins: [react(), tailwindcss(), oseilleServer(env)],
   }
 })

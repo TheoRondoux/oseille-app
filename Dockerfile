@@ -12,14 +12,25 @@ COPY . .
 RUN npm run build
 
 
-FROM nginx:1.27-alpine AS production
+# Runtime: a small Node server (no dependencies) serves the app, stores the API config in /data and proxies
+# /api to the API with the credentials from the environment (see server/).
+FROM node:22-alpine AS production
 
-# Template rendered by the nginx image at container start.
-COPY nginx/default.conf.template /etc/nginx/templates/default.conf.template
+ENV NODE_ENV=production \
+    PORT=80 \
+    OSEILLE_CONFIG_FILE=/data/config.json
 
-COPY docker/40-runtime-config.sh /docker-entrypoint.d/40-runtime-config.sh
-RUN chmod +x /docker-entrypoint.d/40-runtime-config.sh
+WORKDIR /app
 
-COPY --from=build /app/dist /usr/share/nginx/html
+COPY server ./server
+COPY --from=build /app/dist ./dist
+
+# The API config (base URL and endpoints, never credentials) lives on this volume.
+RUN mkdir -p /data && chown node:node /data
+VOLUME /data
+
+USER node
 
 EXPOSE 80
+
+CMD ["node", "server/index.mjs"]

@@ -10,3 +10,6 @@ dist
 .env
 .env.*
 !.env.example
+
+# API config saved by the dev server (OSEILLE_CONFIG_FILE)
+data/
