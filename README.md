@@ -37,8 +37,8 @@ Pas de compte à créer, pas de tiers qui revend tes habitudes de consommation.
 | 💶 **Solde en un coup d'œil** | Le solde de ton compte principal, dès l'ouverture de l'app. |
 | 📋 **Tous tes mouvements** | Débits et crédits listés clairement, toujours synchronisés avec ton backend. |
 | 📱 **Pensée mobile d'abord** | Deux interfaces dédiées (mobile et desktop), pas un simple « responsive » étiré. Icônes et correctif iOS inclus : l'app s'installe sur l'écran d'accueil comme une vraie app. |
-| 🔌 **N'importe quelle API** | Au premier lancement, un écran de configuration : URL, authentification (Basic, clé d'API ou aucune), chemin et méthode de chaque action, test de chaque endpoint. Un mode démo permet d'essayer sans rien brancher. |
-| 🔒 **Identifiants hors du navigateur, si tu veux** | Passe par le proxy intégré : il ajoute les identifiants côté serveur, rien de sensible n'est stocké dans le navigateur. |
+| 🔌 **N'importe quelle API** | Au premier lancement, un écran de configuration : URL, chemin et méthode de chaque action, test de chaque endpoint. Un mode démo permet d'essayer sans rien brancher. |
+| 🔒 **Zéro secret côté navigateur** | Les identifiants (Basic ou clé d'API) restent dans le `.env` du serveur, qui les ajoute à chaque appel. La configuration est enregistrée sur le serveur, pour tous tes appareils. |
 | 🐳 **Déploiement en une commande** | Une image Docker prête à l'emploi, publiée automatiquement à chaque release. |
 | 🧩 **100 % à toi** | Tes données restent là où tu les mets. Tu choisis le backend : n8n, serveur maison, serverless… |
 
@@ -46,35 +46,35 @@ Pas de compte à créer, pas de tiers qui revend tes habitudes de consommation.
 
 ```powershell
 docker run -d -p 8080:80 `
+  -v oseille-data:/data `
   -e OSEILLE_API_BASE_URL=https://<ton-api>/<chemin-de-base> `
   -e OSEILLE_API_AUTH=<base64 de user:password> `
   ghcr.io/theorondoux/oseille-app:latest
 ```
 
-Ouvre <http://localhost:8080> : l'écran de bienvenue s'affiche, puis la configuration, déjà remplie pour passer par le proxy `/api`. Teste, enregistre, c'est prêt.
+Ouvre <http://localhost:8080> : l'écran de bienvenue s'affiche, puis la configuration, pré-remplie avec `OSEILLE_API_BASE_URL`. Renseigne les chemins des endpoints, teste, enregistre : c'est prêt, pour tous tes appareils.
 
-| Variable                 | Rôle                                                                                  |
-| ------------------------ | ------------------------------------------------------------------------------------- |
-| `OSEILLE_API_BASE_URL`   | URL de ton API, vers laquelle le proxy `/api` relaie.                                 |
-| `OSEILLE_API_AUTH`       | Auth Basic : `user:password` encodé en base64.                                        |
-| `OSEILLE_API_KEY`        | Ou une clé d'API, envoyée dans l'en-tête `OSEILLE_API_KEY_HEADER` (`X-Api-Key` par défaut). |
-| `OSEILLE_API_CONFIG`     | Facultatif : configuration (endpoints…) pré-remplie pour tous les appareils, sans identifiants. |
+| Variable                 | Rôle                                                                                          |
+| ------------------------ | --------------------------------------------------------------------------------------------- |
+| `OSEILLE_API_BASE_URL`   | URL de base de ton API. Obligatoire avec des identifiants : ils ne sont envoyés qu'à cette origine. |
+| `OSEILLE_API_AUTH`       | Auth Basic : `user:password` encodé en base64.                                                |
+| `OSEILLE_API_KEY`        | Ou une clé d'API, envoyée dans l'en-tête `OSEILLE_API_KEY_HEADER` (`X-Api-Key` par défaut).   |
 
-> Choisis `OSEILLE_API_AUTH` **ou** `OSEILLE_API_KEY` selon l'authentification de ton API (ou aucune). Les variables sont passées au démarrage du conteneur et ne sont jamais écrites dans l'image. Sans elles, configure directement l'URL et les identifiants de ton API dans l'app. Les anciens noms `OSEILLE_N8N_URL` / `OSEILLE_N8N_AUTH` restent acceptés. Détails : [docs/connecter-mon-api.md](docs/connecter-mon-api.md#configuration).
+> Choisis `OSEILLE_API_AUTH` **ou** `OSEILLE_API_KEY` selon l'authentification de ton API (ou aucune). Les variables sont passées au démarrage du conteneur et ne sont jamais écrites dans l'image. La configuration (URL et endpoints, sans identifiants) est enregistrée dans `/data/config.json` : garde le volume `/data` pour la conserver entre deux mises à jour. Les anciens noms `OSEILLE_N8N_URL` / `OSEILLE_N8N_AUTH` restent acceptés. Détails : [docs/connecter-mon-api.md](docs/connecter-mon-api.md#configuration).
+
+> ⚠️ Oseille n'a pas encore d'authentification propre : ne l'expose pas publiquement sans la protéger (reverse proxy avec authentification, VPN…).
 
 ## Comment ça marche
 
-Au premier lancement (et tant que les endpoints obligatoires ne sont pas configurés), Oseille affiche un écran de bienvenue puis une page de configuration. La configuration est enregistrée dans le navigateur et reste modifiable dans **Paramètres › API**. Deux façons de joindre ton API :
+Au premier lancement (et tant que les endpoints obligatoires ne sont pas configurés), Oseille affiche un écran de bienvenue puis une page de configuration. La configuration est enregistrée **sur le serveur**, dans un fichier JSON, et reste modifiable dans **Paramètres › API**.
 
 ```
- Direct :     Navigateur ──────────────────────────────────────────► ton API ──► tes données
-                 └─ envoie l'auth configurée (Basic, clé d'API)       (CORS requis)
-
- Par proxy :  Navigateur ──► /api/* ──► proxy (Vite en dev, nginx en prod) ──► ton API ──► tes données
-                                           └─ ajoute l'auth (Basic ou clé d'API)
+ Navigateur ──► /api/* ──► serveur Oseille ──► ton API ──► tes données
+                              ├─ lit l'URL de base dans /data/config.json
+                              └─ ajoute l'auth du .env (Basic ou clé d'API)
 ```
 
-Le proxy garde les identifiants côté serveur ; en direct, ils sont stockés dans le navigateur.
+Le navigateur ne parle qu'à son propre domaine : pas de CORS, et aucun identifiant ne quitte le serveur.
 
 ## Brancher ton API
 
@@ -99,7 +99,7 @@ Implémente-les avec la technologie de ton choix, aux chemins que tu veux. Avec 
 - **UI** : React 18, TypeScript, Tailwind CSS 4
 - **Routing & données** : React Router 6, TanStack Query 5
 - **Build** : Vite 5
-- **Production** : nginx dans une image Docker multi-étapes (Node 22 → nginx 1.27)
+- **Production** : petit serveur Node 22 sans dépendance (`server/`) dans une image Docker multi-étapes
 - **CI** : GitHub Actions, publication sur GitHub Container Registry
 
 ## Développement local
@@ -126,7 +126,7 @@ Puis :
 npm run dev
 ```
 
-Ces variables sont lues côté serveur par Vite (proxy `/api`) et ne sont jamais incluses dans le bundle. Elles sont facultatives si tu configures dans l'app une URL directe vers ton API.
+Ces variables sont lues côté serveur (Vite en développement) et ne sont jamais incluses dans le bundle. La configuration enregistrée depuis l'app est écrite dans `data/config.json` (ignoré par git).
 
 | Commande            | Description                                  |
 | ------------------- | -------------------------------------------- |
@@ -144,9 +144,8 @@ src/
 ├── components/     Composants UI (Button, Card, Modal, ResponsiveDialog…) et formulaire de dépense
 ├── hooks/          useMediaQuery, useDismiss, usePresence
 ├── pages/          Welcome, Setup, Home, Accounts, Automations, Settings
-└── config.ts       Configuration runtime du déploiement (apiBaseUrl du proxy)
-docker/             Écriture de config.js au démarrage du conteneur
-nginx/              Template de configuration nginx
+└── context/        Comptes, dépenses, état du serveur
+server/             Serveur de production : fichiers statiques, configuration (/oseille-config) et relais /api
 ```
 
 ## Roadmap

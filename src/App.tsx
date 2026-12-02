@@ -1,10 +1,20 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
-import { defaultApiConfig, isConfigComplete, isDemoMode, loadApiConfig, parseApiConfig } from './api/apiConfig'
+import {
+  defaultApiConfig,
+  fetchServerState,
+  isConfigComplete,
+  isDemoMode,
+  parseApiConfig,
+  setActiveConfig,
+  type ServerState,
+} from './api/apiConfig'
 import Nav from './components/Nav/Nav'
 import SplashScreen from './components/SplashScreen'
+import Button from './components/ui/Button'
 import { AccountsProvider } from './context/AccountsContext'
 import { ExpensesProvider } from './context/ExpensesContext'
+import { ServerStateContext } from './context/ServerStateContext'
 import Home from './pages/Home'
 import Accounts from './pages/Accounts'
 import Automations from './pages/Automations'
@@ -12,15 +22,50 @@ import Settings from './pages/Settings'
 import Setup from './pages/Setup'
 import Welcome from './pages/Welcome'
 
-// The app only starts once the API is configured (every required endpoint set) or the demo is on.
-// Until then, only the welcome and setup pages are reachable. Both read the browser storage once:
-// saving a config or enabling the demo reloads the page.
+type Load = { status: 'loading' } | { status: 'error'; message: string } | { status: 'ready'; state: ServerState }
+
+// The API config lives on the Oseille server, shared by every device. The app only starts once it is complete
+// (every required endpoint set) or the demo is on (this device only). Until then, only the welcome and setup
+// pages are reachable. Saving a config or enabling the demo reloads the page.
 export default function App() {
-  const [{ demo, saved }] = useState(() => ({ demo: isDemoMode(), saved: loadApiConfig() }))
+  const demo = isDemoMode()
+  const [load, setLoad] = useState<Load>(demo ? { status: 'ready', state: DEMO_STATE } : { status: 'loading' })
+
+  useEffect(() => {
+    if (demo) return
+    fetchServerState()
+      .then((state) => {
+        setActiveConfig(state.config)
+        setLoad({ status: 'ready', state })
+      })
+      .catch((e: Error) => setLoad({ status: 'error', message: e.message }))
+  }, [demo])
+
+  if (load.status === 'loading') return <StartupScreen />
+  if (load.status === 'error') return <StartupScreen error={load.message} />
+
+  return (
+    <ServerStateContext.Provider value={load.state}>
+      <AppRoutes state={load.state} demo={demo} />
+    </ServerStateContext.Provider>
+  )
+}
+
+const DEMO_STATE: ServerState = { config: null, auth: { type: 'none', header: null }, suggestedBaseUrl: null, allowedOrigin: null }
+
+function AppRoutes({ state, demo }: { state: ServerState; demo: boolean }) {
   const location = useLocation()
+  const saved = state.config
   // A config imported from the welcome page arrives through the navigation state.
   const imported = parseApiConfig((location.state as { config?: unknown } | null)?.config)
-  const setup = <Setup initial={imported ?? saved ?? defaultApiConfig()} editing={isConfigComplete(saved)} />
+  const setup = (
+    <Setup
+      initial={imported ?? saved ?? defaultApiConfig(state.suggestedBaseUrl ?? '')}
+      auth={state.auth}
+      allowedOrigin={state.allowedOrigin}
+      editing={isConfigComplete(saved)}
+    />
+  )
 
   if (!demo && !isConfigComplete(saved)) {
     return (
@@ -38,6 +83,28 @@ export default function App() {
       <Route path="/setup" element={demo ? <Navigate to="/settings" replace /> : setup} />
       <Route path="*" element={<AppShell />} />
     </Routes>
+  )
+}
+
+function StartupScreen({ error }: { error?: string }) {
+  return (
+    <div className="flex min-h-screen flex-col items-center justify-center gap-4 px-6 text-center">
+      <img src="/favicon.svg" alt="" className={`size-20 ${error ? '' : 'motion-safe:animate-pulse'}`} />
+      {error ? (
+        <>
+          <p role="alert" className="max-w-md text-sm text-err-ink">
+            Impossible de lire la configuration du serveur Oseille : {error}
+          </p>
+          <Button variant="ghost" onClick={() => window.location.reload()}>
+            Réessayer
+          </Button>
+        </>
+      ) : (
+        <span className="sr-only" role="status">
+          Chargement…
+        </span>
+      )}
+    </div>
   )
 }
 

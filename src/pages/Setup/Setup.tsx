@@ -1,18 +1,17 @@
-// Setup page: base URL, authentication and endpoints of the user's API. Shown on first run (and as long as
-// the saved config is incomplete), and from Settings › API to change it. Saving tests the read-only endpoints
-// first, then stores the config in this browser and restarts the app on it.
+// Setup page: base URL and endpoints of the user's API. Shown on first run (and as long as the saved config is
+// incomplete), and from Settings › API to change it. Saving tests the read-only endpoints first, then stores the
+// config on the Oseille server (shared by every device) and restarts the app on it.
+// Credentials are not entered here: they come from the server's environment (.env).
 import { IconArrowLeft } from '@tabler/icons-react'
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import {
-  getServerApiConfig,
   hasErrors,
-  matchesServerConfig,
-  saveApiConfig,
+  saveServerConfig,
   validateConfig,
   type ApiConfig,
-  type AuthConfig,
   type EndpointConfig,
+  type ServerAuth,
 } from '../../api/apiConfig'
 import { getEndpoint, type EndpointKey } from '../../api/endpoints'
 import Button from '../../components/ui/Button'
@@ -23,34 +22,33 @@ import EndpointSection from './components/EndpointSection'
 import { isTestable, useEndpointTests, type TestResult } from './useEndpointTests'
 
 const STEPS = [
-  { id: 'setup-api', label: 'API : URL et identifiants' },
+  { id: 'setup-api', label: 'API : URL et authentification' },
   { id: 'setup-endpoints', label: 'Endpoints' },
   { id: 'setup-save', label: 'Test et enregistrement' },
 ]
 
 interface Props {
   initial: ApiConfig
+  auth: ServerAuth // how the server authenticates to the API (read-only here)
+  allowedOrigin: string | null // the base URL must be on this origin (OSEILLE_API_BASE_URL)
   editing?: boolean // opened from Settings: the app already works with a saved config
 }
 
-export default function Setup({ initial, editing = false }: Props) {
+export default function Setup({ initial, auth, allowedOrigin, editing = false }: Props) {
   const [config, setConfig] = useState<ApiConfig>(initial)
   const [showErrors, setShowErrors] = useState(false)
   const [saving, setSaving] = useState(false)
+  const [saveError, setSaveError] = useState<string | null>(null)
   const [dialog, setDialog] = useState<EndpointDialogState>(null)
   const tests = useEndpointTests()
 
-  const errors = useMemo(() => validateConfig(config), [config])
+  const errors = useMemo(() => validateConfig(config, allowedOrigin), [config, allowedOrigin])
   const invalid = hasErrors(errors)
-  const currentStep = errors.baseUrl || errors.auth ? 0 : errors.endpoints ? 1 : 2
+  const currentStep = errors.baseUrl ? 0 : errors.endpoints ? 1 : 2
 
-  // Any change to the URL or the credentials makes every test result stale.
+  // Any change to the URL makes every test result stale.
   const setBaseUrl = (baseUrl: string) => {
     setConfig((c) => ({ ...c, baseUrl }))
-    tests.reset()
-  }
-  const setAuth = (patch: Partial<AuthConfig>) => {
-    setConfig((c) => ({ ...c, auth: { ...c.auth, ...patch } }))
     tests.reset()
   }
   const setEndpoint = (key: EndpointKey, endpoint: EndpointConfig | undefined) => {
@@ -73,7 +71,7 @@ export default function Setup({ initial, editing = false }: Props) {
 
   const testAll = async () => {
     setShowErrors(true)
-    if (errors.baseUrl || errors.auth) return
+    if (errors.baseUrl) return
     // Endpoints with an invalid path are skipped: their row already shows why.
     const valid = Object.fromEntries(Object.entries(config.endpoints).filter(([key]) => !errors.endpoints?.[key as EndpointKey]))
     await tests.runAll({ ...config, endpoints: valid })
@@ -83,24 +81,24 @@ export default function Setup({ initial, editing = false }: Props) {
     setShowErrors(true)
     if (invalid) return
     setSaving(true)
+    setSaveError(null)
     const results = await tests.runAll(config)
     if (Object.values(results).some((r) => r.status === 'error')) {
       setSaving(false)
       return
     }
-    saveApiConfig({ ...config, baseUrl: config.baseUrl.trim() })
+    try {
+      await saveServerConfig(config)
+    } catch (e) {
+      setSaveError(e instanceof Error ? e.message : 'Enregistrement impossible')
+      setSaving(false)
+      return
+    }
     // A full reload starts every provider and cache on the new API.
     window.location.replace('/')
   }
 
-  const serverConfig = getServerApiConfig()
-  const resetToServer = () => {
-    if (!serverConfig) return
-    setConfig(serverConfig)
-    tests.reset()
-  }
-
-  const banner = getBanner(config, errors, showErrors, tests.results)
+  const banner: BannerInfo = saveError ? { tone: 'error', text: saveError } : getBanner(config, errors, showErrors, tests.results)
 
   return (
     <div className="mx-auto flex w-full max-w-[1200px] gap-8 px-10 py-10 max-md:flex-col max-md:gap-4 max-md:px-4 max-md:pt-5 max-md:pb-[calc(9.5rem+env(safe-area-inset-bottom))]">
@@ -157,32 +155,17 @@ export default function Setup({ initial, editing = false }: Props) {
             {editing ? "Configuration de l'API" : 'Configuration initiale'}
           </h1>
           <p className="mt-1 text-sm text-ink-soft">
-            Renseignez l'URL de l'API, les identifiants et les endpoints. Ces réglages restent modifiables dans
-            Paramètres.
+            Renseignez l'URL de l'API et les endpoints. La configuration est enregistrée sur le serveur Oseille,
+            pour tous vos appareils, et reste modifiable dans Paramètres.
           </p>
         </header>
 
-        {serverConfig && (
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-[#dcfce7] px-3.5 py-3 text-sm">
-            <span>
-              {matchesServerConfig(config)
-                ? 'Ce serveur fournit une configuration : vérifiez-la, testez-la puis enregistrez-la.'
-                : 'Ce serveur fournit une configuration. Vous pouvez y revenir à tout moment.'}
-            </span>
-            {!matchesServerConfig(config) && (
-              <Button variant="ghost" className="py-1.5 text-[13px]" onClick={resetToServer}>
-                Reprendre la configuration du serveur
-              </Button>
-            )}
-          </div>
-        )}
-
         <ConnectionSection
           config={config}
+          auth={auth}
           errors={errors}
           showErrors={showErrors}
           onBaseUrlChange={setBaseUrl}
-          onAuthChange={setAuth}
         />
 
         <EndpointSection

@@ -1,14 +1,14 @@
-// First screen when no API is configured: what the setup involves, with three ways in (configure, import a
-// config file exported from another device, or try the demo).
+// First screen when no API is configured on the server: what the setup involves, with three ways in (configure,
+// import a config file exported from another Oseille server, or try the demo on this device).
 import { useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { getServerApiConfig, parseApiConfig } from '../../api/apiConfig'
+import { parseApiConfig } from '../../api/apiConfig'
 import Button from '../../components/ui/Button'
 import Card from '../../components/ui/Card'
 import DemoDialog from './DemoDialog'
 
 const STEPS = [
-  { title: "Renseigner l'API", text: "L'URL de base et vos identifiants (clé d'API ou Basic)." },
+  { title: "Renseigner l'API", text: "Son URL de base. Les identifiants (clé d'API ou Basic) se règlent dans le .env du serveur." },
   { title: 'Configurer les endpoints', text: 'Les actions pour lister, ajouter et pointer les mouvements, lire les soldes.' },
   { title: 'Tester et enregistrer', text: "Vérifiez que tout répond avant d'utiliser l'app." },
 ]
@@ -18,7 +18,6 @@ export default function Welcome() {
   const fileInput = useRef<HTMLInputElement>(null)
   const [importError, setImportError] = useState<string | null>(null)
   const [demoOpen, setDemoOpen] = useState(false)
-  const hasServerConfig = getServerApiConfig() !== null
 
   // The imported config opens in the setup page, to be tested before it is saved.
   const importFile = async (file: File) => {
@@ -44,7 +43,7 @@ export default function Welcome() {
           <h1 className="font-display text-[44px] leading-[1.1] font-bold max-md:text-[32px]">Bienvenue sur Oseille</h1>
           <p className="mt-4 text-lg leading-relaxed text-[#1f3324] max-md:text-base">
             Gérez vos comptes et vos mouvements depuis une seule app. Oseille s'appuie sur votre API pour lire et
-            modifier vos données. Pour commencer, il vous faudra l'adresse de l'API et vos identifiants.
+            modifier vos données. Pour commencer, il vous faudra l'adresse de l'API et les chemins de ses endpoints.
           </p>
         </div>
 
@@ -53,12 +52,6 @@ export default function Welcome() {
           relevé.
         </p>
 
-        {hasServerConfig && (
-          <p className="rounded-xl border border-line bg-white px-3.5 py-3 text-[15px]">
-            <b>Ce serveur fournit déjà une configuration.</b> Elle est pré-remplie à l'étape suivante : il ne reste qu'à
-            la vérifier et à l'enregistrer, et vous pourrez modifier chaque endpoint.
-          </p>
-        )}
 
         <Card className="flex flex-col gap-3.5 rounded-[18px]" aria-label="Ce qui vous attend">
           {STEPS.map((step, index) => (

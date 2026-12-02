@@ -1,12 +1,14 @@
 import { Link } from 'react-router-dom'
-import { getServerApiConfig, isDemoMode, loadApiConfig, matchesServerConfig, toFile } from '../../../api/apiConfig'
+import { isDemoMode, toFile, type ApiConfig } from '../../../api/apiConfig'
 import Button from '../../../components/ui/Button'
+import { useServerState } from '../../../context/ServerStateContext'
 import SettingsSection from './SettingsSection'
 
-// Downloads the config as a file, to set up another device from the welcome page ("J'ai déjà une configuration").
-function exportConfig() {
-  const config = loadApiConfig()
-  if (!config) return
+const AUTH_LABEL = { basic: 'auth Basic', apiKey: "clé d'API", none: 'sans authentification' } as const
+
+// Downloads the config as a file, e.g. to set up another Oseille server ("J'ai déjà une configuration").
+// It holds no credentials: they only live in the server's environment.
+function exportConfig(config: ApiConfig) {
   const blob = new Blob([JSON.stringify(toFile(config), null, 2)], { type: 'application/json' })
   const url = URL.createObjectURL(blob)
   const link = document.createElement('a')
@@ -17,6 +19,8 @@ function exportConfig() {
 }
 
 export default function ApiSection() {
+  const { config, auth } = useServerState()
+
   if (isDemoMode()) {
     return (
       <SettingsSection title="API" description="Mode démo : l'app affiche des données fictives.">
@@ -28,19 +32,17 @@ export default function ApiSection() {
     )
   }
 
-  const config = loadApiConfig()
   const endpointCount = Object.keys(config?.endpoints ?? {}).length
 
   return (
-    <SettingsSection title="API" description="URL de base, endpoints et identifiants (clé d'API ou Basic).">
+    <SettingsSection title="API" description="URL de base et endpoints, enregistrés sur le serveur pour tous vos appareils.">
       {config && (
         <div className="text-sm text-ink-soft">
           <code className="block truncate font-mono text-[13px] text-ink" title={config.baseUrl}>
             {config.baseUrl}
           </code>
-          {endpointCount} endpoint{endpointCount > 1 ? 's' : ''} configuré{endpointCount > 1 ? 's' : ''}
-          {getServerApiConfig() &&
-            (matchesServerConfig(config) ? ' · configuration du serveur' : ' · modifiée sur cet appareil')}
+          {endpointCount} endpoint{endpointCount > 1 ? 's' : ''} configuré{endpointCount > 1 ? 's' : ''} ·{' '}
+          {AUTH_LABEL[auth.type]} (définie dans le .env du serveur)
         </div>
       )}
       <div className="flex flex-wrap gap-2.5">
@@ -50,11 +52,12 @@ export default function ApiSection() {
         >
           Modifier la configuration
         </Link>
-        <Button variant="ghost" onClick={exportConfig}>
-          Exporter
-        </Button>
+        {config && (
+          <Button variant="ghost" onClick={() => exportConfig(config)}>
+            Exporter
+          </Button>
+        )}
       </div>
-      <p className="text-xs text-ink-soft">Le fichier exporté contient vos identifiants : gardez-le pour vous.</p>
     </SettingsSection>
   )
 }

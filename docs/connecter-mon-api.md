@@ -21,9 +21,9 @@ Oseille ne stocke rien : toutes les données viennent d'une API HTTP que tu four
 
 ## Principe
 
-Au premier démarrage, Oseille affiche une page de **configuration** : l'URL de base de ton API, l'authentification et, pour chaque action de l'app, la méthode et le chemin à appeler. Tant que les endpoints obligatoires ne sont pas renseignés et testés, l'app n'affiche que cette page (et l'écran de bienvenue, qui propose aussi un **mode démo** avec des données fictives).
+Au premier démarrage, Oseille affiche un écran de bienvenue puis une page de **configuration** : l'URL de base de ton API et, pour chaque action de l'app, la méthode et le chemin à appeler. Tant que les endpoints obligatoires ne sont pas renseignés et testés, l'app n'affiche que ces écrans (l'écran de bienvenue propose aussi un **mode démo**, avec des données fictives, sur l'appareil où on l'active).
 
-La configuration est enregistrée dans le navigateur (`localStorage`) et reste modifiable dans **Paramètres › API**. Elle peut y être exportée en fichier JSON, puis importée sur un autre appareil (« J'ai déjà une configuration » sur l'écran de bienvenue).
+La configuration est **enregistrée sur le serveur Oseille**, dans un fichier JSON (un volume Docker en production) : elle est partagée par tous les appareils et reste modifiable dans **Paramètres › API**. Les **identifiants** n'en font pas partie : ils sont uniquement dans l'environnement du serveur (`.env`), voir [Configuration](#configuration).
 
 Les chemins et méthodes ci-dessous sont les **valeurs par défaut** proposées par la page de configuration. Tu peux en choisir d'autres ; seuls les formats de requête et de réponse sont imposés.
 
@@ -45,40 +45,33 @@ Le bouton « Tester » n'appelle que les actions de **lecture** (`GET` par défa
 
 ## Configuration
 
-### Deux façons de joindre ton API
+### Comment l'app joint ton API
 
-**Directement depuis le navigateur.** URL de base absolue (`https://api.exemple.fr/oseille`) et authentification au choix :
-
-| Authentification | Envoi                                                                    |
-| ---------------- | ------------------------------------------------------------------------ |
-| Basic            | En-tête `Authorization: Basic <base64 de identifiant:mot_de_passe>`.     |
-| Clé d'API        | En-tête au nom choisi (`X-Api-Key: …`) ou paramètre d'URL (`?key=…`).    |
-| Aucune           | Rien : API ouverte, ou authentification ajoutée par un proxy.            |
-
-Dans ce cas, ton API doit autoriser l'origine d'Oseille (**CORS**) : répondre aux requêtes `OPTIONS` et renvoyer `Access-Control-Allow-Origin`, `Access-Control-Allow-Headers` (`Content-Type`, `Authorization` ou l'en-tête de ta clé) et `Access-Control-Allow-Methods`. Les identifiants sont stockés dans le navigateur : toute personne ayant accès à ce profil de navigateur peut les lire.
-
-**Par le proxy d'Oseille.** Pour ne garder aucun identifiant dans le navigateur, laisse l'URL de base sur ce domaine (`/api/oseille`, la valeur par défaut) et l'authentification sur « Aucune ». Le navigateur appelle `/api/...`, et le proxy (Vite en développement, nginx en production) retire le préfixe `/api`, ajoute les identifiants puis relaie vers ton API :
+Le navigateur n'appelle jamais ton API directement : il appelle `/api/...` sur le domaine d'Oseille, et le serveur Oseille (Vite en développement, `server/index.mjs` dans l'image Docker) relaie vers l'URL de base enregistrée en ajoutant les identifiants :
 
 ```
-GET /api/oseille/spendings   ──►   proxy   ──►   GET <OSEILLE_API_BASE_URL>/oseille/spendings
-                                    └─ ajoute  Authorization: Basic <OSEILLE_API_AUTH>
-                                       ou      X-Api-Key: <OSEILLE_API_KEY>
+GET /api/spendings?account=main   ──►   serveur Oseille   ──►   GET <URL de base>/spendings?account=main
+                                         └─ ajoute  Authorization: Basic <OSEILLE_API_AUTH>
+                                            ou      X-Api-Key: <OSEILLE_API_KEY>
 ```
 
-Pas de CORS à gérer : pour le navigateur, l'API est sur le même domaine. Le proxy se règle par variables d'environnement, selon l'authentification de ton API :
+Pas de CORS à gérer, et aucun identifiant dans le navigateur.
 
-| Variable                 | Rôle                                                                        | Exemple                      |
-| ------------------------ | --------------------------------------------------------------------------- | ---------------------------- |
-| `OSEILLE_API_BASE_URL`   | URL vers laquelle `/api` est relayé.                                        | `https://api.exemple.fr/api` |
-| `OSEILLE_API_AUTH`       | Auth Basic : `utilisateur:mot_de_passe` encodé en base64.                   | `b3NlaWxsZTpzZWNyZXQ=`       |
-| `OSEILLE_API_KEY`        | Clé d'API, envoyée dans l'en-tête `OSEILLE_API_KEY_HEADER`.                 | `sk_live_…`                  |
-| `OSEILLE_API_KEY_HEADER` | Nom de l'en-tête de la clé. Par défaut `X-Api-Key`.                         | `X-Oseille-Key`              |
+### Variables d'environnement
 
-Renseigne **soit** `OSEILLE_API_AUTH`, **soit** `OSEILLE_API_KEY` (le conteneur refuse de démarrer avec les deux), ou aucun si ton API est ouverte. Sans `OSEILLE_API_BASE_URL`, le proxy est désactivé.
+| Variable                 | Rôle                                                                                       | Exemple                                  |
+| ------------------------ | ------------------------------------------------------------------------------------------ | ---------------------------------------- |
+| `OSEILLE_API_BASE_URL`   | URL de base de ton API : pré-remplit la configuration. **Obligatoire avec des identifiants.** | `https://api.exemple.fr/oseille`         |
+| `OSEILLE_API_AUTH`       | Auth Basic : `utilisateur:mot_de_passe` encodé en base64.                                  | `b3NlaWxsZTpzZWNyZXQ=`                   |
+| `OSEILLE_API_KEY`        | Clé d'API, envoyée dans l'en-tête `OSEILLE_API_KEY_HEADER`.                                | `sk_live_…`                              |
+| `OSEILLE_API_KEY_HEADER` | Nom de l'en-tête de la clé. Par défaut `X-Api-Key`.                                        | `X-Oseille-Key`                          |
+| `OSEILLE_CONFIG_FILE`    | Fichier où la configuration est enregistrée.                                               | `/data/config.json` (défaut dans Docker) |
 
-Avec l'exemple ci-dessus et l'URL de base `/api/oseille`, l'app appelle `https://api.exemple.fr/api/oseille/spendings`. Avec n8n, `OSEILLE_API_BASE_URL` vaut typiquement `https://<ton-hote-n8n>/webhook`, et chaque route est un webhook dont le chemin est `oseille/spendings`, `oseille/categories`, etc.
+Renseigne **soit** `OSEILLE_API_AUTH`, **soit** `OSEILLE_API_KEY`, selon l'authentification de ton API, ou aucun si elle est ouverte. Le serveur refuse de démarrer avec les deux.
 
-> Les anciens noms `OSEILLE_N8N_URL` et `OSEILLE_N8N_AUTH` restent acceptés.
+Avec n8n, `OSEILLE_API_BASE_URL` vaut typiquement `https://<ton-hote-n8n>/webhook/oseille`, et chaque route est un webhook dont le chemin est `oseille/spendings`, `oseille/categories`, etc.
+
+> Les anciens noms `OSEILLE_N8N_URL` (URL **sans** `/oseille`, ajouté automatiquement) et `OSEILLE_N8N_AUTH` restent acceptés.
 
 Génère la valeur de `OSEILLE_API_AUTH` :
 
@@ -86,14 +79,20 @@ Génère la valeur de `OSEILLE_API_AUTH` :
 [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes("utilisateur:mot_de_passe"))
 ```
 
-### Configuration fournie par le serveur
+### Sécurité : une seule origine pour les identifiants
 
-`OSEILLE_API_CONFIG` pré-remplit la page de configuration pour tous les appareils. C'est le JSON produit par **Paramètres › API › Exporter** :
+L'URL de base se modifie depuis l'app. Pour qu'une personne ayant accès à Oseille ne puisse pas la faire pointer vers son propre serveur et y recevoir tes identifiants, le serveur n'accepte, dès que `OSEILLE_API_AUTH` ou `OSEILLE_API_KEY` est renseignée, que des URL de base sur **la même origine** (schéma, hôte et port) que `OSEILLE_API_BASE_URL`. Le chemin, lui, reste libre.
+
+Oseille n'a pas encore d'authentification propre : n'expose pas l'app publiquement sans la protéger (reverse proxy avec authentification, VPN, réseau local…).
+
+### Fichier de configuration
+
+Le serveur enregistre la configuration dans `OSEILLE_CONFIG_FILE` (`/data/config.json` dans l'image, à monter sur un volume). C'est aussi le format de **Paramètres › API › Exporter**, qu'on peut importer sur un autre serveur via « J'ai déjà une configuration » :
 
 ```json
 {
-  "baseUrl": "/api/oseille",
-  "auth": { "type": "none" },
+  "version": 1,
+  "baseUrl": "https://api.exemple.fr/oseille",
   "endpoints": {
     "listSpendings": { "method": "GET", "path": "/spendings?account={account}" },
     "createSpending": { "method": "POST", "path": "/spendings" },
@@ -104,9 +103,7 @@ Génère la valeur de `OSEILLE_API_AUTH` :
 }
 ```
 
-L'écran de bienvenue s'affiche toujours au premier lancement ; l'étape suivante est pré-remplie avec cette configuration, qu'il reste à tester et enregistrer. Chaque endpoint reste modifiable, et « Reprendre la configuration du serveur » rétablit ces valeurs.
-
-Cette variable est servie au navigateur (`/config.js`) : elle ne doit contenir **aucun identifiant**. Une configuration en auth Basic ou par clé d'API est ignorée (un message l'indique dans les logs du conteneur) ; garde les identifiants dans `OSEILLE_API_AUTH` ou `OSEILLE_API_KEY`, côté proxy.
+Tu peux aussi déposer ce fichier dans le volume avant le premier démarrage : l'app démarre alors directement, sans écran de configuration. Tout champ d'identifiant éventuellement présent est ignoré.
 
 ## Format général
 
@@ -385,7 +382,7 @@ curl.exe -u "utilisateur:mot_de_passe" -X POST -H "Content-Type: application/jso
   https://api.exemple.fr/api/oseille/spendings
 ```
 
-Puis lance Oseille avec `npm run dev` (voir le [README](../README.md#développement-local)) : sur la page de configuration, « Tester toute la configuration » appelle chaque endpoint de lecture et affiche son statut. En cas d'erreur « API injoignable », vérifie l'URL et les en-têtes CORS de ton API dans l'onglet réseau du navigateur.
+Puis lance Oseille avec `npm run dev` (voir le [README](../README.md#développement-local)) : sur la page de configuration, « Tester toute la configuration » appelle chaque endpoint de lecture et affiche son statut. En cas d'erreur « API injoignable », vérifie l'URL de base et que le serveur Oseille peut joindre ton API (les détails sont dans ses logs).
 
 ## Pas encore couvert
 
