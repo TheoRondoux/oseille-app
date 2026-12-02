@@ -1,7 +1,7 @@
 // TanStack Query hooks for mutations, categories and automations. Accounts and the movements list live in
 // src/context: they load once and reload only when a movement is added.
 // Components never know whether data comes from mocks or from n8n.
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useMutation, useMutationState, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useAccounts } from '../context/AccountsContext'
 import { useExpenses } from '../context/ExpensesContext'
 import type { Automation, NewExpense } from '../types'
@@ -22,12 +22,24 @@ export function useCreateExpense() {
   })
 }
 
+const setReconciledKey = ['setExpenseReconciled'] as const
+
 export function useSetExpenseReconciled() {
   const { patchExpense } = useExpenses()
   return useMutation({
+    mutationKey: setReconciledKey,
     mutationFn: ({ id, reconciled }: { id: number; reconciled: boolean }) => api.setExpenseReconciled(id, reconciled),
     onSuccess: (reconciled, { id }) => patchExpense(id, { reconciled }),
   })
+}
+
+// Ids of the movements whose reconciled state is being saved, so each row can show it is in progress.
+export function useReconcilingExpenseIds(): Set<number> {
+  const ids = useMutationState({
+    filters: { mutationKey: setReconciledKey, status: 'pending' },
+    select: (mutation) => (mutation.state.variables as { id: number }).id,
+  })
+  return new Set(ids)
 }
 
 // The categories only change in the sheet: loaded once per session.

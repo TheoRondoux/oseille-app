@@ -1,3 +1,4 @@
+import { IconLoader2 } from '@tabler/icons-react'
 import Card from '../../../components/ui/Card'
 import Checkbox from '../../../components/ui/Checkbox'
 import Chip from '../../../components/ui/Chip'
@@ -9,12 +10,19 @@ import { formatDay, formatEur } from '../../../utils/format'
 interface Props {
   expenses: Expense[]
   onToggleReconciled: (expense: Expense) => void
+  reconcilingIds?: Set<number> // rows whose reconciled state is being saved
   emptyMessage?: string
 }
 
 const HEAD = 'border-b border-line px-2 py-2 text-left text-[13px] font-medium text-ink-soft'
+const NO_IDS = new Set<number>()
 
-export default function ExpenseTable({ expenses, onToggleReconciled, emptyMessage = 'Aucun mouvement pour le moment.' }: Props) {
+export default function ExpenseTable({
+  expenses,
+  onToggleReconciled,
+  reconcilingIds = NO_IDS,
+  emptyMessage = 'Aucun mouvement pour le moment.',
+}: Props) {
   return (
     <Card className="overflow-x-auto">
       <table className="w-full border-collapse text-sm">
@@ -45,9 +53,20 @@ export default function ExpenseTable({ expenses, onToggleReconciled, emptyMessag
               </td>
               <td className="whitespace-nowrap px-2 py-3 text-right font-semibold tabular-nums">{formatEur(e.amount)}</td>
               <td className="px-2 py-3">
-                <Checkbox checked={e.reconciled} onChange={() => onToggleReconciled(e)} aria-label={`${e.label} pointé`}>
-                  <Chip tone={e.reconciled ? 'default' : 'warn'}>{e.reconciled ? 'Pointé' : 'À pointer'}</Chip>
-                </Checkbox>
+                {reconcilingIds.has(e.id) ? (
+                  <Checkbox checked={!e.reconciled} onChange={() => {}} disabled aria-label={`${e.label} pointé`}>
+                    <Chip tone="muted">
+                      <span className="inline-flex items-center gap-1" role="status">
+                        <IconLoader2 size={12} className="animate-spin" aria-hidden />
+                        {e.reconciled ? 'Dépointage…' : 'Pointage…'}
+                      </span>
+                    </Chip>
+                  </Checkbox>
+                ) : (
+                  <Checkbox checked={e.reconciled} onChange={() => onToggleReconciled(e)} aria-label={`${e.label} pointé`}>
+                    <Chip tone={e.reconciled ? 'default' : 'warn'}>{e.reconciled ? 'Pointé' : 'À pointer'}</Chip>
+                  </Checkbox>
+                )}
               </td>
             </tr>
           ))}

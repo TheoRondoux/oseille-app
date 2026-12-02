@@ -7,7 +7,7 @@ import Pagination from '../../components/ui/Pagination'
 import Stat from '../../components/ui/Stat'
 import ToggleGroup from '../../components/ui/ToggleGroup'
 import PageHeader from '../../components/PageHeader'
-import { useSetExpenseReconciled } from '../../api/queries'
+import { useReconcilingExpenseIds, useSetExpenseReconciled } from '../../api/queries'
 import { useExpenses } from '../../context/ExpensesContext'
 import { useAccounts } from '../../context/AccountsContext'
 import type { AccountId, Expense } from '../../types'
@@ -45,6 +45,7 @@ export default function Accounts() {
   const { expenses: allExpenses, isLoading } = useExpenses()
   const expenses = useMemo(() => allExpenses.filter((e) => e.account === accountId), [allExpenses, accountId])
   const setReconciled = useSetExpenseReconciled()
+  const reconcilingIds = useReconcilingExpenseIds()
 
   const account = accounts.find((a) => a.id === accountId)
   const thisMonth = currentMonthIso()
@@ -181,6 +182,7 @@ export default function Accounts() {
             <ExpenseTable
               expenses={pageExpenses}
               onToggleReconciled={handleToggleReconciled}
+              reconcilingIds={reconcilingIds}
               emptyMessage={
                 hasSearchFilters || filter !== 'all'
                   ? 'Aucun mouvement ne correspond à vos filtres.'
