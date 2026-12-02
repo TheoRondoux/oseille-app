@@ -41,7 +41,7 @@ Les chemins et méthodes ci-dessous sont les **valeurs par défaut** proposées 
 | Lister les automatisations   | non         | `GET /automatisations`                         |                      |
 | Activer une automatisation   | non         | `PATCH /automatisations`                       | `{id}`               |
 
-Les paramètres s'écrivent entre accolades dans le chemin (`/comptes/{account}/mouvements`, `/mouvements/{id}/pointage`) et sont remplacés par l'app. `{account}` vaut `main` ou `savings` (voir [Comptes](#comptes)). Une action optionnelle non configurée affiche une erreur à l'endroit où elle sert.
+Les paramètres s'écrivent entre accolades dans le chemin (`/comptes/{account}/mouvements`, `/mouvements/{id}/pointage`) et sont remplacés par l'app. `{account}` vaut `main` ou `savings` (voir [Comptes](#comptes)). Une action optionnelle non configurée est masquée ou désactivée dans l'app : les mouvements ne s'ouvrent pas pour être modifiés, la case de pointage devient une simple étiquette, la page Automatisations disparaît du menu, et ses interrupteurs sont désactivés sans « Activer une automatisation ».
 
 Le bouton « Tester » n'appelle que les actions de **lecture** (`GET` par défaut) et vérifie que la réponse a le bon format. Les actions qui écrivent ne sont jamais testées, pour ne pas modifier tes données.
 

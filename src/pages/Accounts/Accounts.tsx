@@ -8,6 +8,7 @@ import Pagination from '../../components/ui/Pagination'
 import Stat from '../../components/ui/Stat'
 import ToggleGroup from '../../components/ui/ToggleGroup'
 import PageHeader from '../../components/PageHeader'
+import { canUse } from '../../api'
 import { useReconcileState, useSetExpenseReconciled } from '../../api/queries'
 import { useExpenses } from '../../context/ExpensesContext'
 import { useAccounts } from '../../context/AccountsContext'
@@ -194,8 +195,8 @@ export default function Accounts() {
             )}
             <ExpenseTable
               expenses={pageExpenses}
-              onToggleReconciled={handleToggleReconciled}
-              onEdit={setEditing}
+              onToggleReconciled={canUse('reconcileSpending') ? handleToggleReconciled : undefined}
+              onEdit={canUse('updateSpending') ? setEditing : undefined}
               reconcilingIds={reconcile.pending}
               failedIds={reconcile.failed}
               showCategory={isMain}

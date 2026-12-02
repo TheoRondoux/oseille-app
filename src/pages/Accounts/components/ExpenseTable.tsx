@@ -9,7 +9,7 @@ import { formatDay, formatEur } from '../../../utils/format'
 
 interface Props {
   expenses: Expense[]
-  onToggleReconciled: (expense: Expense) => void
+  onToggleReconciled?: (expense: Expense) => void // absent: the state is shown but cannot be changed
   onEdit?: (expense: Expense) => void // clicking a row (or its label) opens it for editing
   reconcilingIds?: Set<number> // rows whose reconciled state is being saved
   failedIds?: Map<number, string> // rows whose last save failed, with the error message
@@ -101,6 +101,8 @@ export default function ExpenseTable({
                       </span>
                     </Chip>
                   </Checkbox>
+                ) : !onToggleReconciled ? (
+                  <Chip tone={e.reconciled ? 'default' : 'warn'}>{e.reconciled ? 'Pointé' : 'À pointer'}</Chip>
                 ) : (
                   <Checkbox checked={e.reconciled} onChange={() => onToggleReconciled(e)} aria-label={`${e.label} pointé`}>
                     {failedIds.has(e.id) ? (
