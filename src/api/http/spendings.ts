@@ -16,13 +16,14 @@ export async function fetchSpendings(account: AccountId, config?: ApiConfig): Pr
   return data.lines.map((line, index) => toExpense(line, index, account))
 }
 
-// Reconciled is not stored yet. On the main account, a null category lets the backend pick one from the label;
+// The amount is sent as a JSON number rounded to the cent, never a string: a sheet in a French locale reads a
+// string such as "12.3" as a date (12 March). Reconciled is not stored yet. On the main account, a null category lets the backend pick one from the label;
 // on savings, the book (subAccount) is required and there is no category.
 export async function postSpending(input: NewExpense): Promise<Expense> {
   const response = await request<{ id?: number } | null>('createSpending', {
     body: {
       libelle: input.label,
-      amount: String(Math.abs(input.amount)),
+      amount: Math.round(Math.abs(input.amount) * 100) / 100,
       type: input.amount < 0 ? 'DEBIT' : 'CREDIT',
       date: input.date,
       account: input.account,
