@@ -297,6 +297,6 @@ Ces fonctions utilisent encore des données de démonstration ou des valeurs par
 
 - le solde du compte épargne (affiché à `0`) ;
 - la modification d'un mouvement autre que le pointage (libellé, montant, catégorie…) ;
-- le compte et le rapprochement à la création d'un mouvement.
+- le compte à la création d'un mouvement.
 
 Le contrat évoluera avec ces fonctions. Le format de date en français long est une contrainte actuelle liée au premier backend : il pourra être remplacé par un format ISO (`2027-02-01`).

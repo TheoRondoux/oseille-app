@@ -1,6 +1,5 @@
 import { useState, type FormEvent } from 'react'
 import Button from '../ui/Button'
-import Checkbox from '../ui/Checkbox'
 import Field, { inputClass } from '../ui/Field'
 import ToggleGroup from '../ui/ToggleGroup'
 import { useCategories, useCreateExpense } from '../../api/queries'
@@ -28,7 +27,6 @@ interface FormState {
   category: CategoryChoice
   date: string
   account: AccountId
-  alreadyInBank: boolean
 }
 
 const emptyForm = (account: AccountId): FormState => ({
@@ -38,7 +36,6 @@ const emptyForm = (account: AccountId): FormState => ({
   category: 'auto',
   date: todayIso(),
   account,
-  alreadyInBank: false,
 })
 
 export default function ExpenseForm({ defaultAccount, onSuccess, onCancel }: Props) {
@@ -67,7 +64,8 @@ export default function ExpenseForm({ defaultAccount, onSuccess, onCancel }: Pro
       category: form.category === 'auto' ? null : form.category,
       date: form.date,
       account: form.account,
-      reconciled: form.alreadyInBank,
+      // A new movement always starts unreconciled: it is ticked later from the movements table.
+      reconciled: false,
       automated: false,
     }
     createExpense.mutate(payload, {
@@ -118,9 +116,6 @@ export default function ExpenseForm({ defaultAccount, onSuccess, onCancel }: Pro
           ))}
         </select>
       </Field>
-      <Checkbox checked={form.alreadyInBank} onChange={(v) => update('alreadyInBank', v)}>
-        Déjà visible dans ma banque
-      </Checkbox>
 
       {errorMessage && <p role="alert" className="text-[13px] text-err-ink">{errorMessage}</p>}
 
