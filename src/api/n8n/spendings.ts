@@ -1,5 +1,5 @@
 // GET, POST and PATCH /spendings: the movements of the sheet.
-// GET takes the account; POST and PATCH only work on the main account so far.
+// GET and POST take the account; PATCH (reconciliation) only exists on the main account.
 import type { AccountId, Expense, NewExpense } from '../../types'
 import { request } from './client'
 import { type SpendingLine, toExpense } from './spendingMappers'
@@ -13,7 +13,8 @@ export async function fetchSpendings(account: AccountId): Promise<Expense[]> {
   return data.lines.map((line, index) => toExpense(line, index, account))
 }
 
-// Account and reconciled are not stored yet. A null category lets the backend pick one from the label.
+// Reconciled is not stored yet. On the main account, a null category lets the backend pick one from the label;
+// on savings, the book (subAccount) is required and there is no category.
 export async function postSpending(input: NewExpense): Promise<Expense> {
   const response = await request<{ id?: number }>('/spendings', {
     method: 'POST',
@@ -22,7 +23,8 @@ export async function postSpending(input: NewExpense): Promise<Expense> {
       amount: String(Math.abs(input.amount)),
       type: input.amount < 0 ? 'DEBIT' : 'CREDIT',
       date: input.date,
-      category: input.category,
+      account: input.account,
+      ...(input.account === 'savings' ? { subAccount: input.subAccount } : { category: input.category }),
     }),
   })
   return { ...input, id: response.id ?? Date.now() }

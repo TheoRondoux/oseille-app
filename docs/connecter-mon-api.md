@@ -76,7 +76,9 @@ Oseille gère deux comptes : le compte principal (`main`) et l'épargne (`saving
 
 Toute autre valeur renvoie `400` avec un `message` (voir [Erreurs](#erreurs)). Les identifiants (`id`) des mouvements ne sont uniques qu'au sein d'un compte.
 
-`POST /spendings` et `PATCH /spendings` ne concernent pour l'instant que le compte principal.
+`POST /spendings` prend le compte dans son corps (champ `account`). `PATCH /spendings` (le pointage) ne concerne que le compte principal.
+
+L'épargne est répartie en livrets (Livret A, LDD…) : chaque ligne d'épargne porte son livret dans `subAccount`.
 
 ## `GET /spendings`
 
@@ -120,12 +122,13 @@ Renvoie les mouvements d'un compte : `GET /spendings?account=main` ou `GET /spen
 | `debit`    | `number`         | oui         | Montant sorti, positif. `0` pour un revenu. |
 | `credit`   | `number`         | oui         | Montant entré, positif. `0` pour une dépense. |
 | `checked`  | `boolean`        | oui         | `true` si le mouvement est rapproché du relevé bancaire. |
+| `subAccount` | `string \| null` | épargne   | Livret de la ligne d'épargne (`"Livret A"`). Absent sur le compte principal. L'app propose à l'ajout les livrets déjà présents dans ces lignes. |
 
 Le montant affiché vaut `credit - debit` : une dépense s'affiche en négatif, un revenu en positif.
 
 Une catégorie absente de la liste de `GET /categories` reste affichée, avec une couleur grise par défaut.
 
-L'épargne n'a ni catégories ni pointage : ses lignes ont `category: null` et `checked: true`, et l'app masque ces deux colonnes pour ce compte.
+L'épargne n'a ni catégories ni pointage : ses lignes ont `category: null` et `checked: true`. Pour ce compte, l'app masque ces deux colonnes et affiche le livret.
 
 ## `POST /spendings`
 
@@ -149,9 +152,23 @@ Ajoute un mouvement.
 | `amount`   | `string`         | oui         | Montant **positif**, envoyé sous forme de chaîne (`"3.5"`). Le sens est porté par `type`. |
 | `type`     | `string`         | oui         | `"DEBIT"` pour une dépense, `"CREDIT"` pour un revenu. |
 | `date`     | `string \| null` | non         | Date du mouvement au format ISO `AAAA-MM-JJ`. Absente, `null` ou vide : date du jour. |
-| `category` | `string \| null` | non         | Libellé de la catégorie, **identique à une entrée de [`GET /categories`](#get-categories)**. Absente, `null` ou vide : la catégorie est choisie automatiquement à partir du libellé. |
+| `category` | `string \| null` | non         | Compte principal seulement. Libellé de la catégorie, **identique à une entrée de [`GET /categories`](#get-categories)**. Absente, `null` ou vide : la catégorie est choisie automatiquement à partir du libellé. |
+| `account`  | `string`         | non         | `"main"` (par défaut) ou `"savings"`, voir [Comptes](#comptes). |
+| `subAccount` | `string`       | épargne     | Obligatoire si `account` vaut `"savings"` : le livret où enregistrer le mouvement (`"Livret A"`). Ignoré sur le compte principal. |
 
-Un corps invalide (champ obligatoire manquant, `type` inconnu, `date` mal formée) renvoie `400` avec un `message` (voir [Erreurs](#erreurs)).
+Exemple sur l'épargne :
+
+```json
+{
+  "libelle": "Virement mensuel",
+  "amount": "200",
+  "type": "CREDIT",
+  "account": "savings",
+  "subAccount": "Livret A"
+}
+```
+
+Un corps invalide (champ obligatoire manquant, `type` inconnu, `date` mal formée, `account` inconnu, `subAccount` absent sur l'épargne) renvoie `400` avec un `message` (voir [Erreurs](#erreurs)).
 
 ### Réponse `200`
 
@@ -313,7 +330,7 @@ Puis lance Oseille avec `npm run dev` (voir le [README](../README.md#développem
 
 Ces fonctions utilisent encore des données de démonstration ou des valeurs par défaut :
 
-- l'ajout et le pointage d'un mouvement sur l'épargne ;
+- le pointage d'un mouvement sur l'épargne ;
 - la modification d'un mouvement autre que le pointage (libellé, montant, catégorie…) ;
 - le compte à la création d'un mouvement.
 

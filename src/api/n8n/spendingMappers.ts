@@ -10,6 +10,7 @@ export interface SpendingLine {
   debit: number
   credit: number
   checked: boolean // matches the bank statement
+  subAccount?: string | null // savings only: the book of the line, e.g. "Livret A"
 }
 
 // Only ISO "yyyy-mm-dd" is accepted: any other form is a backend bug worth surfacing.
@@ -34,6 +35,7 @@ export function toExpense(line: SpendingLine, index: number, account: AccountId)
     label: line.libelle,
     category: parseCategory(line.category),
     account,
+    subAccount: line.subAccount?.trim() || null,
     amount: line.credit - line.debit,
     reconciled: line.checked,
     automated: false,

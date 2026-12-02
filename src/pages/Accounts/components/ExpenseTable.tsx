@@ -13,6 +13,7 @@ interface Props {
   reconcilingIds?: Set<number> // rows whose reconciled state is being saved
   failedIds?: Map<number, string> // rows whose last save failed, with the error message
   showCategory?: boolean // false for an account without categories (savings)
+  showSubAccount?: boolean // true for savings: shows the book of each line (Livret A…)
   reconcilable?: boolean // false for an account without reconciliation (savings)
   emptyMessage?: string
 }
@@ -27,10 +28,11 @@ export default function ExpenseTable({
   reconcilingIds = NO_IDS,
   failedIds = NO_FAILURES,
   showCategory = true,
+  showSubAccount = false,
   reconcilable = true,
   emptyMessage = 'Aucun mouvement pour le moment.',
 }: Props) {
-  const columnCount = 3 + (showCategory ? 1 : 0) + (reconcilable ? 1 : 0)
+  const columnCount = 3 + (showCategory ? 1 : 0) + (showSubAccount ? 1 : 0) + (reconcilable ? 1 : 0)
   return (
     <Card className="overflow-x-auto">
       <table className="w-full border-collapse text-sm">
@@ -38,6 +40,7 @@ export default function ExpenseTable({
           <tr>
             <th className={HEAD}>Date</th>
             <th className={HEAD}>Libellé</th>
+            {showSubAccount && <th className={HEAD}>Livret</th>}
             {showCategory && <th className={HEAD}>Catégorie</th>}
             <th className={`${HEAD} text-right`}>Montant</th>
             {reconcilable && <th className={HEAD}>Dans ma banque</th>}
@@ -55,6 +58,7 @@ export default function ExpenseTable({
             <tr key={e.id} className="border-b border-mint">
               <td className="whitespace-nowrap px-2 py-3">{formatDay(e.date)}</td>
               <td className="px-2 py-3">{e.label}</td>
+              {showSubAccount && <td className="whitespace-nowrap px-2 py-3 text-ink-soft">{e.subAccount ?? '—'}</td>}
               {showCategory && (
                 <td className="whitespace-nowrap px-2 py-3 text-ink-soft">
                   {getCategoryName(e.category)}

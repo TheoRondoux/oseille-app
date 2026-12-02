@@ -141,7 +141,7 @@ nginx/              Template de configuration nginx
 - [x] Image Docker publiée automatiquement
 - [ ] Écran de configuration pour connecter son propre backend
 - [x] Pointage, date et catégorie enregistrés dans le backend
-- [ ] Enregistrer le compte à l'ajout
+- [x] Ajout d'un mouvement sur le compte principal ou l'épargne
 - [ ] Modification d'un mouvement
 
 👉 Le détail, les idées et la façon de participer sont dans la [roadmap complète](docs/roadmap.md).

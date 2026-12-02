@@ -196,6 +196,7 @@ export default function Accounts() {
               reconcilingIds={reconcile.pending}
               failedIds={reconcile.failed}
               showCategory={isMain}
+              showSubAccount={!isMain}
               reconcilable={isMain}
               emptyMessage={
                 hasSearchFilters || filter !== 'all'

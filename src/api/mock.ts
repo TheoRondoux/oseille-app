@@ -11,11 +11,11 @@ let accounts: Account[] = [
 ]
 
 let expenses: Expense[] = [
-  { id: 1, date: '2026-12-01', label: 'Loyer', category: '🏠Logement', account: 'main', amount: -820.0, reconciled: true, automated: false },
-  { id: 2, date: '2026-11-30', label: 'Carrefour', category: '🍽️Alimentation', account: 'main', amount: -74.3, reconciled: true, automated: false },
-  { id: 3, date: '2026-11-29', label: 'Total énergies', category: '🚗Voiture', account: 'main', amount: -62.1, reconciled: false, automated: false },
-  { id: 4, date: '2026-11-28', label: 'Netflix', category: '📺Abonnement', account: 'main', amount: -13.49, reconciled: false, automated: true },
-  { id: 5, date: '2026-11-27', label: 'Boulangerie', category: '🍽️Alimentation', account: 'main', amount: -4.2, reconciled: true, automated: false },
+  { id: 1, date: '2026-12-01', label: 'Loyer', category: '🏠Logement', account: 'main', subAccount: null, amount: -820.0, reconciled: true, automated: false },
+  { id: 2, date: '2026-11-30', label: 'Carrefour', category: '🍽️Alimentation', account: 'main', subAccount: null, amount: -74.3, reconciled: true, automated: false },
+  { id: 3, date: '2026-11-29', label: 'Total énergies', category: '🚗Voiture', account: 'main', subAccount: null, amount: -62.1, reconciled: false, automated: false },
+  { id: 4, date: '2026-11-28', label: 'Netflix', category: '📺Abonnement', account: 'main', subAccount: null, amount: -13.49, reconciled: false, automated: true },
+  { id: 5, date: '2026-11-27', label: 'Boulangerie', category: '🍽️Alimentation', account: 'main', subAccount: null, amount: -4.2, reconciled: true, automated: false },
 ]
 
 export const mockApi = {
