@@ -192,7 +192,7 @@ Ajoute un mouvement.
 ```json
 {
   "libelle": "Café",
-  "amount": "3.5",
+  "amount": 3.5,
   "type": "DEBIT",
   "date": "2027-02-01",
   "category": "🍽️Alimentation"
@@ -202,7 +202,7 @@ Ajoute un mouvement.
 | Champ      | Type             | Obligatoire | Description |
 | ---------- | ---------------- | ----------- | ----------- |
 | `libelle`  | `string`         | oui         | Libellé saisi par l'utilisateur. |
-| `amount`   | `string`         | oui         | Montant **positif**, envoyé sous forme de chaîne (`"3.5"`). Le sens est porté par `type`. |
+| `amount`   | `number`         | oui         | Montant **positif** en euros, arrondi au centime (`3.5`). C'est un nombre et non une chaîne : écris-le tel quel dans une cellule numérique, sinon un tableur en français peut lire `"12.3"` comme une date. Le sens est porté par `type`. |
 | `type`     | `string`         | oui         | `"DEBIT"` pour une dépense, `"CREDIT"` pour un revenu. |
 | `date`     | `string \| null` | non         | Date du mouvement au format ISO `AAAA-MM-JJ`. Absente, `null` ou vide : date du jour. |
 | `category` | `string \| null` | non         | Compte principal seulement. Libellé de la catégorie, **identique à une entrée de [`GET /categories`](#get-categories)**. Absente, `null` ou vide : la catégorie est choisie automatiquement à partir du libellé. |
@@ -214,7 +214,7 @@ Exemple sur l'épargne :
 ```json
 {
   "libelle": "Virement mensuel",
-  "amount": "200",
+  "amount": 200,
   "type": "CREDIT",
   "account": "savings",
   "subAccount": "Livret A"
@@ -373,7 +373,7 @@ curl.exe -u "utilisateur:mot_de_passe" "https://api.exemple.fr/api/oseille/spend
 curl.exe -u "utilisateur:mot_de_passe" https://api.exemple.fr/api/oseille/categories
 curl.exe -u "utilisateur:mot_de_passe" https://api.exemple.fr/api/oseille/automatisations
 curl.exe -u "utilisateur:mot_de_passe" -X POST -H "Content-Type: application/json" `
-  -d '{\"libelle\":\"Café\",\"amount\":\"3.5\",\"type\":\"DEBIT\"}' `
+  -d '{\"libelle\":\"Café\",\"amount\":3.5,\"type\":\"DEBIT\"}' `
   https://api.exemple.fr/api/oseille/spendings
 ```
 
