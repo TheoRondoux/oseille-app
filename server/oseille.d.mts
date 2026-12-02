@@ -9,6 +9,8 @@ export interface OseilleAuth {
 
 export function readAuth(env: Record<string, string | undefined>): OseilleAuth
 
+export function readBaseUrl(env: Record<string, string | undefined>): string | null
+
 export function createOseilleHandler(options: {
   configFile: string
   env?: Record<string, string | undefined>

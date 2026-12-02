@@ -1,16 +1,15 @@
-// Connection to the user's API: base URL and endpoints. Stored by the Oseille server in a JSON file (a Docker
-// volume in production, see server/oseille.mjs), so every device shares it. Entered on the setup page.
-// The credentials are NOT part of it: they only live in the server's environment (OSEILLE_API_AUTH or
-// OSEILLE_API_KEY), and the server adds them when it forwards /api to the API.
+// Connection to the user's API: the endpoints, entered on the setup page and stored by the Oseille server in a
+// JSON file (a Docker volume in production, see server/oseille.mjs), so every device shares it.
+// The base URL and the credentials are NOT part of it: they only live in the server's environment
+// (OSEILLE_API_BASE_URL, OSEILLE_API_AUTH or OSEILLE_API_KEY), and the server uses them when it forwards /api.
 import { ENDPOINTS, HTTP_METHODS, getEndpoint, pathParams, type EndpointKey, type HttpMethod } from './endpoints'
 
 export interface EndpointConfig {
   method: HttpMethod
-  path: string // relative to baseUrl; may hold {placeholders}
+  path: string // relative to the base URL; may hold {placeholders}
 }
 
 export interface ApiConfig {
-  baseUrl: string // absolute URL of the API, reached by the server
   endpoints: Partial<Record<EndpointKey, EndpointConfig>>
 }
 
@@ -23,17 +22,15 @@ export interface ServerAuth {
 export interface ServerState {
   config: ApiConfig | null // null until a config has been saved
   auth: ServerAuth
-  suggestedBaseUrl: string | null // prefill on first run (OSEILLE_API_BASE_URL)
-  allowedOrigin: string | null // when set, the base URL must be on this origin (the credentials' API)
+  baseUrl: string | null // OSEILLE_API_BASE_URL; null when unset (the API cannot be reached)
 }
 
 const CONFIG_URL = '/oseille-config'
 const DEMO_KEY = 'oseille.demo'
 
 // Endpoints of the reference contract (docs/connecter-mon-api.md).
-export function defaultApiConfig(baseUrl = ''): ApiConfig {
+export function defaultApiConfig(): ApiConfig {
   return {
-    baseUrl,
     endpoints: Object.fromEntries(ENDPOINTS.map((e) => [e.key, { method: e.method, path: e.path }])),
   }
 }
@@ -41,20 +38,7 @@ export function defaultApiConfig(baseUrl = ''): ApiConfig {
 // ---- Validation ----
 
 export interface ConfigErrors {
-  baseUrl?: string
   endpoints?: Partial<Record<EndpointKey, string>>
-}
-
-export function validateBaseUrl(value: string): string | undefined {
-  const url = value.trim()
-  if (!url) return "L'URL de base est obligatoire."
-  try {
-    const { protocol } = new URL(url)
-    if (protocol === 'http:' || protocol === 'https:') return undefined
-  } catch {
-    // falls through
-  }
-  return 'URL invalide : elle commence par https:// (ou http://).'
 }
 
 export function validateEndpoint(key: EndpointKey, endpoint: EndpointConfig | undefined): string | undefined {
@@ -67,13 +51,8 @@ export function validateEndpoint(key: EndpointKey, endpoint: EndpointConfig | un
   return undefined
 }
 
-export function validateConfig(config: ApiConfig, allowedOrigin: string | null = null): ConfigErrors {
+export function validateConfig(config: ApiConfig): ConfigErrors {
   const errors: ConfigErrors = {}
-  const baseUrl = validateBaseUrl(config.baseUrl)
-  if (baseUrl) errors.baseUrl = baseUrl
-  else if (allowedOrigin && new URL(config.baseUrl.trim()).origin !== allowedOrigin) {
-    errors.baseUrl = `L'URL de base doit commencer par ${allowedOrigin} (défini sur le serveur).`
-  }
 
   const endpoints: ConfigErrors['endpoints'] = {}
   for (const { key } of ENDPOINTS) {
@@ -85,10 +64,10 @@ export function validateConfig(config: ApiConfig, allowedOrigin: string | null =
 }
 
 export function hasErrors(errors: ConfigErrors): boolean {
-  return Boolean(errors.baseUrl || errors.endpoints)
+  return Boolean(errors.endpoints)
 }
 
-// The app can start once the base URL is valid and every required endpoint is set.
+// The app can start once every required endpoint is set (and the server has a base URL, see App).
 export function isConfigComplete(config: ApiConfig | null): config is ApiConfig {
   return config !== null && !hasErrors(validateConfig(config))
 }
@@ -99,18 +78,19 @@ const isString = (value: unknown): value is string => typeof value === 'string'
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value)
 
-// Reads a config from untrusted JSON. Unknown keys (credentials of older exports included) are dropped.
+// Reads a config from untrusted JSON. Unknown keys (base URL and credentials of older exports included) are
+// dropped.
 export function parseApiConfig(raw: unknown): ApiConfig | null {
-  if (!isRecord(raw) || !isString(raw.baseUrl)) return null
+  if (!isRecord(raw) || !isRecord(raw.endpoints)) return null
   const endpoints: ApiConfig['endpoints'] = {}
-  const rawEndpoints = isRecord(raw.endpoints) ? raw.endpoints : {}
+  const rawEndpoints = raw.endpoints
   for (const { key } of ENDPOINTS) {
     const entry = rawEndpoints[key]
     if (!isRecord(entry) || !isString(entry.path)) continue
     const method = HTTP_METHODS.find((m) => m === entry.method) ?? getEndpoint(key).method
     endpoints[key] = { method, path: entry.path }
   }
-  return { baseUrl: raw.baseUrl, endpoints }
+  return { endpoints }
 }
 
 // Same shape as the server's file, for the export.
@@ -135,8 +115,7 @@ export async function fetchServerState(): Promise<ServerState> {
       type: auth.type === 'basic' || auth.type === 'apiKey' ? auth.type : 'none',
       header: isString(auth.header) ? auth.header : null,
     },
-    suggestedBaseUrl: isString(data?.suggestedBaseUrl) ? data.suggestedBaseUrl : null,
-    allowedOrigin: isString(data?.allowedOrigin) ? data.allowedOrigin : null,
+    baseUrl: isString(data?.baseUrl) ? data.baseUrl : null,
   }
 }
 
@@ -145,7 +124,7 @@ export async function saveServerConfig(config: ApiConfig): Promise<void> {
     await fetch(CONFIG_URL, {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(toFile({ ...config, baseUrl: config.baseUrl.trim() })),
+      body: JSON.stringify(toFile(config)),
     }),
   )
 }

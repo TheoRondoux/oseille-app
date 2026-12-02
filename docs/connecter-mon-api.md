@@ -21,9 +21,9 @@ Oseille ne stocke rien : toutes les données viennent d'une API HTTP que tu four
 
 ## Principe
 
-Au premier démarrage, Oseille affiche un écran de bienvenue puis une page de **configuration** : l'URL de base de ton API et, pour chaque action de l'app, la méthode et le chemin à appeler. Tant que les endpoints obligatoires ne sont pas renseignés et testés, l'app n'affiche que ces écrans (l'écran de bienvenue propose aussi un **mode démo**, avec des données fictives, sur l'appareil où on l'active).
+Au premier démarrage, Oseille affiche un écran de bienvenue puis une page de **configuration** : pour chaque action de l'app, la méthode et le chemin à appeler, relatifs à l'URL de base de ton API. Tant que les endpoints obligatoires ne sont pas renseignés et testés, l'app n'affiche que ces écrans (l'écran de bienvenue propose aussi un **mode démo**, avec des données fictives, sur l'appareil où on l'active).
 
-La configuration est **enregistrée sur le serveur Oseille**, dans un fichier JSON (un volume Docker en production) : elle est partagée par tous les appareils et reste modifiable dans **Paramètres › API**. Les **identifiants** n'en font pas partie : ils sont uniquement dans l'environnement du serveur (`.env`), voir [Configuration](#configuration).
+La configuration (les endpoints) est **enregistrée sur le serveur Oseille**, dans un fichier JSON (un volume Docker en production) : elle est partagée par tous les appareils et reste modifiable dans **Paramètres › API**. L'**URL de base** et les **identifiants** n'en font pas partie : ils sont uniquement dans l'environnement du serveur (`.env`) et ne se modifient pas depuis l'app, voir [Configuration](#configuration).
 
 Les chemins et méthodes ci-dessous sont les **valeurs par défaut** proposées par la page de configuration. Tu peux en choisir d'autres ; seuls les formats de requête et de réponse sont imposés.
 
@@ -47,7 +47,7 @@ Le bouton « Tester » n'appelle que les actions de **lecture** (`GET` par défa
 
 ### Comment l'app joint ton API
 
-Le navigateur n'appelle jamais ton API directement : il appelle `/api/...` sur le domaine d'Oseille, et le serveur Oseille (Vite en développement, `server/index.mjs` dans l'image Docker) relaie vers l'URL de base enregistrée en ajoutant les identifiants :
+Le navigateur n'appelle jamais ton API directement : il appelle `/api/...` sur le domaine d'Oseille, et le serveur Oseille (Vite en développement, `server/index.mjs` dans l'image Docker) relaie vers `OSEILLE_API_BASE_URL` en ajoutant les identifiants :
 
 ```
 GET /api/spendings?account=main   ──►   serveur Oseille   ──►   GET <URL de base>/spendings?account=main
@@ -61,11 +61,11 @@ Pas de CORS à gérer, et aucun identifiant dans le navigateur.
 
 | Variable                 | Rôle                                                                                       | Exemple                                  |
 | ------------------------ | ------------------------------------------------------------------------------------------ | ---------------------------------------- |
-| `OSEILLE_API_BASE_URL`   | URL de base de ton API : pré-remplit la configuration. **Obligatoire avec des identifiants.** | `https://api.exemple.fr/oseille`         |
+| `OSEILLE_API_BASE_URL`   | URL de base de ton API. **Obligatoire.**                                                    | `https://api.exemple.fr/oseille`         |
 | `OSEILLE_API_AUTH`       | Auth Basic : `utilisateur:mot_de_passe` encodé en base64.                                  | `b3NlaWxsZTpzZWNyZXQ=`                   |
 | `OSEILLE_API_KEY`        | Clé d'API, envoyée dans l'en-tête `OSEILLE_API_KEY_HEADER`.                                | `sk_live_…`                              |
 | `OSEILLE_API_KEY_HEADER` | Nom de l'en-tête de la clé. Par défaut `X-Api-Key`.                                        | `X-Oseille-Key`                          |
-| `OSEILLE_CONFIG_FILE`    | Fichier où la configuration est enregistrée.                                               | `/data/config.json` (défaut dans Docker) |
+| `OSEILLE_CONFIG_FILE`    | Fichier où les endpoints sont enregistrés.                                                 | `/data/config.json` (défaut dans Docker) |
 
 Renseigne **soit** `OSEILLE_API_AUTH`, **soit** `OSEILLE_API_KEY`, selon l'authentification de ton API, ou aucun si elle est ouverte. Le serveur refuse de démarrer avec les deux.
 
@@ -75,9 +75,9 @@ Génère la valeur de `OSEILLE_API_AUTH` :
 [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes("utilisateur:mot_de_passe"))
 ```
 
-### Sécurité : une seule origine pour les identifiants
+### Sécurité
 
-L'URL de base se modifie depuis l'app. Pour qu'une personne ayant accès à Oseille ne puisse pas la faire pointer vers son propre serveur et y recevoir tes identifiants, le serveur n'accepte, dès que `OSEILLE_API_AUTH` ou `OSEILLE_API_KEY` est renseignée, que des URL de base sur **la même origine** (schéma, hôte et port) que `OSEILLE_API_BASE_URL`. Le chemin, lui, reste libre.
+L'URL de base et les identifiants ne viennent que de l'environnement du serveur : personne ne peut, depuis l'app, rediriger les appels (et donc tes identifiants) vers un autre serveur. Pour changer d'API, modifie `OSEILLE_API_BASE_URL` et redémarre Oseille.
 
 Oseille n'a pas encore d'authentification propre : n'expose pas l'app publiquement sans la protéger (reverse proxy avec authentification, VPN, réseau local…).
 
@@ -88,7 +88,6 @@ Le serveur enregistre la configuration dans `OSEILLE_CONFIG_FILE` (`/data/config
 ```json
 {
   "version": 1,
-  "baseUrl": "https://api.exemple.fr/oseille",
   "endpoints": {
     "listSpendings": { "method": "GET", "path": "/spendings?account={account}" },
     "createSpending": { "method": "POST", "path": "/spendings" },
@@ -99,7 +98,7 @@ Le serveur enregistre la configuration dans `OSEILLE_CONFIG_FILE` (`/data/config
 }
 ```
 
-Tu peux aussi déposer ce fichier dans le volume avant le premier démarrage : l'app démarre alors directement, sans écran de configuration. Tout champ d'identifiant éventuellement présent est ignoré.
+Tu peux aussi déposer ce fichier dans le volume avant le premier démarrage : l'app démarre alors directement, sans écran de configuration. Tout autre champ (URL de base ou identifiants d'un ancien fichier) est ignoré.
 
 ## Format général
 

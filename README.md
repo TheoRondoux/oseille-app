@@ -37,8 +37,8 @@ Pas de compte à créer, pas de tiers qui revend tes habitudes de consommation.
 | 💶 **Solde en un coup d'œil** | Le solde de ton compte principal, dès l'ouverture de l'app. |
 | 📋 **Tous tes mouvements** | Débits et crédits listés clairement, toujours synchronisés avec ton backend. |
 | 📱 **Pensée mobile d'abord** | Deux interfaces dédiées (mobile et desktop), pas un simple « responsive » étiré. Icônes et correctif iOS inclus : l'app s'installe sur l'écran d'accueil comme une vraie app. |
-| 🔌 **N'importe quelle API** | Au premier lancement, un écran de configuration : URL, chemin et méthode de chaque action, test de chaque endpoint. Un mode démo permet d'essayer sans rien brancher. |
-| 🔒 **Zéro secret côté navigateur** | Les identifiants (Basic ou clé d'API) restent dans le `.env` du serveur, qui les ajoute à chaque appel. La configuration est enregistrée sur le serveur, pour tous tes appareils. |
+| 🔌 **N'importe quelle API** | Au premier lancement, un écran de configuration : chemin et méthode de chaque action, test de chaque endpoint. Un mode démo permet d'essayer sans rien brancher. |
+| 🔒 **Zéro secret côté navigateur** | L'URL de l'API et les identifiants (Basic ou clé d'API) restent dans le `.env` du serveur, qui les ajoute à chaque appel. Les endpoints sont enregistrés sur le serveur, pour tous tes appareils. |
 | 🐳 **Déploiement en une commande** | Une image Docker prête à l'emploi, publiée automatiquement à chaque release. |
 | 🧩 **100 % à toi** | Tes données restent là où tu les mets. Tu choisis le backend : serveur maison, serverless, outil d'automatisation… |
 
@@ -52,25 +52,26 @@ docker run -d -p 8080:80 `
   ghcr.io/theorondoux/oseille-app:latest
 ```
 
-Ouvre <http://localhost:8080> : l'écran de bienvenue s'affiche, puis la configuration, pré-remplie avec `OSEILLE_API_BASE_URL`. Renseigne les chemins des endpoints, teste, enregistre : c'est prêt, pour tous tes appareils.
+Ouvre <http://localhost:8080> : l'écran de bienvenue s'affiche, puis la configuration. Renseigne les chemins des endpoints, teste, enregistre : c'est prêt, pour tous tes appareils.
 
 | Variable                 | Rôle                                                                                          |
 | ------------------------ | --------------------------------------------------------------------------------------------- |
-| `OSEILLE_API_BASE_URL`   | URL de base de ton API. Obligatoire avec des identifiants : ils ne sont envoyés qu'à cette origine. |
+| `OSEILLE_API_BASE_URL`   | URL de base de ton API (obligatoire). Elle ne se modifie pas depuis l'app.                    |
 | `OSEILLE_API_AUTH`       | Auth Basic : `user:password` encodé en base64.                                                |
 | `OSEILLE_API_KEY`        | Ou une clé d'API, envoyée dans l'en-tête `OSEILLE_API_KEY_HEADER` (`X-Api-Key` par défaut).   |
 
-> Choisis `OSEILLE_API_AUTH` **ou** `OSEILLE_API_KEY` selon l'authentification de ton API (ou aucune). Les variables sont passées au démarrage du conteneur et ne sont jamais écrites dans l'image. La configuration (URL et endpoints, sans identifiants) est enregistrée dans `/data/config.json` : garde le volume `/data` pour la conserver entre deux mises à jour. Détails : [docs/connecter-mon-api.md](docs/connecter-mon-api.md#configuration).
+> Choisis `OSEILLE_API_AUTH` **ou** `OSEILLE_API_KEY` selon l'authentification de ton API (ou aucune). Les variables sont passées au démarrage du conteneur et ne sont jamais écrites dans l'image. La configuration (les endpoints) est enregistrée dans `/data/config.json` : garde le volume `/data` pour la conserver entre deux mises à jour. Détails : [docs/connecter-mon-api.md](docs/connecter-mon-api.md#configuration).
 
 > ⚠️ Oseille n'a pas encore d'authentification propre : ne l'expose pas publiquement sans la protéger (reverse proxy avec authentification, VPN…).
 
 ## Comment ça marche
 
-Au premier lancement (et tant que les endpoints obligatoires ne sont pas configurés), Oseille affiche un écran de bienvenue puis une page de configuration. La configuration est enregistrée **sur le serveur**, dans un fichier JSON, et reste modifiable dans **Paramètres › API**.
+Au premier lancement (et tant que les endpoints obligatoires ne sont pas configurés), Oseille affiche un écran de bienvenue puis une page de configuration. Les endpoints sont enregistrés **sur le serveur**, dans un fichier JSON, et restent modifiables dans **Paramètres › API**. L'URL de base et les identifiants viennent uniquement du `.env`.
 
 ```
  Navigateur ──► /api/* ──► serveur Oseille ──► ton API ──► tes données
-                              ├─ lit l'URL de base dans /data/config.json
+                              ├─ lit les endpoints dans /data/config.json
+                              ├─ appelle OSEILLE_API_BASE_URL
                               └─ ajoute l'auth du .env (Basic ou clé d'API)
 ```
 
@@ -126,7 +127,7 @@ Puis :
 npm run dev
 ```
 
-Ces variables sont lues côté serveur (Vite en développement) et ne sont jamais incluses dans le bundle. La configuration enregistrée depuis l'app est écrite dans `data/config.json` (ignoré par git).
+Ces variables sont lues côté serveur (Vite en développement) et ne sont jamais incluses dans le bundle. Les endpoints enregistrés depuis l'app sont écrits dans `data/config.json` (ignoré par git).
 
 | Commande            | Description                                  |
 | ------------------- | -------------------------------------------- |

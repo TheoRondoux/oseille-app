@@ -8,7 +8,7 @@ import Card from '../../components/ui/Card'
 import DemoDialog from './DemoDialog'
 
 const STEPS = [
-  { title: "Renseigner l'API", text: "Son URL de base. Les identifiants (clé d'API ou Basic) se règlent dans le .env du serveur." },
+  { title: 'Préparer le serveur', text: "L'URL de base et les identifiants (clé d'API ou Basic) se règlent dans le .env du serveur." },
   { title: 'Configurer les endpoints', text: 'Les actions pour lister, ajouter et pointer les mouvements, lire les soldes.' },
   { title: 'Tester et enregistrer', text: "Vérifiez que tout répond avant d'utiliser l'app." },
 ]

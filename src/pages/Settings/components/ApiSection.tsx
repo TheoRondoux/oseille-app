@@ -19,7 +19,7 @@ function exportConfig(config: ApiConfig) {
 }
 
 export default function ApiSection() {
-  const { config, auth } = useServerState()
+  const { config, auth, baseUrl } = useServerState()
 
   if (isDemoMode()) {
     return (
@@ -35,14 +35,14 @@ export default function ApiSection() {
   const endpointCount = Object.keys(config?.endpoints ?? {}).length
 
   return (
-    <SettingsSection title="API" description="URL de base et endpoints, enregistrés sur le serveur pour tous vos appareils.">
+    <SettingsSection title="API" description="Endpoints enregistrés sur le serveur pour tous vos appareils. URL de base et authentification : .env du serveur.">
       {config && (
         <div className="text-sm text-ink-soft">
-          <code className="block truncate font-mono text-[13px] text-ink" title={config.baseUrl}>
-            {config.baseUrl}
+          <code className="block truncate font-mono text-[13px] text-ink" title={baseUrl ?? undefined}>
+            {baseUrl ?? 'URL de base non définie'}
           </code>
           {endpointCount} endpoint{endpointCount > 1 ? 's' : ''} configuré{endpointCount > 1 ? 's' : ''} ·{' '}
-          {AUTH_LABEL[auth.type]} (définie dans le .env du serveur)
+          {AUTH_LABEL[auth.type]}
         </div>
       )}
       <div className="flex flex-wrap gap-2.5">

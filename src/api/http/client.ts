@@ -36,8 +36,6 @@ export async function request<T>(
   if (!config || !endpoint?.path.trim()) throw new EndpointNotConfiguredError(key)
 
   const headers: Record<string, string> = { Accept: 'application/json' }
-  // A config that is not the running one is being tested: tell the server which base URL to use (GET only).
-  if (config !== getActiveConfig()) headers['X-Oseille-Target'] = config.baseUrl.trim()
   const sendsBody = options.body !== undefined && endpoint.method !== 'GET' && endpoint.method !== 'DELETE'
   if (sendsBody) headers['Content-Type'] = 'application/json'
 

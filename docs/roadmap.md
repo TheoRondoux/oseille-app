@@ -27,9 +27,9 @@ Une app de suivi de dépenses légère, que chacun héberge lui-même et connect
 
 C'est l'axe principal du projet. Aujourd'hui, brancher son API demande de connaître le contrat et de configurer des variables d'environnement.
 
-- [x] **Écran de configuration** : URL et endpoints configurables et testables depuis l'app, mode démo
+- [x] **Écran de configuration** : endpoints configurables et testables depuis l'app, mode démo
 - [x] **Renommer les variables** `OSEILLE_N8N_URL` / `OSEILLE_N8N_AUTH` en `OSEILLE_API_BASE_URL` / `OSEILLE_API_AUTH` ou `OSEILLE_API_KEY`
-- [x] **Configuration enregistrée sur le serveur** (fichier JSON sur un volume Docker), partagée par tous les appareils ; identifiants uniquement dans le `.env`
+- [x] **Configuration enregistrée sur le serveur** (fichier JSON sur un volume Docker), partagée par tous les appareils ; URL de base et identifiants uniquement dans le `.env`
 - [ ] **Authentification de l'app** elle-même (aujourd'hui, il faut la protéger par un reverse proxy ou un VPN)
 - [x] **Date au format ISO** (`2027-02-01`) dans `GET /spendings`, à la place du français long
 - [ ] **Créer et modifier les catégories** depuis l'app (aujourd'hui elles sont lues depuis le backend, en lecture seule), avec des couleurs choisies par l'utilisateur

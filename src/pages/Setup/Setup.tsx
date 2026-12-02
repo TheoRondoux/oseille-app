@@ -1,7 +1,7 @@
-// Setup page: base URL and endpoints of the user's API. Shown on first run (and as long as the saved config is
+// Setup page: endpoints of the user's API. Shown on first run (and as long as the saved config is
 // incomplete), and from Settings › API to change it. Saving tests the read-only endpoints first, then stores the
 // config on the Oseille server (shared by every device) and restarts the app on it.
-// Credentials are not entered here: they come from the server's environment (.env).
+// The base URL and the credentials are not entered here: they come from the server's environment (.env).
 import { IconArrowLeft } from '@tabler/icons-react'
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
@@ -30,11 +30,11 @@ const STEPS = [
 interface Props {
   initial: ApiConfig
   auth: ServerAuth // how the server authenticates to the API (read-only here)
-  allowedOrigin: string | null // the base URL must be on this origin (OSEILLE_API_BASE_URL)
+  baseUrl: string | null // OSEILLE_API_BASE_URL (read-only here); null when unset
   editing?: boolean // opened from Settings: the app already works with a saved config
 }
 
-export default function Setup({ initial, auth, allowedOrigin, editing = false }: Props) {
+export default function Setup({ initial, auth, baseUrl, editing = false }: Props) {
   const [config, setConfig] = useState<ApiConfig>(initial)
   const [showErrors, setShowErrors] = useState(false)
   const [saving, setSaving] = useState(false)
@@ -42,15 +42,9 @@ export default function Setup({ initial, auth, allowedOrigin, editing = false }:
   const [dialog, setDialog] = useState<EndpointDialogState>(null)
   const tests = useEndpointTests()
 
-  const errors = useMemo(() => validateConfig(config, allowedOrigin), [config, allowedOrigin])
+  const errors = useMemo(() => validateConfig(config), [config])
   const invalid = hasErrors(errors)
-  const currentStep = errors.baseUrl ? 0 : errors.endpoints ? 1 : 2
-
-  // Any change to the URL makes every test result stale.
-  const setBaseUrl = (baseUrl: string) => {
-    setConfig((c) => ({ ...c, baseUrl }))
-    tests.reset()
-  }
+  const currentStep = !baseUrl ? 0 : errors.endpoints ? 1 : 2
   const setEndpoint = (key: EndpointKey, endpoint: EndpointConfig | undefined) => {
     setConfig((c) => {
       const endpoints = { ...c.endpoints }
@@ -71,7 +65,7 @@ export default function Setup({ initial, auth, allowedOrigin, editing = false }:
 
   const testAll = async () => {
     setShowErrors(true)
-    if (errors.baseUrl) return
+    if (!baseUrl) return
     // Endpoints with an invalid path are skipped: their row already shows why.
     const valid = Object.fromEntries(Object.entries(config.endpoints).filter(([key]) => !errors.endpoints?.[key as EndpointKey]))
     await tests.runAll({ ...config, endpoints: valid })
@@ -79,7 +73,7 @@ export default function Setup({ initial, auth, allowedOrigin, editing = false }:
 
   const save = async () => {
     setShowErrors(true)
-    if (invalid) return
+    if (invalid || !baseUrl) return
     setSaving(true)
     setSaveError(null)
     const results = await tests.runAll(config)
@@ -98,7 +92,7 @@ export default function Setup({ initial, auth, allowedOrigin, editing = false }:
     window.location.replace('/')
   }
 
-  const banner: BannerInfo = saveError ? { tone: 'error', text: saveError } : getBanner(config, errors, showErrors, tests.results)
+  const banner: BannerInfo = saveError ? { tone: 'error', text: saveError } : getBanner(config, baseUrl, errors, showErrors, tests.results)
 
   return (
     <div className="mx-auto flex w-full max-w-[1200px] gap-8 px-10 py-10 max-md:flex-col max-md:gap-4 max-md:px-4 max-md:pt-5 max-md:pb-[calc(9.5rem+env(safe-area-inset-bottom))]">
@@ -155,18 +149,12 @@ export default function Setup({ initial, auth, allowedOrigin, editing = false }:
             {editing ? "Configuration de l'API" : 'Configuration initiale'}
           </h1>
           <p className="mt-1 text-sm text-ink-soft">
-            Renseignez l'URL de l'API et les endpoints. La configuration est enregistrée sur le serveur Oseille,
-            pour tous vos appareils, et reste modifiable dans Paramètres.
+            Renseignez les endpoints de votre API. La configuration est enregistrée sur le serveur Oseille, pour
+            tous vos appareils, et reste modifiable dans Paramètres.
           </p>
         </header>
 
-        <ConnectionSection
-          config={config}
-          auth={auth}
-          errors={errors}
-          showErrors={showErrors}
-          onBaseUrlChange={setBaseUrl}
-        />
+        <ConnectionSection baseUrl={baseUrl} auth={auth} />
 
         <EndpointSection
           config={config}
@@ -226,10 +214,14 @@ function Banner({ banner }: { banner: BannerInfo }) {
 
 function getBanner(
   config: ApiConfig,
+  baseUrl: string | null,
   errors: ReturnType<typeof validateConfig>,
   showErrors: boolean,
   results: ReturnType<typeof useEndpointTests>['results'],
 ): BannerInfo {
+  if (!baseUrl) {
+    return { tone: 'error', text: "OSEILLE_API_BASE_URL n'est pas défini sur le serveur : l'API ne peut être ni testée ni utilisée." }
+  }
   if (showErrors && hasErrors(errors)) return { tone: 'error', text: 'Complétez les champs signalés avant de tester ou d’enregistrer.' }
 
   const testable = (Object.keys(config.endpoints) as EndpointKey[]).filter(isTestable)

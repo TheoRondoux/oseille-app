@@ -51,23 +51,25 @@ export default function App() {
   )
 }
 
-const DEMO_STATE: ServerState = { config: null, auth: { type: 'none', header: null }, suggestedBaseUrl: null, allowedOrigin: null }
+const DEMO_STATE: ServerState = { config: null, auth: { type: 'none', header: null }, baseUrl: null }
 
 function AppRoutes({ state, demo }: { state: ServerState; demo: boolean }) {
   const location = useLocation()
   const saved = state.config
+  // Without OSEILLE_API_BASE_URL the API cannot be reached: the setup page says how to set it.
+  const ready = isConfigComplete(saved) && state.baseUrl !== null
   // A config imported from the welcome page arrives through the navigation state.
   const imported = parseApiConfig((location.state as { config?: unknown } | null)?.config)
   const setup = (
     <Setup
-      initial={imported ?? saved ?? defaultApiConfig(state.suggestedBaseUrl ?? '')}
+      initial={imported ?? saved ?? defaultApiConfig()}
       auth={state.auth}
-      allowedOrigin={state.allowedOrigin}
-      editing={isConfigComplete(saved)}
+      baseUrl={state.baseUrl}
+      editing={ready}
     />
   )
 
-  if (!demo && !isConfigComplete(saved)) {
+  if (!demo && !ready) {
     return (
       <Routes>
         {/* A saved but incomplete config (e.g. a new required endpoint) goes straight back to the setup. */}

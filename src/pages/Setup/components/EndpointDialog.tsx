@@ -13,7 +13,7 @@ export type EndpointDialogState = { mode: 'add' } | { mode: 'edit'; key: Endpoin
 
 interface Props {
   state: EndpointDialogState
-  config: ApiConfig // the config being edited, used to test with the current URL and credentials
+  config: ApiConfig // the config being edited
   onClose: () => void
   onConfirm: (key: EndpointKey, endpoint: EndpointConfig, result: TestResult | undefined) => void
 }
