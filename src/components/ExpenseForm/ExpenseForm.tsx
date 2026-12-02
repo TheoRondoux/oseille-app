@@ -1,6 +1,5 @@
 import { useState, type FormEvent } from 'react'
 import Button from '../ui/Button'
-import Checkbox from '../ui/Checkbox'
 import Field, { inputClass } from '../ui/Field'
 import ToggleGroup from '../ui/ToggleGroup'
 import { useCategories, useCreateExpense } from '../../api/queries'
@@ -28,7 +27,6 @@ interface FormState {
   category: CategoryChoice
   date: string
   account: AccountId
-  alreadyInBank: boolean
 }
 
 const emptyForm = (account: AccountId): FormState => ({
@@ -38,7 +36,6 @@ const emptyForm = (account: AccountId): FormState => ({
   category: 'auto',
   date: todayIso(),
   account,
-  alreadyInBank: false,
 })
 
 export default function ExpenseForm({ defaultAccount, onSuccess, onCancel }: Props) {
@@ -67,7 +64,8 @@ export default function ExpenseForm({ defaultAccount, onSuccess, onCancel }: Pro
       category: form.category === 'auto' ? null : form.category,
       date: form.date,
       account: form.account,
-      reconciled: form.alreadyInBank,
+      // A new movement always starts unreconciled: it is ticked later from the movements table.
+      reconciled: false,
       automated: false,
     }
     createExpense.mutate(payload, {
@@ -82,8 +80,11 @@ export default function ExpenseForm({ defaultAccount, onSuccess, onCancel }: Pro
 
   return (
     <form className="flex flex-col gap-3.5" onSubmit={handleSubmit}>
-      <Field label="Libellé">
-        <input className={inputClass} type="text" placeholder="Ex. Pharmacie" value={form.label} onChange={(e) => update('label', e.target.value)} />
+      <p className="text-[12px] text-ink-soft">
+        Les champs marqués d'un <span className="text-err-ink">*</span> sont obligatoires.
+      </p>
+      <Field label="Libellé" required>
+        <input className={inputClass} type="text" aria-required placeholder="Ex. Pharmacie" value={form.label} onChange={(e) => update('label', e.target.value)} />
       </Field>
       <ToggleGroup
         label="Sens du mouvement"
@@ -94,8 +95,8 @@ export default function ExpenseForm({ defaultAccount, onSuccess, onCancel }: Pro
           { value: 'credit', label: 'Crédit' },
         ]}
       />
-      <Field label="Montant">
-        <input className={inputClass} type="text" inputMode="decimal" placeholder="0,00 €" value={form.amount} onChange={(e) => update('amount', e.target.value)} />
+      <Field label="Montant" required>
+        <input className={inputClass} type="text" inputMode="decimal" aria-required placeholder="0,00 €" value={form.amount} onChange={(e) => update('amount', e.target.value)} />
       </Field>
       <Field label="Catégorie">
         <select className={inputClass} value={form.category} onChange={(e) => update('category', e.target.value as CategoryChoice)}>
@@ -115,9 +116,6 @@ export default function ExpenseForm({ defaultAccount, onSuccess, onCancel }: Pro
           ))}
         </select>
       </Field>
-      <Checkbox checked={form.alreadyInBank} onChange={(v) => update('alreadyInBank', v)}>
-        Déjà visible dans ma banque
-      </Checkbox>
 
       {errorMessage && <p role="alert" className="text-[13px] text-err-ink">{errorMessage}</p>}
 

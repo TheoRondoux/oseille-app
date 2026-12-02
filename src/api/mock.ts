@@ -35,12 +35,4 @@ export const mockApi = {
     expenses = [created, ...expenses]
     return clone(created)
   },
-
-  async updateExpense(id: number, patch: Partial<NewExpense>): Promise<Expense> {
-    await latency(200)
-    const index = expenses.findIndex((e) => e.id === id)
-    if (index === -1) throw new Error(`Expense ${id} not found`)
-    expenses[index] = { ...expenses[index], ...patch }
-    return clone(expenses[index])
-  },
 }

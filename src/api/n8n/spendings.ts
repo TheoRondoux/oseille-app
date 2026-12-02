@@ -1,5 +1,5 @@
-// GET and POST /spendings: the movements of the sheet.
-// TODO: no account filter, no update endpoint yet (see index.ts for what still uses the mock).
+// GET, POST and PATCH /spendings: the movements of the sheet.
+// TODO: no account filter, and only the reconciled state can be updated.
 import type { AccountId, Expense, NewExpense } from '../../types'
 import { request } from './client'
 import { type SpendingLine, toExpense } from './spendingMappers'
@@ -13,7 +13,7 @@ export async function fetchSpendings(account?: AccountId): Promise<Expense[]> {
   return data.lines.map(toExpense).filter((expense) => !account || expense.account === account)
 }
 
-// The endpoint only takes label, amount and type: account, date, category and reconciled are not stored yet.
+// Account and reconciled are not stored yet. A null category lets the backend pick one from the label.
 export async function postSpending(input: NewExpense): Promise<Expense> {
   const response = await request<{ id?: number }>('/spendings', {
     method: 'POST',
@@ -21,7 +21,18 @@ export async function postSpending(input: NewExpense): Promise<Expense> {
       libelle: input.label,
       amount: String(Math.abs(input.amount)),
       type: input.amount < 0 ? 'DEBIT' : 'CREDIT',
+      date: input.date,
+      category: input.category,
     }),
   })
   return { ...input, id: response.id ?? Date.now() }
+}
+
+// PATCH /spendings: marks a movement as matching (or not) the bank statement.
+export async function patchSpendingChecked(id: number, checked: boolean): Promise<boolean> {
+  const response = await request<{ checked: boolean }>('/spendings', {
+    method: 'PATCH',
+    body: JSON.stringify({ id, checked }),
+  })
+  return response.checked
 }

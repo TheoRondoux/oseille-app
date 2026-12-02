@@ -7,12 +7,20 @@ export const inputClass =
 interface Props {
   label: ReactNode
   children: ReactNode
+  required?: boolean // shows an asterisk; the input itself should carry aria-required
 }
 
-export default function Field({ label, children }: Props) {
+export default function Field({ label, children, required = false }: Props) {
   return (
     <label className="flex flex-col gap-1.5 text-[13px] font-medium text-ink">
-      {label}
+      <span>
+        {label}
+        {required && (
+          <span className="text-err-ink" aria-hidden>
+            {' '}*
+          </span>
+        )}
+      </span>
       {children}
     </label>
   )

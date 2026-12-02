@@ -1,7 +1,7 @@
 // TanStack Query hooks for mutations, categories and automations. Accounts and the movements list live in
 // src/context: they load once and reload only when a movement is added.
 // Components never know whether data comes from mocks or from n8n.
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useMutation, useMutationState, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useAccounts } from '../context/AccountsContext'
 import { useExpenses } from '../context/ExpensesContext'
 import type { Automation, NewExpense } from '../types'
@@ -22,12 +22,48 @@ export function useCreateExpense() {
   })
 }
 
+const setReconciledKey = ['setExpenseReconciled'] as const
+
 export function useSetExpenseReconciled() {
   const { patchExpense } = useExpenses()
   return useMutation({
-    mutationFn: ({ id, reconciled }: { id: number; reconciled: boolean }) => api.updateExpense(id, { reconciled }),
-    onSuccess: (_updated, { id, reconciled }) => patchExpense(id, { reconciled }),
+    mutationKey: setReconciledKey,
+    mutationFn: ({ id, reconciled }: { id: number; reconciled: boolean }) => api.setExpenseReconciled(id, reconciled),
+    onSuccess: (reconciled, { id }) => patchExpense(id, { reconciled }),
   })
+}
+
+export interface ReconcileState {
+  pending: Set<number> // movements whose reconciled state is being saved
+  failed: Map<number, string> // movements whose last attempt failed, with the error message
+  lastError: { id: number; message: string } | null // most recent failure, for a page-level alert
+}
+
+// Only the latest attempt of each movement counts: a success after a failure clears it.
+export function useReconcileState(): ReconcileState {
+  const attempts = useMutationState({
+    filters: { mutationKey: setReconciledKey },
+    select: (mutation) => ({
+      id: (mutation.state.variables as { id: number }).id,
+      status: mutation.state.status,
+      message: mutation.state.error?.message ?? '',
+      submittedAt: mutation.state.submittedAt,
+    }),
+  })
+  const latest = new Map<number, (typeof attempts)[number]>()
+  for (const attempt of [...attempts].sort((a, b) => a.submittedAt - b.submittedAt)) latest.set(attempt.id, attempt)
+
+  const pending = new Set<number>()
+  const failed = new Map<number, string>()
+  let lastError: ReconcileState['lastError'] = null
+  for (const attempt of [...latest.values()].sort((a, b) => a.submittedAt - b.submittedAt)) {
+    if (attempt.status === 'pending') pending.add(attempt.id)
+    if (attempt.status === 'error') {
+      failed.set(attempt.id, attempt.message)
+      lastError = { id: attempt.id, message: attempt.message }
+    }
+  }
+  return { pending, failed, lastError }
 }
 
 // The categories only change in the sheet: loaded once per session.
