@@ -158,7 +158,7 @@ server/             Serveur de production : fichiers statiques, configuration (/
 - [x] Écran de configuration pour connecter son propre backend (et mode démo)
 - [x] Pointage, date et catégorie enregistrés dans le backend
 - [x] Ajout d'un mouvement sur le compte principal ou l'épargne
-- [ ] Modification d'un mouvement
+- [x] Modification d'un mouvement
 
 👉 Le détail, les idées et la façon de participer sont dans la [roadmap complète](docs/roadmap.md).
 

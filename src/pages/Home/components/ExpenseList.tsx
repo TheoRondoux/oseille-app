@@ -1,4 +1,6 @@
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
+import EditExpenseDialog from '../../../components/ExpenseForm/EditExpenseDialog'
 import Card from '../../../components/ui/Card'
 import Chip from '../../../components/ui/Chip'
 import Skeleton from '../../../components/ui/Skeleton'
@@ -13,6 +15,7 @@ interface Props {
 }
 
 export default function ExpenseList({ expenses, loading = false, skeletonRows = 5 }: Props) {
+  const [editing, setEditing] = useState<Expense | null>(null)
   return (
     <Card aria-busy={loading}>
       <div className="mb-3 flex items-center justify-between">
@@ -36,7 +39,13 @@ export default function ExpenseList({ expenses, loading = false, skeletonRows = 
         <p className="border-t border-mint py-8 text-center text-ink-soft">Aucun mouvement pour le moment.</p>
       )}
       {!loading && expenses.map((e) => (
-        <div key={e.id} className="flex items-center gap-3 border-t border-mint py-3">
+        // Ids are only unique within an account.
+        <button
+          type="button"
+          key={`${e.account}-${e.id}`}
+          className="flex w-full items-center gap-3 border-t border-mint py-3 text-left hover:bg-mint/40"
+          onClick={() => setEditing(e)}
+        >
           <div className="grid size-9 shrink-0 place-items-center rounded-full bg-mint font-semibold">{e.label[0]}</div>
           <div className="min-w-0 flex-1">
             <div>{e.label}</div>
@@ -50,8 +59,9 @@ export default function ExpenseList({ expenses, loading = false, skeletonRows = 
             <Chip tone={e.reconciled ? 'default' : 'warn'}>{e.reconciled ? 'Pointé' : 'À pointer'}</Chip>
           </div>
           <span className="min-w-20 shrink-0 whitespace-nowrap text-right font-semibold tabular-nums">{formatEur(e.amount)}</span>
-        </div>
+        </button>
       ))}
+      <EditExpenseDialog expense={editing} onClose={() => setEditing(null)} />
     </Card>
   )
 }

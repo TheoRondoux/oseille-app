@@ -11,6 +11,7 @@ export type EndpointKey =
   | 'balance'
   | 'categories'
   | 'reconcileSpending'
+  | 'updateSpending'
   | 'listAutomations'
   | 'toggleAutomation'
 
@@ -68,6 +69,14 @@ export const ENDPOINTS: EndpointDefinition[] = [
     label: 'Pointer un mouvement',
     required: false,
     method: 'PATCH',
+    path: '/spendings',
+    params: [{ name: 'id', description: 'identifiant du mouvement' }],
+  },
+  {
+    key: 'updateSpending',
+    label: 'Modifier un mouvement',
+    required: false,
+    method: 'PUT',
     path: '/spendings',
     params: [{ name: 'id', description: 'identifiant du mouvement' }],
   },

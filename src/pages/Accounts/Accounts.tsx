@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
 import AddExpenseDialog from '../../components/ExpenseForm/AddExpenseDialog'
+import EditExpenseDialog from '../../components/ExpenseForm/EditExpenseDialog'
 import Button from '../../components/ui/Button'
 import Card from '../../components/ui/Card'
 import Field, { inputClass } from '../../components/ui/Field'
@@ -40,6 +41,7 @@ export default function Accounts() {
   const [from, setFrom] = useState('')
   const [to, setTo] = useState('')
   const [addOpen, setAddOpen] = useState(false)
+  const [editing, setEditing] = useState<Expense | null>(null)
 
   const { accounts, isLoading: accountsLoading } = useAccounts()
   const { expenses: allExpenses, isLoading } = useExpenses()
@@ -193,6 +195,7 @@ export default function Accounts() {
             <ExpenseTable
               expenses={pageExpenses}
               onToggleReconciled={handleToggleReconciled}
+              onEdit={setEditing}
               reconcilingIds={reconcile.pending}
               failedIds={reconcile.failed}
               showCategory={isMain}
@@ -217,6 +220,7 @@ export default function Accounts() {
       </section>
 
       <AddExpenseDialog open={addOpen} onClose={() => setAddOpen(false)} defaultAccount={accountId} />
+      <EditExpenseDialog expense={editing} onClose={() => setEditing(null)} />
     </>
   )
 }

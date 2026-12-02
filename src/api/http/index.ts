@@ -7,7 +7,7 @@ import type { Api } from '../types'
 import { fetchAutomations, postAutomationEnabled } from './automations'
 import { fetchBalance } from './balance'
 import { fetchCategories } from './categories'
-import { fetchSpendings, patchSpendingChecked, postSpending } from './spendings'
+import { fetchSpendings, patchSpendingChecked, postSpending, putSpending } from './spendings'
 
 export const httpApi: Api = {
   async getAccounts() {
@@ -22,6 +22,7 @@ export const httpApi: Api = {
   },
 
   createExpense: postSpending,
+  updateExpense: putSpending,
   setExpenseReconciled: patchSpendingChecked,
   getCategories: () => fetchCategories(),
   getAutomations: () => fetchAutomations(),
@@ -30,7 +31,7 @@ export const httpApi: Api = {
 
 // Read-only checks run by the setup page against the config being edited: each one calls the endpoint and
 // parses the answer the way the app will, so a wrong response format fails the test too.
-// Endpoints that write (add, reconcile, toggle) have none: testing them would change the user's data.
+// Endpoints that write (add, edit, reconcile, toggle) have none: testing them would change the user's data.
 export const endpointTests: Partial<Record<EndpointKey, (config: ApiConfig) => Promise<unknown>>> = {
   listSpendings: (config) => fetchSpendings('main', config),
   balance: (config) => fetchBalance('main', config),

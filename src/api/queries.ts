@@ -1,10 +1,10 @@
 // TanStack Query hooks for mutations, categories and automations. Accounts and the movements list live in
-// src/context: they load once and reload only when a movement is added.
+// src/context: they load once and reload only when a movement is added or edited.
 // Components never know whether data comes from the demo or from the user's API.
 import { useMutation, useMutationState, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useAccounts } from '../context/AccountsContext'
 import { useExpenses } from '../context/ExpensesContext'
-import type { Automation, NewExpense } from '../types'
+import type { Automation, Expense, NewExpense } from '../types'
 import { api } from '.'
 
 export const queryKeys = {
@@ -18,6 +18,16 @@ export function useCreateExpense() {
   const { refreshExpenses } = useExpenses()
   return useMutation({
     mutationFn: (input: NewExpense) => api.createExpense(input),
+    onSuccess: () => Promise.all([refreshExpenses(), refreshAccounts()]),
+  })
+}
+
+// Editing a movement can change its amount, so the balance is reloaded too.
+export function useUpdateExpense() {
+  const { refreshAccounts } = useAccounts()
+  const { refreshExpenses } = useExpenses()
+  return useMutation({
+    mutationFn: (expense: Expense) => api.updateExpense(expense),
     onSuccess: () => Promise.all([refreshExpenses(), refreshAccounts()]),
   })
 }

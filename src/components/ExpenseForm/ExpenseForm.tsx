@@ -2,7 +2,7 @@ import { useMemo, useState, type FormEvent } from 'react'
 import Button from '../ui/Button'
 import Field, { inputClass } from '../ui/Field'
 import ToggleGroup from '../ui/ToggleGroup'
-import { useCategories, useCreateExpense } from '../../api/queries'
+import { useCategories, useCreateExpense, useUpdateExpense } from '../../api/queries'
 import { useAccounts } from '../../context/AccountsContext'
 import { useExpenses } from '../../context/ExpensesContext'
 import { AUTO_CATEGORY_LABEL, getCategoryName } from '../../constants/categories'
@@ -21,12 +21,14 @@ function savingsBooks(expenses: Expense[]): string[] {
 
 interface Props {
   defaultAccount: AccountId
+  expense?: Expense // the movement being edited; a new one is added when absent
   onSuccess?: () => void
   onCancel?: () => void
 }
 
-// 'auto' means the user did not pick a category: it is saved as null.
-type CategoryChoice = CategoryId | 'auto'
+// 'auto' means the user did not pick a category: it is saved as null (adding only).
+// '' means none is chosen yet (editing a movement that has no category).
+type CategoryChoice = CategoryId | 'auto' | ''
 
 // A movement is either a debit (money out) or a credit (money in).
 type Direction = 'debit' | 'credit'
@@ -51,15 +53,37 @@ const emptyForm = (account: AccountId): FormState => ({
   subAccount: '',
 })
 
-export default function ExpenseForm({ defaultAccount, onSuccess, onCancel }: Props) {
+// The amount is shown the way it is typed: positive, with a decimal comma.
+const fromExpense = (expense: Expense): FormState => ({
+  label: expense.label,
+  direction: expense.amount < 0 ? 'debit' : 'credit',
+  amount: String(Math.abs(expense.amount)).replace('.', ','),
+  category: expense.category ?? '',
+  date: expense.date,
+  account: expense.account,
+  subAccount: expense.subAccount ?? '',
+})
+
+// Keeps the current value in a list of options even when it is no longer offered (an old category or book).
+const withCurrent = (options: string[], current: string) =>
+  current && !options.includes(current) ? [current, ...options] : options
+
+export default function ExpenseForm({ defaultAccount, expense, onSuccess, onCancel }: Props) {
+  const isEditing = expense !== undefined
   const { accounts } = useAccounts()
   const { expenses } = useExpenses()
   const { data: categories = [] } = useCategories()
-  const [form, setForm] = useState<FormState>(() => emptyForm(defaultAccount))
+  const [form, setForm] = useState<FormState>(() => (expense ? fromExpense(expense) : emptyForm(defaultAccount)))
   const [validationError, setValidationError] = useState<string | null>(null)
   const createExpense = useCreateExpense()
+  const updateExpense = useUpdateExpense()
+  const mutation = isEditing ? updateExpense : createExpense
   const isSavings = form.account === 'savings'
-  const subAccounts = useMemo(() => savingsBooks(expenses), [expenses])
+  const subAccounts = useMemo(() => withCurrent(savingsBooks(expenses), expense?.subAccount ?? ''), [expenses, expense])
+  const categoryIds = useMemo(
+    () => withCurrent(categories.map((c) => c.id), expense?.category ?? ''),
+    [categories, expense],
+  )
 
   const update = <K extends keyof FormState>(key: K, value: FormState[K]) =>
     setForm((prev) => ({ ...prev, [key]: value }))
@@ -75,17 +99,35 @@ export default function ExpenseForm({ defaultAccount, onSuccess, onCancel }: Pro
       setValidationError("Choisis le livret de l'épargne.")
       return
     }
+    // The automatic choice only exists when adding: an edited movement keeps an explicit category.
+    if (isEditing && !isSavings && !form.category) {
+      setValidationError('Choisis une catégorie.')
+      return
+    }
+    if (isEditing && !form.date) {
+      setValidationError('Choisis une date.')
+      return
+    }
     setValidationError(null)
 
-    const payload: NewExpense = {
+    const fields = {
       label: form.label.trim(),
       // Debits are stored as negative amounts, credits as positive ones.
       amount: form.direction === 'debit' ? -Math.abs(amount) : Math.abs(amount),
       // Savings have no categories; on the main account, null lets the backend pick one.
-      category: isSavings || form.category === 'auto' ? null : form.category,
+      category: isSavings || form.category === 'auto' || form.category === '' ? null : form.category,
       date: form.date,
-      account: form.account,
       subAccount: isSavings ? form.subAccount : null,
+    }
+
+    if (expense) {
+      updateExpense.mutate({ ...expense, ...fields }, { onSuccess: () => onSuccess?.() })
+      return
+    }
+
+    const payload: NewExpense = {
+      ...fields,
+      account: form.account,
       // A new movement always starts unreconciled: it is ticked later from the movements table.
       reconciled: false,
       automated: false,
@@ -98,7 +140,7 @@ export default function ExpenseForm({ defaultAccount, onSuccess, onCancel }: Pro
     })
   }
 
-  const errorMessage = validationError ?? (createExpense.error ? createExpense.error.message : null)
+  const errorMessage = validationError ?? (mutation.error ? mutation.error.message : null)
 
   return (
     <form className="flex flex-col gap-3.5" onSubmit={handleSubmit}>
@@ -120,8 +162,9 @@ export default function ExpenseForm({ defaultAccount, onSuccess, onCancel }: Pro
       <Field label="Montant" required>
         <input className={inputClass} type="text" inputMode="decimal" aria-required placeholder="0,00 €" value={form.amount} onChange={(e) => update('amount', e.target.value)} />
       </Field>
+      {/* A movement cannot move to the other account: its id only exists in its own account. */}
       <Field label="Compte">
-        <select className={inputClass} value={form.account} onChange={(e) => update('account', e.target.value as AccountId)}>
+        <select className={inputClass} value={form.account} disabled={isEditing} onChange={(e) => update('account', e.target.value as AccountId)}>
           {accounts.map((a) => (
             <option key={a.id} value={a.id}>{a.name}</option>
           ))}
@@ -139,11 +182,17 @@ export default function ExpenseForm({ defaultAccount, onSuccess, onCancel }: Pro
           </select>
         </Field>
       ) : (
-        <Field label="Catégorie">
-          <select className={inputClass} value={form.category} onChange={(e) => update('category', e.target.value as CategoryChoice)}>
-            <option value="auto">{AUTO_CATEGORY_LABEL}</option>
-            {categories.map((c) => (
-              <option key={c.id} value={c.id}>{getCategoryName(c.id)}</option>
+        <Field label="Catégorie" required={isEditing}>
+          <select className={inputClass} aria-required={isEditing} value={form.category} onChange={(e) => update('category', e.target.value as CategoryChoice)}>
+            {isEditing ? (
+              <option value="" disabled>
+                Choisir une catégorie
+              </option>
+            ) : (
+              <option value="auto">{AUTO_CATEGORY_LABEL}</option>
+            )}
+            {categoryIds.map((id) => (
+              <option key={id} value={id}>{getCategoryName(id)}</option>
             ))}
           </select>
         </Field>
@@ -154,8 +203,8 @@ export default function ExpenseForm({ defaultAccount, onSuccess, onCancel }: Pro
 
       {errorMessage && <p role="alert" className="text-[13px] text-err-ink">{errorMessage}</p>}
 
-      <Button type="submit" disabled={createExpense.isPending}>
-        {createExpense.isPending ? 'Enregistrement…' : 'Enregistrer le mouvement'}
+      <Button type="submit" disabled={mutation.isPending}>
+        {mutation.isPending ? 'Enregistrement…' : isEditing ? 'Enregistrer les modifications' : 'Enregistrer le mouvement'}
       </Button>
       {onCancel && (
         <Button variant="ghost" onClick={onCancel}>
