@@ -33,13 +33,37 @@ export function useSetExpenseReconciled() {
   })
 }
 
-// Ids of the movements whose reconciled state is being saved, so each row can show it is in progress.
-export function useReconcilingExpenseIds(): Set<number> {
-  const ids = useMutationState({
-    filters: { mutationKey: setReconciledKey, status: 'pending' },
-    select: (mutation) => (mutation.state.variables as { id: number }).id,
+export interface ReconcileState {
+  pending: Set<number> // movements whose reconciled state is being saved
+  failed: Map<number, string> // movements whose last attempt failed, with the error message
+  lastError: { id: number; message: string } | null // most recent failure, for a page-level alert
+}
+
+// Only the latest attempt of each movement counts: a success after a failure clears it.
+export function useReconcileState(): ReconcileState {
+  const attempts = useMutationState({
+    filters: { mutationKey: setReconciledKey },
+    select: (mutation) => ({
+      id: (mutation.state.variables as { id: number }).id,
+      status: mutation.state.status,
+      message: mutation.state.error?.message ?? '',
+      submittedAt: mutation.state.submittedAt,
+    }),
   })
-  return new Set(ids)
+  const latest = new Map<number, (typeof attempts)[number]>()
+  for (const attempt of [...attempts].sort((a, b) => a.submittedAt - b.submittedAt)) latest.set(attempt.id, attempt)
+
+  const pending = new Set<number>()
+  const failed = new Map<number, string>()
+  let lastError: ReconcileState['lastError'] = null
+  for (const attempt of [...latest.values()].sort((a, b) => a.submittedAt - b.submittedAt)) {
+    if (attempt.status === 'pending') pending.add(attempt.id)
+    if (attempt.status === 'error') {
+      failed.set(attempt.id, attempt.message)
+      lastError = { id: attempt.id, message: attempt.message }
+    }
+  }
+  return { pending, failed, lastError }
 }
 
 // The categories only change in the sheet: loaded once per session.

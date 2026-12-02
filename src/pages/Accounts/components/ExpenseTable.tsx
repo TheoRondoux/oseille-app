@@ -11,16 +11,19 @@ interface Props {
   expenses: Expense[]
   onToggleReconciled: (expense: Expense) => void
   reconcilingIds?: Set<number> // rows whose reconciled state is being saved
+  failedIds?: Map<number, string> // rows whose last save failed, with the error message
   emptyMessage?: string
 }
 
 const HEAD = 'border-b border-line px-2 py-2 text-left text-[13px] font-medium text-ink-soft'
 const NO_IDS = new Set<number>()
+const NO_FAILURES = new Map<number, string>()
 
 export default function ExpenseTable({
   expenses,
   onToggleReconciled,
   reconcilingIds = NO_IDS,
+  failedIds = NO_FAILURES,
   emptyMessage = 'Aucun mouvement pour le moment.',
 }: Props) {
   return (
@@ -64,7 +67,13 @@ export default function ExpenseTable({
                   </Checkbox>
                 ) : (
                   <Checkbox checked={e.reconciled} onChange={() => onToggleReconciled(e)} aria-label={`${e.label} pointé`}>
-                    <Chip tone={e.reconciled ? 'default' : 'warn'}>{e.reconciled ? 'Pointé' : 'À pointer'}</Chip>
+                    {failedIds.has(e.id) ? (
+                      <span title={failedIds.get(e.id)}>
+                        <Chip tone="error">Échec du pointage</Chip>
+                      </span>
+                    ) : (
+                      <Chip tone={e.reconciled ? 'default' : 'warn'}>{e.reconciled ? 'Pointé' : 'À pointer'}</Chip>
+                    )}
                   </Checkbox>
                 )}
               </td>

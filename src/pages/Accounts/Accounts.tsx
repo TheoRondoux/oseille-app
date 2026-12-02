@@ -7,7 +7,7 @@ import Pagination from '../../components/ui/Pagination'
 import Stat from '../../components/ui/Stat'
 import ToggleGroup from '../../components/ui/ToggleGroup'
 import PageHeader from '../../components/PageHeader'
-import { useReconcilingExpenseIds, useSetExpenseReconciled } from '../../api/queries'
+import { useReconcileState, useSetExpenseReconciled } from '../../api/queries'
 import { useExpenses } from '../../context/ExpensesContext'
 import { useAccounts } from '../../context/AccountsContext'
 import type { AccountId, Expense } from '../../types'
@@ -45,7 +45,8 @@ export default function Accounts() {
   const { expenses: allExpenses, isLoading } = useExpenses()
   const expenses = useMemo(() => allExpenses.filter((e) => e.account === accountId), [allExpenses, accountId])
   const setReconciled = useSetExpenseReconciled()
-  const reconcilingIds = useReconcilingExpenseIds()
+  const reconcile = useReconcileState()
+  const failedExpense = reconcile.lastError && allExpenses.find((e) => e.id === reconcile.lastError?.id)
 
   const account = accounts.find((a) => a.id === accountId)
   const thisMonth = currentMonthIso()
@@ -179,10 +180,16 @@ export default function Accounts() {
           <ExpenseTableSkeleton rows={pageSize} />
         ) : (
           <>
+            {reconcile.lastError && (
+              <p role="alert" className="mb-3 text-[13px] text-err-ink">
+                Le pointage {failedExpense ? `de « ${failedExpense.label} » ` : ''}a échoué : {reconcile.lastError.message}
+              </p>
+            )}
             <ExpenseTable
               expenses={pageExpenses}
               onToggleReconciled={handleToggleReconciled}
-              reconcilingIds={reconcilingIds}
+              reconcilingIds={reconcile.pending}
+              failedIds={reconcile.failed}
               emptyMessage={
                 hasSearchFilters || filter !== 'all'
                   ? 'Aucun mouvement ne correspond à vos filtres.'
