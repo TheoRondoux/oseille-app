@@ -9,15 +9,19 @@ import Stat from '../../components/ui/Stat'
 import ToggleGroup from '../../components/ui/ToggleGroup'
 import PageHeader from '../../components/PageHeader'
 import { canUse } from '../../api'
-import { useReconcileState, useSetExpenseReconciled } from '../../api/queries'
+import { useCategories, useReconcileState, useSetExpenseReconciled } from '../../api/queries'
 import { useExpenses } from '../../context/ExpensesContext'
 import { useAccounts } from '../../context/AccountsContext'
+import { getCategoryName } from '../../constants/categories'
 import type { AccountId, Expense } from '../../types'
 import { currentMonthIso, formatEur } from '../../utils/format'
 import Skeleton from '../../components/ui/Skeleton'
 import ExpenseTable, { ExpenseTableSkeleton } from './components/ExpenseTable'
 
 type Filter = 'all' | 'toReconcile' | 'reconciled'
+
+// Value of the category filter for movements without a category (automatic selection).
+const NO_CATEGORY = '__none__'
 
 const PAGE_SIZES = [10, 20, 50, 100]
 const DEFAULT_PAGE_SIZE = 20
@@ -41,9 +45,11 @@ export default function Accounts() {
   const [search, setSearch] = useState('')
   const [from, setFrom] = useState('')
   const [to, setTo] = useState('')
+  const [categoryFilter, setCategoryFilter] = useState<string[]>([])
   const [addOpen, setAddOpen] = useState(false)
   const [editing, setEditing] = useState<Expense | null>(null)
 
+  const { data: categories = [] } = useCategories()
   const { accounts, isLoading: accountsLoading } = useAccounts()
   const { expenses: allExpenses, isLoading } = useExpenses()
   const expenses = useMemo(() => allExpenses.filter((e) => e.account === accountId), [allExpenses, accountId])
@@ -51,6 +57,14 @@ export default function Accounts() {
   const reconcile = useReconcileState()
   const failedExpense =
     reconcile.lastError && allExpenses.find((e) => e.account === 'main' && e.id === reconcile.lastError?.id)
+
+  const categoryOptions = useMemo(
+    () => [
+      { value: NO_CATEGORY, label: 'Sans catégorie' },
+      ...categories.map((c) => ({ value: c.id, label: getCategoryName(c.id) })),
+    ],
+    [categories],
+  )
 
   const account = accounts.find((a) => a.id === accountId)
   // Savings have no categories and no reconciliation: those columns, stats and filters are main-only.
@@ -69,6 +83,7 @@ export default function Accounts() {
       if (filter === 'reconciled' && !e.reconciled) return false
       if (from && e.date < from) return false
       if (to && e.date > to) return false
+      if (isMain && categoryFilter.length > 0 && !categoryFilter.includes(e.category ?? NO_CATEGORY)) return false
       if (!query) return true
       const abs = Math.abs(e.amount)
       return (
@@ -77,7 +92,7 @@ export default function Accounts() {
         abs.toFixed(2).includes(amountQuery)
       )
     })
-  }, [expenses, filter, search, from, to])
+  }, [expenses, filter, search, from, to, categoryFilter, isMain])
 
   // Changing the account or the filter starts again from the first page.
   // The reconciliation filter only exists on the main account: switching account clears it.
@@ -103,11 +118,16 @@ export default function Accounts() {
     setTo(value)
     setPage(1)
   }
-  const hasSearchFilters = search !== '' || from !== '' || to !== ''
+  const changeCategories = (values: string[]) => {
+    setCategoryFilter(values)
+    setPage(1)
+  }
+  const hasSearchFilters = search !== '' || from !== '' || to !== '' || (isMain && categoryFilter.length > 0)
   const resetSearchFilters = () => {
     setSearch('')
     setFrom('')
     setTo('')
+    setCategoryFilter([])
     setPage(1)
   }
 
@@ -200,6 +220,7 @@ export default function Accounts() {
               reconcilingIds={reconcile.pending}
               failedIds={reconcile.failed}
               showCategory={isMain}
+              categoryFilter={isMain ? { options: categoryOptions, selected: categoryFilter, onChange: changeCategories } : undefined}
               showSubAccount={!isMain}
               reconcilable={isMain}
               emptyMessage={

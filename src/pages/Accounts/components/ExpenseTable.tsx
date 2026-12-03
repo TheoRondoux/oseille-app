@@ -3,6 +3,7 @@ import Card from '../../../components/ui/Card'
 import Checkbox from '../../../components/ui/Checkbox'
 import Chip from '../../../components/ui/Chip'
 import Skeleton from '../../../components/ui/Skeleton'
+import CategoryColumnFilter, { type CategoryFilter } from './CategoryColumnFilter'
 import { getCategoryName } from '../../../constants/categories'
 import type { Expense } from '../../../types'
 import { formatDay, formatEur } from '../../../utils/format'
@@ -16,6 +17,7 @@ interface Props {
   showCategory?: boolean // false for an account without categories (savings)
   showSubAccount?: boolean // true for savings: shows the book of each line (Livret A…)
   reconcilable?: boolean // false for an account without reconciliation (savings)
+  categoryFilter?: CategoryFilter // adds a multi-select filter to the category column header
   emptyMessage?: string
 }
 
@@ -32,6 +34,7 @@ export default function ExpenseTable({
   showCategory = true,
   showSubAccount = false,
   reconcilable = true,
+  categoryFilter,
   emptyMessage = 'Aucun mouvement pour le moment.',
 }: Props) {
   const columnCount = 3 + (showCategory ? 1 : 0) + (showSubAccount ? 1 : 0) + (reconcilable ? 1 : 0)
@@ -43,7 +46,14 @@ export default function ExpenseTable({
             <th className={HEAD}>Date</th>
             <th className={HEAD}>Libellé</th>
             {showSubAccount && <th className={HEAD}>Livret</th>}
-            {showCategory && <th className={HEAD}>Catégorie</th>}
+            {showCategory && (
+              <th className={HEAD}>
+                <span className="inline-flex items-center gap-1">
+                  Catégorie
+                  {categoryFilter && <CategoryColumnFilter {...categoryFilter} />}
+                </span>
+              </th>
+            )}
             <th className={`${HEAD} text-right`}>Montant</th>
             {reconcilable && <th className={HEAD}>Dans ma banque</th>}
           </tr>
