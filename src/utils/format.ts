@@ -1,5 +1,6 @@
 const eur = new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR' })
 const dayMonth = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'short' })
+const fullDate = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })
 const dayMonthYear = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' })
 
 export function formatEur(value: number): string {
@@ -35,4 +36,9 @@ export function latestDate(items: { date: string }[]): string | null {
 // "Compte principal · au 6 déc." — the balance is as of the latest movement; no date if none.
 export function asOfLabel(name: string, isoDate: string | null): string {
   return isoDate ? `${name} · au ${formatDay(isoDate)}` : name
+}
+
+// Today as "3 décembre 2026".
+export function formatToday(now: Date = new Date()): string {
+  return fullDate.format(now)
 }
