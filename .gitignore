@@ -13,3 +13,6 @@ dist
 
 # API config saved by the dev server (OSEILLE_CONFIG_FILE)
 data/
+
+# TypeScript incremental build cache
+*.tsbuildinfo
