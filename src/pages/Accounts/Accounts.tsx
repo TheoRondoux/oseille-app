@@ -13,7 +13,7 @@ import { useCategories, useReconcileState, useSetExpenseReconciled } from '../..
 import { useExpenses } from '../../context/ExpensesContext'
 import { useAccounts } from '../../context/AccountsContext'
 import { getCategoryName } from '../../constants/categories'
-import type { AccountId, CategoryId, Expense } from '../../types'
+import type { AccountId, Expense } from '../../types'
 import { currentMonthIso, formatEur } from '../../utils/format'
 import Skeleton from '../../components/ui/Skeleton'
 import ExpenseTable, { ExpenseTableSkeleton } from './components/ExpenseTable'
@@ -45,7 +45,7 @@ export default function Accounts() {
   const [search, setSearch] = useState('')
   const [from, setFrom] = useState('')
   const [to, setTo] = useState('')
-  const [categoryFilter, setCategoryFilter] = useState<CategoryId | typeof NO_CATEGORY | ''>('')
+  const [categoryFilter, setCategoryFilter] = useState<string[]>([])
   const [addOpen, setAddOpen] = useState(false)
   const [editing, setEditing] = useState<Expense | null>(null)
 
@@ -57,6 +57,14 @@ export default function Accounts() {
   const reconcile = useReconcileState()
   const failedExpense =
     reconcile.lastError && allExpenses.find((e) => e.account === 'main' && e.id === reconcile.lastError?.id)
+
+  const categoryOptions = useMemo(
+    () => [
+      { value: NO_CATEGORY, label: 'Sans catégorie' },
+      ...categories.map((c) => ({ value: c.id, label: getCategoryName(c.id) })),
+    ],
+    [categories],
+  )
 
   const account = accounts.find((a) => a.id === accountId)
   // Savings have no categories and no reconciliation: those columns, stats and filters are main-only.
@@ -75,8 +83,7 @@ export default function Accounts() {
       if (filter === 'reconciled' && !e.reconciled) return false
       if (from && e.date < from) return false
       if (to && e.date > to) return false
-      if (isMain && categoryFilter === NO_CATEGORY && e.category !== null) return false
-      if (isMain && categoryFilter && categoryFilter !== NO_CATEGORY && e.category !== categoryFilter) return false
+      if (isMain && categoryFilter.length > 0 && !categoryFilter.includes(e.category ?? NO_CATEGORY)) return false
       if (!query) return true
       const abs = Math.abs(e.amount)
       return (
@@ -111,16 +118,16 @@ export default function Accounts() {
     setTo(value)
     setPage(1)
   }
-  const changeCategory = (value: string) => {
-    setCategoryFilter(value)
+  const changeCategories = (values: string[]) => {
+    setCategoryFilter(values)
     setPage(1)
   }
-  const hasSearchFilters = search !== '' || from !== '' || to !== '' || (isMain && categoryFilter !== '')
+  const hasSearchFilters = search !== '' || from !== '' || to !== '' || (isMain && categoryFilter.length > 0)
   const resetSearchFilters = () => {
     setSearch('')
     setFrom('')
     setTo('')
-    setCategoryFilter('')
+    setCategoryFilter([])
     setPage(1)
   }
 
@@ -176,21 +183,6 @@ export default function Accounts() {
               />
             </Field>
           </div>
-          {isMain && (
-            <div className="w-full sm:w-auto">
-              <Field label="Catégorie">
-                <select className={inputClass} value={categoryFilter} onChange={(e) => changeCategory(e.target.value)}>
-                  <option value="">Toutes</option>
-                  <option value={NO_CATEGORY}>Sans catégorie</option>
-                  {categories.map((c) => (
-                    <option key={c.id} value={c.id}>
-                      {getCategoryName(c.id)}
-                    </option>
-                  ))}
-                </select>
-              </Field>
-            </div>
-          )}
           <div className="grid w-full grid-cols-2 gap-3 sm:flex sm:w-auto">
             <div className="min-w-0 overflow-hidden sm:overflow-visible">
               <Field label="Du">
@@ -228,6 +220,7 @@ export default function Accounts() {
               reconcilingIds={reconcile.pending}
               failedIds={reconcile.failed}
               showCategory={isMain}
+              categoryFilter={isMain ? { options: categoryOptions, selected: categoryFilter, onChange: changeCategories } : undefined}
               showSubAccount={!isMain}
               reconcilable={isMain}
               emptyMessage={
