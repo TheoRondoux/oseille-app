@@ -26,3 +26,13 @@ export function localIso(date: Date): string {
 export function currentMonthIso(now: Date = new Date()): string {
   return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`
 }
+
+// Most recent movement date (ISO yyyy-mm-dd), or null when there is no movement.
+export function latestDate(items: { date: string }[]): string | null {
+  return items.reduce<string | null>((latest, item) => (latest === null || item.date > latest ? item.date : latest), null)
+}
+
+// "Compte principal · au 6 déc." — the balance is as of the latest movement; no date if none.
+export function asOfLabel(name: string, isoDate: string | null): string {
+  return isoDate ? `${name} · au ${formatDay(isoDate)}` : name
+}
