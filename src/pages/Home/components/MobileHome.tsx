@@ -5,7 +5,7 @@ import Field, { inputClass } from '../../../components/ui/Field'
 import Skeleton from '../../../components/ui/Skeleton'
 import { useExpenses } from '../../../context/ExpensesContext'
 import { useAccounts } from '../../../context/AccountsContext'
-import { formatDay, formatEur, localIso } from '../../../utils/format'
+import { asOfLabel, formatDay, formatEur, formatToday, greeting, latestDate, localIso } from '../../../utils/format'
 import { useCategoryBreakdown } from '../useCategoryBreakdown'
 import DonutChart from './DonutChart'
 import ExpenseList from './ExpenseList'
@@ -31,12 +31,13 @@ export default function MobileHome() {
   const breakdownLoading = expensesLoading || breakdown.isLoading
 
   const mainAccount = accounts.find((a) => a.id === 'main')
+  const latestMain = latestDate(expenses)
 
   return (
     <div className="flex flex-col gap-4">
       <header>
-        <div className="text-[13px] text-ink-soft">1 décembre 2026</div>
-        <h1 className="font-display text-[28px] font-semibold">Bonjour</h1>
+        <div className="text-[13px] text-ink-soft">{formatToday()}</div>
+        <h1 className="font-display text-[28px] font-semibold">{greeting()}</h1>
       </header>
 
       <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-2">
@@ -53,7 +54,7 @@ export default function MobileHome() {
       </div>
 
       <div className="rounded-[18px] bg-brand-gradient p-[18px] text-white">
-        <div className="text-[13px] text-[#dcfce7]">Compte principal · au 1 déc.</div>
+        <div className="text-[13px] text-[#dcfce7]">{asOfLabel('Compte principal', latestMain)}</div>
         {accountsLoading ? (
           <div aria-hidden="true" className="my-2.5 h-8 w-40 rounded-md bg-white/30 motion-safe:animate-pulse" />
         ) : (

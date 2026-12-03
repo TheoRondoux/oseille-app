@@ -1,5 +1,6 @@
 const eur = new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR' })
 const dayMonth = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'short' })
+const fullDate = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })
 const dayMonthYear = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' })
 
 export function formatEur(value: number): string {
@@ -25,4 +26,24 @@ export function localIso(date: Date): string {
 // Current month as "yyyy-mm", in local time (toISOString would use UTC and be off around midnight).
 export function currentMonthIso(now: Date = new Date()): string {
   return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`
+}
+
+// Most recent movement date (ISO yyyy-mm-dd), or null when there is no movement.
+export function latestDate(items: { date: string }[]): string | null {
+  return items.reduce<string | null>((latest, item) => (latest === null || item.date > latest ? item.date : latest), null)
+}
+
+// "Compte principal · au 6 déc." — the balance is as of the latest movement; no date if none.
+export function asOfLabel(name: string, isoDate: string | null): string {
+  return isoDate ? `${name} · au ${formatDay(isoDate)}` : name
+}
+
+// Today as "3 décembre 2026".
+export function formatToday(now: Date = new Date()): string {
+  return fullDate.format(now)
+}
+
+// "Bonjour" during the day, "Bonsoir" from 6 pm.
+export function greeting(now: Date = new Date()): string {
+  return now.getHours() >= 18 ? 'Bonsoir' : 'Bonjour'
 }

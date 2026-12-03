@@ -7,7 +7,7 @@ import { inputClass } from '../../../components/ui/Field'
 import PageHeader from '../../../components/PageHeader'
 import { useExpenses } from '../../../context/ExpensesContext'
 import { useAccounts } from '../../../context/AccountsContext'
-import { formatDay, formatEur, localIso } from '../../../utils/format'
+import { asOfLabel, formatDay, formatEur, formatToday, greeting, latestDate, localIso } from '../../../utils/format'
 import { useCategoryBreakdown } from '../useCategoryBreakdown'
 import CategoryLegend from './CategoryLegend'
 import DonutChart from './DonutChart'
@@ -58,13 +58,17 @@ export default function DesktopHome() {
 
   const mainAccount = accounts.find((a) => a.id === 'main')
   const savingsAccount = accounts.find((a) => a.id === 'savings')
+  // Balances are as of the most recent movement, per account (and overall for the total).
+  const latestMain = latestDate(allExpenses.filter((e) => e.account === 'main'))
+  const latestSavings = latestDate(allExpenses.filter((e) => e.account === 'savings'))
+  const latestTotal = [latestMain, latestSavings].filter(Boolean).sort().pop() ?? null
   const toReconcileCount = expenses.filter((e) => !e.reconciled).length
 
   return (
     <>
       <PageHeader
-        eyebrow="1 décembre 2026"
-        title="Bonjour"
+        eyebrow={formatToday()}
+        title={greeting()}
         actions={<Button onClick={() => setAddOpen(true)}>Ajouter un mouvement</Button>}
       />
 
@@ -103,19 +107,19 @@ export default function DesktopHome() {
       {/* Next to the 232px sidebar, three cards only fit from lg up: below, they stack. */}
       <section className="grid grid-cols-1 gap-4 lg:grid-cols-3">
         <KpiCard
-          label="Compte principal · au 1 déc."
+          label={asOfLabel('Compte principal', latestMain)}
           value={mainAccount ? formatEur(mainAccount.balance) : '—'}
           note={toReconcileCount > 0 ? `${toReconcileCount} mouvements à pointer` : undefined}
           noteTone="warn"
           loading={accountsLoading}
         />
         <KpiCard
-          label="Épargne · au 1 déc."
+          label={asOfLabel('Épargne', latestSavings)}
           value={savingsAccount ? formatEur(savingsAccount.balance) : '—'}
           loading={accountsLoading}
         />
         <KpiCard
-          label="Solde total · au 1 déc."
+          label={asOfLabel('Solde total', latestTotal)}
           value={mainAccount && savingsAccount ? formatEur(mainAccount.balance + savingsAccount.balance) : '—'}
           note="Dernier pointage : 28 nov."
           noteTone="muted"
