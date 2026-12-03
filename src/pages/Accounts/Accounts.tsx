@@ -9,15 +9,19 @@ import Stat from '../../components/ui/Stat'
 import ToggleGroup from '../../components/ui/ToggleGroup'
 import PageHeader from '../../components/PageHeader'
 import { canUse } from '../../api'
-import { useReconcileState, useSetExpenseReconciled } from '../../api/queries'
+import { useCategories, useReconcileState, useSetExpenseReconciled } from '../../api/queries'
 import { useExpenses } from '../../context/ExpensesContext'
 import { useAccounts } from '../../context/AccountsContext'
-import type { AccountId, Expense } from '../../types'
+import { getCategoryName } from '../../constants/categories'
+import type { AccountId, CategoryId, Expense } from '../../types'
 import { currentMonthIso, formatEur } from '../../utils/format'
 import Skeleton from '../../components/ui/Skeleton'
 import ExpenseTable, { ExpenseTableSkeleton } from './components/ExpenseTable'
 
 type Filter = 'all' | 'toReconcile' | 'reconciled'
+
+// Value of the category filter for movements without a category (automatic selection).
+const NO_CATEGORY = '__none__'
 
 const PAGE_SIZES = [10, 20, 50, 100]
 const DEFAULT_PAGE_SIZE = 20
@@ -41,9 +45,11 @@ export default function Accounts() {
   const [search, setSearch] = useState('')
   const [from, setFrom] = useState('')
   const [to, setTo] = useState('')
+  const [categoryFilter, setCategoryFilter] = useState<CategoryId | typeof NO_CATEGORY | ''>('')
   const [addOpen, setAddOpen] = useState(false)
   const [editing, setEditing] = useState<Expense | null>(null)
 
+  const { data: categories = [] } = useCategories()
   const { accounts, isLoading: accountsLoading } = useAccounts()
   const { expenses: allExpenses, isLoading } = useExpenses()
   const expenses = useMemo(() => allExpenses.filter((e) => e.account === accountId), [allExpenses, accountId])
@@ -69,6 +75,8 @@ export default function Accounts() {
       if (filter === 'reconciled' && !e.reconciled) return false
       if (from && e.date < from) return false
       if (to && e.date > to) return false
+      if (isMain && categoryFilter === NO_CATEGORY && e.category !== null) return false
+      if (isMain && categoryFilter && categoryFilter !== NO_CATEGORY && e.category !== categoryFilter) return false
       if (!query) return true
       const abs = Math.abs(e.amount)
       return (
@@ -77,7 +85,7 @@ export default function Accounts() {
         abs.toFixed(2).includes(amountQuery)
       )
     })
-  }, [expenses, filter, search, from, to])
+  }, [expenses, filter, search, from, to, categoryFilter, isMain])
 
   // Changing the account or the filter starts again from the first page.
   // The reconciliation filter only exists on the main account: switching account clears it.
@@ -103,11 +111,16 @@ export default function Accounts() {
     setTo(value)
     setPage(1)
   }
-  const hasSearchFilters = search !== '' || from !== '' || to !== ''
+  const changeCategory = (value: string) => {
+    setCategoryFilter(value)
+    setPage(1)
+  }
+  const hasSearchFilters = search !== '' || from !== '' || to !== '' || (isMain && categoryFilter !== '')
   const resetSearchFilters = () => {
     setSearch('')
     setFrom('')
     setTo('')
+    setCategoryFilter('')
     setPage(1)
   }
 
@@ -163,6 +176,21 @@ export default function Accounts() {
               />
             </Field>
           </div>
+          {isMain && (
+            <div className="w-full sm:w-auto">
+              <Field label="Catégorie">
+                <select className={inputClass} value={categoryFilter} onChange={(e) => changeCategory(e.target.value)}>
+                  <option value="">Toutes</option>
+                  <option value={NO_CATEGORY}>Sans catégorie</option>
+                  {categories.map((c) => (
+                    <option key={c.id} value={c.id}>
+                      {getCategoryName(c.id)}
+                    </option>
+                  ))}
+                </select>
+              </Field>
+            </div>
+          )}
           <div className="grid w-full grid-cols-2 gap-3 sm:flex sm:w-auto">
             <div className="min-w-0 overflow-hidden sm:overflow-visible">
               <Field label="Du">
