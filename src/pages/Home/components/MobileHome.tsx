@@ -5,7 +5,7 @@ import Field, { inputClass } from '../../../components/ui/Field'
 import Skeleton from '../../../components/ui/Skeleton'
 import { useExpenses } from '../../../context/ExpensesContext'
 import { useAccounts } from '../../../context/AccountsContext'
-import { asOfLabel, formatDay, formatEur, formatToday, latestDate, localIso } from '../../../utils/format'
+import { asOfLabel, formatDay, formatEur, formatToday, greeting, latestDate, localIso } from '../../../utils/format'
 import { useCategoryBreakdown } from '../useCategoryBreakdown'
 import DonutChart from './DonutChart'
 import ExpenseList from './ExpenseList'
@@ -37,7 +37,7 @@ export default function MobileHome() {
     <div className="flex flex-col gap-4">
       <header>
         <div className="text-[13px] text-ink-soft">{formatToday()}</div>
-        <h1 className="font-display text-[28px] font-semibold">Bonjour</h1>
+        <h1 className="font-display text-[28px] font-semibold">{greeting()}</h1>
       </header>
 
       <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-2">

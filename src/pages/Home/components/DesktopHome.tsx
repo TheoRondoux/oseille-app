@@ -7,7 +7,7 @@ import { inputClass } from '../../../components/ui/Field'
 import PageHeader from '../../../components/PageHeader'
 import { useExpenses } from '../../../context/ExpensesContext'
 import { useAccounts } from '../../../context/AccountsContext'
-import { asOfLabel, formatDay, formatEur, formatToday, latestDate, localIso } from '../../../utils/format'
+import { asOfLabel, formatDay, formatEur, formatToday, greeting, latestDate, localIso } from '../../../utils/format'
 import { useCategoryBreakdown } from '../useCategoryBreakdown'
 import CategoryLegend from './CategoryLegend'
 import DonutChart from './DonutChart'
@@ -68,7 +68,7 @@ export default function DesktopHome() {
     <>
       <PageHeader
         eyebrow={formatToday()}
-        title="Bonjour"
+        title={greeting()}
         actions={<Button onClick={() => setAddOpen(true)}>Ajouter un mouvement</Button>}
       />
 

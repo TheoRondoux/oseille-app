@@ -42,3 +42,8 @@ export function asOfLabel(name: string, isoDate: string | null): string {
 export function formatToday(now: Date = new Date()): string {
   return fullDate.format(now)
 }
+
+// "Bonjour" during the day, "Bonsoir" from 6 pm.
+export function greeting(now: Date = new Date()): string {
+  return now.getHours() >= 18 ? 'Bonsoir' : 'Bonjour'
+}
