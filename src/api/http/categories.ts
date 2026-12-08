@@ -15,7 +15,7 @@ export async function fetchCategories(config?: ApiConfig): Promise<Category[]> {
 }
 
 // "Ajouter une catégorie" (default POST /categories): the name, and the emoji when there is one.
-export async function putCategory(input: NewCategory): Promise<void> {
+export async function addCategory(input: NewCategory): Promise<void> {
   await request<unknown>('createCategory', {
     body: { name: input.name, ...(input.emoji ? { emoji: input.emoji } : {}) },
   })
