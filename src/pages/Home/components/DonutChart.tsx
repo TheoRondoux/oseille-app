@@ -1,4 +1,4 @@
-import { formatEur } from '../../../utils/format'
+import { formatMoney } from '../../../utils/format'
 
 interface Part {
   id: string
@@ -83,7 +83,7 @@ export default function DonutChart({ parts, total, size = 200, loading = false }
           })}
         </g>
         <text x={100} y={98} textAnchor="middle" fontSize={22} fontWeight={600} className="fill-ink">
-          {formatEur(total)}
+          {formatMoney(total)}
         </text>
         <text x={100} y={118} textAnchor="middle" fontSize={13} className="fill-ink-soft">
           dépensé

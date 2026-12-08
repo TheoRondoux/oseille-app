@@ -10,6 +10,7 @@ import {
   type ServerState,
 } from './api/apiConfig'
 import { canUse } from './api'
+import { DEFAULT_PREFERENCES, readDemoPreferences, setPreferences } from './api/preferences'
 import Nav from './components/Nav/Nav'
 import PullToRefresh from './components/PullToRefresh'
 import SplashScreen from './components/SplashScreen'
@@ -31,13 +32,19 @@ type Load = { status: 'loading' } | { status: 'error'; message: string } | { sta
 // pages are reachable. Saving a config or enabling the demo reloads the page.
 export default function App() {
   const demo = isDemoMode()
-  const [load, setLoad] = useState<Load>(demo ? { status: 'ready', state: DEMO_STATE } : { status: 'loading' })
+  const [load, setLoad] = useState<Load>(() => {
+    if (!demo) return { status: 'loading' }
+    const preferences = readDemoPreferences()
+    setPreferences(preferences)
+    return { status: 'ready', state: { ...DEMO_STATE, preferences } }
+  })
 
   useEffect(() => {
     if (demo) return
     fetchServerState()
       .then((state) => {
         setActiveConfig(state.config)
+        setPreferences(state.preferences)
         setLoad({ status: 'ready', state })
       })
       .catch((e: Error) => setLoad({ status: 'error', message: e.message }))
@@ -53,7 +60,7 @@ export default function App() {
   )
 }
 
-const DEMO_STATE: ServerState = { config: null, auth: { type: 'none', header: null }, baseUrl: null }
+const DEMO_STATE: ServerState = { config: null, auth: { type: 'none', header: null }, baseUrl: null, preferences: DEFAULT_PREFERENCES }
 
 function AppRoutes({ state, demo }: { state: ServerState; demo: boolean }) {
   const location = useLocation()

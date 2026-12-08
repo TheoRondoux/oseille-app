@@ -1,14 +1,24 @@
-const eur = new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR' })
+import { getPreferences, type Currency } from '../api/preferences'
+
+const currencyFormats = {} as Record<Currency, Intl.NumberFormat>
 const dayMonth = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'short' })
 const fullDate = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })
 const dayMonthYear = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' })
 
-export function formatEur(value: number): string {
-  return eur.format(value)
+// An amount in the currency chosen in the settings.
+export function formatMoney(value: number): string {
+  const { currency } = getPreferences()
+  currencyFormats[currency] ??= new Intl.NumberFormat('fr-FR', { style: 'currency', currency })
+  return currencyFormats[currency].format(value)
 }
 
-// "6 déc." for the current year, "6 déc. 2025" / "6 janv. 2027" for any other year.
+// Depends on the date format chosen in the settings.
+// text: "6 déc." for the current year, "6 déc. 2025" / "6 janv. 2027" for any other year.
+// dmy: "06/12/2026". iso: "2026-12-06".
 export function formatDay(isoDate: string): string {
+  const { dateFormat } = getPreferences()
+  if (dateFormat === 'iso') return isoDate.slice(0, 10)
+  if (dateFormat === 'dmy') return `${isoDate.slice(8, 10)}/${isoDate.slice(5, 7)}/${isoDate.slice(0, 4)}`
   const date = new Date(isoDate)
   const isOtherYear = Number(isoDate.slice(0, 4)) !== new Date().getFullYear()
   return (isOtherYear ? dayMonthYear : dayMonth).format(date)

@@ -2,6 +2,7 @@
 // JSON file (a Docker volume in production, see server/oseille.mjs), so every device shares it.
 // The base URL and the credentials are NOT part of it: they only live in the server's environment
 // (OSEILLE_API_BASE_URL, OSEILLE_API_AUTH or OSEILLE_API_KEY), and the server uses them when it forwards /api.
+import { parsePreferences, type Preferences } from './preferences'
 import { ENDPOINTS, HTTP_METHODS, getEndpoint, pathParams, type EndpointKey, type HttpMethod } from './endpoints'
 
 export interface EndpointConfig {
@@ -23,6 +24,7 @@ export interface ServerState {
   config: ApiConfig | null // null until a config has been saved
   auth: ServerAuth
   baseUrl: string | null // OSEILLE_API_BASE_URL; null when unset (the API cannot be reached)
+  preferences: Preferences // display preferences, shared by every device
 }
 
 const CONFIG_URL = '/oseille-config'
@@ -116,6 +118,7 @@ export async function fetchServerState(): Promise<ServerState> {
       header: isString(auth.header) ? auth.header : null,
     },
     baseUrl: isString(data?.baseUrl) ? data.baseUrl : null,
+    preferences: parsePreferences(isRecord(data?.config) ? data.config.preferences : null),
   }
 }
 

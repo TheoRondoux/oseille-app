@@ -5,7 +5,7 @@ import Field, { inputClass } from '../../../components/ui/Field'
 import Skeleton from '../../../components/ui/Skeleton'
 import { useExpenses } from '../../../context/ExpensesContext'
 import { useAccounts } from '../../../context/AccountsContext'
-import { asOfLabel, formatDay, formatEur, formatToday, greeting, latestDate, localIso } from '../../../utils/format'
+import { asOfLabel, formatDay, formatMoney, formatToday, greeting, latestDate, localIso } from '../../../utils/format'
 import { useCategoryBreakdown } from '../useCategoryBreakdown'
 import DonutChart from './DonutChart'
 import ExpenseList from './ExpenseList'
@@ -58,7 +58,7 @@ export default function MobileHome() {
         {accountsLoading ? (
           <div aria-hidden="true" className="my-2.5 h-8 w-40 rounded-md bg-white/30 motion-safe:animate-pulse" />
         ) : (
-          <div className="my-1 font-display text-[34px] font-semibold">{mainAccount ? formatEur(mainAccount.balance) : '—'}</div>
+          <div className="my-1 font-display text-[34px] font-semibold">{mainAccount ? formatMoney(mainAccount.balance) : '—'}</div>
         )}
       </div>
 
@@ -80,7 +80,7 @@ export default function MobileHome() {
                 <span className="size-3 shrink-0 rounded" style={{ background: p.color }} />
                 {p.name}
                 <span className="ml-auto text-ink-soft">{breakdown.total ? Math.round((p.value / breakdown.total) * 100) : 0} %</span>
-                <b className="min-w-20 text-right">{formatEur(p.value)}</b>
+                <b className="min-w-20 text-right">{formatMoney(p.value)}</b>
               </div>
             ))}
           </div>

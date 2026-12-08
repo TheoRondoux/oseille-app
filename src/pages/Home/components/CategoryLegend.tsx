@@ -1,5 +1,5 @@
 import Skeleton from '../../../components/ui/Skeleton'
-import { formatEur } from '../../../utils/format'
+import { formatMoney } from '../../../utils/format'
 
 interface Part {
   id: string
@@ -38,7 +38,7 @@ export default function CategoryLegend({ parts, total, loading = false }: Props)
           <span className="size-3 shrink-0 rounded" style={{ background: p.color }} />
           {p.name}
           <span className="ml-auto text-ink-soft">{total ? Math.round((p.value / total) * 100) : 0} %</span>
-          <b className="min-w-21 text-right">{formatEur(p.value)}</b>
+          <b className="min-w-21 text-right">{formatMoney(p.value)}</b>
         </div>
       ))}
     </div>

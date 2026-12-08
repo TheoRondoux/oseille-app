@@ -7,7 +7,7 @@ import { inputClass } from '../../../components/ui/Field'
 import PageHeader from '../../../components/PageHeader'
 import { useExpenses } from '../../../context/ExpensesContext'
 import { useAccounts } from '../../../context/AccountsContext'
-import { asOfLabel, formatDay, formatEur, formatToday, greeting, latestDate, localIso } from '../../../utils/format'
+import { asOfLabel, formatDay, formatMoney, formatToday, greeting, latestDate, localIso } from '../../../utils/format'
 import { useCategoryBreakdown } from '../useCategoryBreakdown'
 import CategoryLegend from './CategoryLegend'
 import DonutChart from './DonutChart'
@@ -108,19 +108,19 @@ export default function DesktopHome() {
       <section className="grid grid-cols-1 gap-4 lg:grid-cols-3">
         <KpiCard
           label={asOfLabel('Compte principal', latestMain)}
-          value={mainAccount ? formatEur(mainAccount.balance) : '—'}
+          value={mainAccount ? formatMoney(mainAccount.balance) : '—'}
           note={toReconcileCount > 0 ? `${toReconcileCount} mouvements à pointer` : undefined}
           noteTone="warn"
           loading={accountsLoading}
         />
         <KpiCard
           label={asOfLabel('Épargne', latestSavings)}
-          value={savingsAccount ? formatEur(savingsAccount.balance) : '—'}
+          value={savingsAccount ? formatMoney(savingsAccount.balance) : '—'}
           loading={accountsLoading}
         />
         <KpiCard
           label={asOfLabel('Solde total', latestTotal)}
-          value={mainAccount && savingsAccount ? formatEur(mainAccount.balance + savingsAccount.balance) : '—'}
+          value={mainAccount && savingsAccount ? formatMoney(mainAccount.balance + savingsAccount.balance) : '—'}
           note="Dernier pointage : 28 nov."
           noteTone="muted"
           loading={accountsLoading}

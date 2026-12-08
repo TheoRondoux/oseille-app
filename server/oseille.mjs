@@ -2,7 +2,7 @@
 // No dependencies: plain Node (22+).
 //
 //   GET  /oseille-config   the saved endpoints, the API's base URL and the auth mode (never the secret)
-//   PUT  /oseille-config   saves the endpoints to the JSON file (OSEILLE_CONFIG_FILE, a Docker volume in production)
+//   PUT  /oseille-config   saves the endpoints and/or the display preferences to the JSON file (OSEILLE_CONFIG_FILE, a Docker volume in production)
 //   *    /api/<path>       forwarded to <OSEILLE_API_BASE_URL>/<path>, with the credentials from the environment added
 //
 // The base URL and the credentials only come from the environment: they cannot be changed from the app, so the
@@ -14,6 +14,8 @@ import { dirname } from 'node:path'
 
 const MAX_BODY_BYTES = 1024 * 1024
 const METHODS = ['GET', 'POST', 'PUT', 'PATCH', 'DELETE']
+const CURRENCIES = ['EUR', 'USD']
+const DATE_FORMATS = ['text', 'dmy', 'iso']
 
 /** Reads the credentials from the environment. Throws when they are inconsistent. */
 export function readAuth(env) {
@@ -46,8 +48,17 @@ function isHttpUrl(value) {
   }
 }
 
+/** Keeps the valid display preferences (currency, date format) and drops everything else. */
+export function sanitizePreferences(raw) {
+  const source = raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {}
+  const preferences = {}
+  if (CURRENCIES.includes(source.currency)) preferences.currency = source.currency
+  if (DATE_FORMATS.includes(source.dateFormat)) preferences.dateFormat = source.dateFormat
+  return preferences
+}
+
 /**
- * Keeps only what a config may hold: the endpoints. Anything else (a base URL or credentials from an older file)
+ * Keeps only what a config may hold: the endpoints and the display preferences. Anything else (a base URL or credentials from an older file)
  * is dropped. Returns null when it is not a config.
  */
 export function sanitizeConfig(raw) {
@@ -58,7 +69,7 @@ export function sanitizeConfig(raw) {
     if (!/^\w+$/.test(key) || !entry || typeof entry.path !== 'string' || !METHODS.includes(entry.method)) continue
     endpoints[key] = { method: entry.method, path: entry.path }
   }
-  return { version: 1, endpoints }
+  return { version: 1, endpoints, preferences: sanitizePreferences(raw.preferences) }
 }
 
 function sendJson(res, status, body) {
@@ -115,13 +126,21 @@ export function createOseilleHandler({ configFile, env = process.env, log = cons
       })
     }
     if (req.method === 'PUT') {
-      let config
+      let body
       try {
-        config = sanitizeConfig(JSON.parse((await readBody(req)).toString('utf8')))
+        body = JSON.parse((await readBody(req)).toString('utf8'))
       } catch (e) {
         return sendJson(res, e.status ?? 400, { message: e.status ? e.message : 'JSON invalide' })
       }
-      if (!config) return sendJson(res, 400, { message: 'Configuration invalide.' })
+      const incoming = sanitizeConfig(body)
+      if (!incoming) return sendJson(res, 400, { message: 'Configuration invalide.' })
+      // A body without endpoints (or without preferences) leaves the saved ones untouched.
+      const existing = await loadConfig()
+      const config = {
+        version: 1,
+        endpoints: 'endpoints' in body ? incoming.endpoints : (existing?.endpoints ?? {}),
+        preferences: { ...existing?.preferences, ...incoming.preferences },
+      }
       try {
         await saveConfig(config)
       } catch (e) {

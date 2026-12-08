@@ -7,7 +7,7 @@ import Chip from '../../../components/ui/Chip'
 import Skeleton from '../../../components/ui/Skeleton'
 import { getCategoryName } from '../../../constants/categories'
 import type { Expense } from '../../../types'
-import { formatDay, formatEur } from '../../../utils/format'
+import { formatDay, formatMoney } from '../../../utils/format'
 
 interface Props {
   expenses: Expense[]
@@ -62,7 +62,7 @@ export default function ExpenseList({ expenses, loading = false, skeletonRows = 
           <div className="w-[76px] shrink-0">
             <Chip tone={e.reconciled ? 'default' : 'warn'}>{e.reconciled ? 'Pointé' : 'À pointer'}</Chip>
           </div>
-          <span className="min-w-20 shrink-0 whitespace-nowrap text-right font-semibold tabular-nums">{formatEur(e.amount)}</span>
+          <span className="min-w-20 shrink-0 whitespace-nowrap text-right font-semibold tabular-nums">{formatMoney(e.amount)}</span>
         </Row>
       ))}
       {editable && <EditExpenseDialog expense={editing} onClose={() => setEditing(null)} />}

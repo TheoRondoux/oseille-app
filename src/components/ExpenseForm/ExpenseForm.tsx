@@ -160,7 +160,7 @@ export default function ExpenseForm({ defaultAccount, expense, onSuccess, onCanc
         ]}
       />
       <Field label="Montant" required>
-        <input className={inputClass} type="text" inputMode="decimal" aria-required placeholder="0,00 €" value={form.amount} onChange={(e) => update('amount', e.target.value)} />
+        <input className={inputClass} type="text" inputMode="decimal" aria-required placeholder="0,00" value={form.amount} onChange={(e) => update('amount', e.target.value)} />
       </Field>
       {/* A movement cannot move to the other account: its id only exists in its own account. */}
       <Field label="Compte">
