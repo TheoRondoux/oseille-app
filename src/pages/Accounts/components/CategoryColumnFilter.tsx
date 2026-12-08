@@ -45,12 +45,16 @@ export default function CategoryColumnFilter({ options, selected, onChange }: Ca
     document.addEventListener('keydown', onKey)
     document.addEventListener('pointerdown', onPointer)
     window.addEventListener('resize', close)
-    window.addEventListener('scroll', close, true)
+    // Capture phase catches any scroll; ignore the ones happening inside the menu itself.
+    const onScroll = (e: Event) => {
+      if (!menuRef.current?.contains(e.target as Node)) close()
+    }
+    window.addEventListener('scroll', onScroll, true)
     return () => {
       document.removeEventListener('keydown', onKey)
       document.removeEventListener('pointerdown', onPointer)
       window.removeEventListener('resize', close)
-      window.removeEventListener('scroll', close, true)
+      window.removeEventListener('scroll', onScroll, true)
     }
   }, [open])
 
