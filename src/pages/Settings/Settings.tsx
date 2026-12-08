@@ -7,6 +7,7 @@ import PageHeader from '../../components/PageHeader'
 import Skeleton from '../../components/ui/Skeleton'
 import { useCategories } from '../../api/queries'
 import ApiSection from './components/ApiSection'
+import AddCategoryDialog from './components/AddCategoryDialog'
 import SettingsSection from './components/SettingsSection'
 
 const THEMES = ['Clair', 'Sombre', 'Automatique'] as const
@@ -15,6 +16,7 @@ type Theme = (typeof THEMES)[number]
 export default function Settings() {
   const [theme, setTheme] = useState<Theme>('Clair')
   const [autoCategorize, setAutoCategorize] = useState(true)
+  const [addCategoryOpen, setAddCategoryOpen] = useState(false)
   const { data: categories = [], isLoading: categoriesLoading, error: categoriesError } = useCategories()
 
   return (
@@ -32,7 +34,7 @@ export default function Settings() {
         </Field>
       </SettingsSection>
 
-      <SettingsSection title="Catégories" description="Celles de votre Google Sheet, utilisées pour la répartition sur l'accueil.">
+      <SettingsSection title="Catégories" description="Utilisées pour la répartition des dépenses sur l'accueil.">
         {categoriesError && <p role="alert" className="text-[13px] text-err-ink">{categoriesError.message}</p>}
         <div className="flex flex-wrap gap-2">
           {categoriesLoading &&
@@ -46,7 +48,8 @@ export default function Settings() {
           ))}
         </div>
         <div>
-          <Button variant="ghost">Ajouter une catégorie</Button>
+          <Button variant="ghost" onClick={() => setAddCategoryOpen(true)}>Ajouter une catégorie</Button>
+          <AddCategoryDialog open={addCategoryOpen} onClose={() => setAddCategoryOpen(false)} />
         </div>
       </SettingsSection>
 
