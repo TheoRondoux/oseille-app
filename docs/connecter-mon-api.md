@@ -36,7 +36,7 @@ Les chemins et méthodes ci-dessous sont les **valeurs par défaut** proposées 
 | Ajouter un mouvement         | oui         | `POST /spendings`                              |                      |
 | Lire les soldes              | oui         | `GET /spendings/balance?account={account}`     | `{account}`          |
 | Lister les catégories        | oui         | `GET /categories`                              |                      |
-| Ajouter une catégorie        | non         | `PUT /categories`                              |                      |
+| Ajouter une catégorie        | non         | `POST /categories`                              |                      |
 | Pointer un mouvement         | non         | `PATCH /spendings`                             | `{id}`               |
 | Modifier un mouvement        | non         | `PUT /spendings`                               | `{id}`               |
 | Lister les automatisations   | non         | `GET /automatisations`                         |                      |
@@ -96,7 +96,7 @@ Le serveur enregistre la configuration dans `OSEILLE_CONFIG_FILE` (`/data/config
     "createSpending": { "method": "POST", "path": "/spendings" },
     "balance": { "method": "GET", "path": "/spendings/balance?account={account}" },
     "categories": { "method": "GET", "path": "/categories" },
-    "createCategory": { "method": "PUT", "path": "/categories" },
+    "createCategory": { "method": "POST", "path": "/categories" },
     "reconcileSpending": { "method": "PATCH", "path": "/spendings" },
     "updateSpending": { "method": "PUT", "path": "/spendings" }
   }
@@ -121,7 +121,7 @@ Résumé des routes par défaut (relatives à l'URL de base) :
 | `PUT`   | `/spendings`         | Modification d'un mouvement                  |
 | `GET`   | `/spendings/balance` | Solde d'un compte                            |
 | `GET`   | `/categories`        | Catégories disponibles                       |
-| `PUT`   | `/categories`        | Ajout d'une catégorie                        |
+| `POST`  | `/categories`        | Ajout d'une catégorie                        |
 | `GET`   | `/automatisations`   | Automatisations et leur dernier état         |
 | `PATCH` | `/automatisations`   | Active ou désactive une automatisation       |
 
@@ -340,7 +340,7 @@ Renvoie les catégories disponibles. Une catégorie est identifiée par son **li
 
 L'app sépare l'emoji du nom pour l'affichage (`"🔎Divers"` devient l'emoji `🔎` et le nom `Divers`). Un libellé sans emoji est accepté. Les couleurs ne font pas partie de la réponse : l'app les attribue selon l'ordre de la liste, dans une palette de 17 teintes.
 
-## `PUT /categories`
+## `POST /categories`
 
 Optionnelle. Crée une catégorie. Sans cette action, le bouton « Ajouter une catégorie » est masqué dans Paramètres.
 

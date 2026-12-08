@@ -69,7 +69,7 @@ export const ENDPOINTS: EndpointDefinition[] = [
     key: 'createCategory',
     label: 'Ajouter une catégorie',
     required: false,
-    method: 'PUT',
+    method: 'POST',
     path: '/categories',
     params: [],
   },
