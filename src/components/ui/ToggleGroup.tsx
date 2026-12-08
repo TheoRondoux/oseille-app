@@ -25,7 +25,7 @@ export default function ToggleGroup<T extends string>({ label, options, value, o
       {options.map((option) => {
         const active = option.value === value
         const look = isSegment
-          ? `rounded-lg px-3.5 py-2 font-semibold text-ink ${active ? 'bg-surface shadow-sm' : ''}`
+          ? `rounded-lg px-3.5 py-2 font-semibold text-ink ${active ? 'bg-selected shadow-sm' : ''}`
           : `rounded-full border px-3 py-1.5 text-[13px] ${active ? 'border-ink bg-ink text-canvas' : 'border-line bg-surface text-ink'}`
 
         return (

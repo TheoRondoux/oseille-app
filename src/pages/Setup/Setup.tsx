@@ -124,7 +124,7 @@ export default function Setup({ initial, auth, baseUrl, editing = false }: Props
                   onClick={() => document.getElementById(step.id)?.scrollIntoView({ behavior: 'smooth' })}
                   aria-current={active ? 'step' : undefined}
                   className={`flex w-full cursor-pointer items-center gap-3 rounded-xl border p-2.5 text-left font-medium ${
-                    active ? 'border-line bg-surface text-ink' : 'border-transparent text-ink-soft'
+                    active ? 'border-line bg-selected text-ink' : 'border-transparent text-ink-soft'
                   }`}
                 >
                   <span

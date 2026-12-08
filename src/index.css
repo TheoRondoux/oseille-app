@@ -19,6 +19,7 @@
   --color-mint: #f0fdf4;
   --color-surface: #ffffff;
   --color-tint: #dcfce7;
+  --color-selected: #ffffff;
   --color-nav-ink: #86efac;
   --color-warn-bg: #fef3c7;
   --color-warn-ink: #78350f;
@@ -85,6 +86,7 @@
   --color-mint: #16271b;
   --color-surface: #132118;
   --color-tint: #1c3a26;
+  --color-selected: #2f6a42;
   --color-warn-bg: #3a2e0c;
   --color-warn-ink: #fcd34d;
   --color-err-bg: #43211a;
