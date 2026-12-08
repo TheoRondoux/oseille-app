@@ -14,7 +14,7 @@ import { useExpenses } from '../../context/ExpensesContext'
 import { useAccounts } from '../../context/AccountsContext'
 import { getCategoryName } from '../../constants/categories'
 import type { AccountId, Expense } from '../../types'
-import { currentMonthIso, formatEur } from '../../utils/format'
+import { currentMonthIso, formatMoney } from '../../utils/format'
 import Skeleton from '../../components/ui/Skeleton'
 import ExpenseTable, { ExpenseTableSkeleton } from './components/ExpenseTable'
 
@@ -166,8 +166,8 @@ export default function Accounts() {
 
       <Card className="flex flex-wrap items-center justify-between gap-4">
         <div className="flex flex-wrap gap-6">
-          <Stat label="Solde" value={account ? formatEur(account.balance) : '—'} loading={accountsLoading} />
-          <Stat label="Dépensé ce mois" value={formatEur(spentThisMonth)} loading={isLoading} />
+          <Stat label="Solde" value={account ? formatMoney(account.balance) : '—'} loading={accountsLoading} />
+          <Stat label="Dépensé ce mois" value={formatMoney(spentThisMonth)} loading={isLoading} />
           {isMain && <Stat label="À pointer" value={toReconcileCount} loading={isLoading} />}
         </div>
         {isMain && <ToggleGroup variant="pill" label="Filtrer" options={FILTERS} value={filter} onChange={changeFilter} />}

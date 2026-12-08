@@ -1,10 +1,10 @@
 import type { HttpMethod } from '../../../api/endpoints'
 
 const TONES: Record<HttpMethod, string> = {
-  GET: 'bg-[#dcfce7] text-brand',
-  POST: 'bg-[#dbeafe] text-[#1e40af]',
+  GET: 'bg-tint text-brand',
+  POST: 'bg-blue-bg text-blue-ink',
   PUT: 'bg-warn-bg text-warn-ink',
-  PATCH: 'bg-[#ede9fe] text-[#5b21b6]',
+  PATCH: 'bg-violet-bg text-violet-ink',
   DELETE: 'bg-err-bg text-err-ink',
 }
 

@@ -1,4 +1,4 @@
-import { formatEur } from '../../../utils/format'
+import { formatMoney } from '../../../utils/format'
 
 interface Part {
   id: string
@@ -52,11 +52,11 @@ export default function DonutChart({ parts, total, size = 200, loading = false }
     return (
       <div className="mb-2 flex shrink-0 justify-center">
         <svg width={size} height={size} viewBox="0 0 200 200" role="img" aria-label="Aucune dépense sur la période">
-          <circle cx={100} cy={100} r={RADIUS} fill="none" stroke="#DCFCE7" strokeWidth={26} strokeDasharray="4 8" />
-          <text x={100} y={98} textAnchor="middle" fontSize={16} fontWeight={600} fill="#10260F">
+          <circle cx={100} cy={100} r={RADIUS} fill="none" className="stroke-tint" strokeWidth={26} strokeDasharray="4 8" />
+          <text x={100} y={98} textAnchor="middle" fontSize={16} fontWeight={600} className="fill-ink">
             Aucune dépense
           </text>
-          <text x={100} y={118} textAnchor="middle" fontSize={13} fill="#3F5A45">
+          <text x={100} y={118} textAnchor="middle" fontSize={13} className="fill-ink-soft">
             sur la période
           </text>
         </svg>
@@ -82,10 +82,10 @@ export default function DonutChart({ parts, total, size = 200, loading = false }
             return segment
           })}
         </g>
-        <text x={100} y={98} textAnchor="middle" fontSize={22} fontWeight={600} fill="#10260F">
-          {formatEur(total)}
+        <text x={100} y={98} textAnchor="middle" fontSize={22} fontWeight={600} className="fill-ink">
+          {formatMoney(total)}
         </text>
-        <text x={100} y={118} textAnchor="middle" fontSize={13} fill="#3F5A45">
+        <text x={100} y={118} textAnchor="middle" fontSize={13} className="fill-ink-soft">
           dépensé
         </text>
       </svg>

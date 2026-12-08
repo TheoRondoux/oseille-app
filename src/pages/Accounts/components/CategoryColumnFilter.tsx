@@ -83,7 +83,7 @@ export default function CategoryColumnFilter({ options, selected, onChange }: Ca
             role="group"
             aria-label="Catégories"
             style={{ top: position.top, left: position.left, width: MENU_WIDTH }}
-            className="fixed z-50 max-h-80 overflow-y-auto rounded-xl border border-line bg-white p-3 shadow-lg"
+            className="fixed z-50 max-h-80 overflow-y-auto rounded-xl border border-line bg-surface p-3 shadow-lg"
           >
             <div className="flex flex-col gap-2.5 font-normal text-ink">
               {options.map((option) => (

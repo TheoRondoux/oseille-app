@@ -48,7 +48,7 @@ export default function ApiSection() {
       <div className="flex flex-wrap gap-2.5">
         <Link
           to="/setup"
-          className="rounded-[10px] border border-line bg-white px-4 py-2.5 font-semibold text-ink hover:opacity-90"
+          className="rounded-[10px] border border-line bg-surface px-4 py-2.5 font-semibold text-ink hover:opacity-90"
         >
           Modifier la configuration
         </Link>

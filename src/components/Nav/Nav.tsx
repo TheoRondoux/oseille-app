@@ -25,7 +25,7 @@ export default function Nav() {
           end={item.to === '/'}
           className={({ isActive }) =>
             `flex items-center gap-2.5 rounded-[10px] px-3 py-2.5 font-medium max-md:flex-1 max-md:flex-col max-md:justify-center max-md:px-1 max-md:py-2 max-md:text-xs ${
-              isActive ? 'bg-brand-gradient text-white' : 'text-line'
+              isActive ? 'bg-brand-gradient text-white' : 'text-nav-ink'
             }`
           }
         >

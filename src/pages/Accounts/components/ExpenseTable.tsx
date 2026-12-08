@@ -6,7 +6,7 @@ import Skeleton from '../../../components/ui/Skeleton'
 import CategoryColumnFilter, { type CategoryFilter } from './CategoryColumnFilter'
 import { getCategoryName } from '../../../constants/categories'
 import type { Expense } from '../../../types'
-import { formatDay, formatEur } from '../../../utils/format'
+import { formatDay, formatMoney } from '../../../utils/format'
 
 interface Props {
   expenses: Expense[]
@@ -98,7 +98,7 @@ export default function ExpenseTable({
                   {e.automated && ' · auto'}
                 </td>
               )}
-              <td className="whitespace-nowrap px-2 py-3 text-right font-semibold tabular-nums">{formatEur(e.amount)}</td>
+              <td className="whitespace-nowrap px-2 py-3 text-right font-semibold tabular-nums">{formatMoney(e.amount)}</td>
               {reconcilable && (
               // Ticking the box must not open the movement.
               <td className="px-2 py-3" onClick={(event) => event.stopPropagation()}>

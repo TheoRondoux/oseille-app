@@ -85,7 +85,7 @@ export default function PullToRefresh() {
       style={{ transform: `translateY(${pull - 40}px)`, opacity: progress }}
     >
       <span className="sr-only">{refreshing ? 'Actualisation…' : 'Tirer pour actualiser'}</span>
-      <div className="grid size-10 place-items-center rounded-full bg-white text-brand shadow-lg">
+      <div className="grid size-10 place-items-center rounded-full bg-surface text-brand shadow-lg">
         <IconRefresh
           size={20}
           aria-hidden="true"

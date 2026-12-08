@@ -22,7 +22,7 @@ export default function Modal({ open, title, onClose, children }: DialogProps) {
         role="dialog"
         aria-modal="true"
         aria-label={title}
-        className={`w-full max-w-lg rounded-2xl bg-white p-6 shadow-xl ${closing ? 'animate-modal-out' : 'animate-modal-in'}`}
+        className={`w-full max-w-lg rounded-2xl bg-surface p-6 shadow-xl ${closing ? 'animate-modal-out' : 'animate-modal-in'}`}
       >
         <DialogHeader title={title} onClose={onClose} />
         {children}
