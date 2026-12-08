@@ -1,7 +1,7 @@
 // Demo mode: fictitious data kept in memory for the session, so the app can be tried without an API.
 import { ACCOUNTS } from '../constants/accounts'
 import { toCategory } from '../constants/categories'
-import type { AccountId, Automation, Expense, NewExpense } from '../types'
+import type { AccountId, Automation, Expense, NewCategory, NewExpense } from '../types'
 import type { Api } from './types'
 
 const latency = (ms = 350) => new Promise<void>((resolve) => setTimeout(resolve, ms))
@@ -9,7 +9,7 @@ const clone = <T>(value: T): T => structuredClone(value)
 
 const OPENING_BALANCE: Record<AccountId, number> = { main: 3500, savings: 5800 }
 
-const CATEGORIES = ['🏠Logement', '🍽️Alimentation', '🚗Voiture', '📺Abonnement', '🎬Loisirs', '🔎Divers']
+let categories = ['🏠Logement', '🍽️Alimentation', '🚗Voiture', '📺Abonnement', '🎬Loisirs', '🔎Divers']
 
 // Dates relative to today, so the home page always has recent movements to chart.
 function daysAgo(days: number): string {
@@ -103,7 +103,12 @@ export const mockApi: Api = {
 
   async getCategories() {
     await latency()
-    return CATEGORIES.map(toCategory)
+    return categories.map(toCategory)
+  },
+
+  async createCategory({ name, emoji }: NewCategory) {
+    await latency(200)
+    categories = [...categories, `${emoji ?? ''}${name}`]
   },
 
   async getAutomations() {

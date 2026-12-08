@@ -16,6 +16,11 @@ export interface Category {
   color: string
 }
 
+export interface NewCategory {
+  name: string
+  emoji?: string // optional
+}
+
 export interface Expense {
   id: number
   date: string // ISO yyyy-mm-dd

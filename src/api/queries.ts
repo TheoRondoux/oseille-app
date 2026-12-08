@@ -4,7 +4,7 @@
 import { useMutation, useMutationState, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useAccounts } from '../context/AccountsContext'
 import { useExpenses } from '../context/ExpensesContext'
-import type { Automation, Expense, NewExpense } from '../types'
+import type { Automation, Expense, NewCategory, NewExpense } from '../types'
 import { api } from '.'
 
 export const queryKeys = {
@@ -80,6 +80,15 @@ export function useReconcileState(): ReconcileState {
 // The categories only change in the sheet: loaded once per session.
 export function useCategories() {
   return useQuery({ queryKey: queryKeys.categories, queryFn: () => api.getCategories(), staleTime: Infinity })
+}
+
+// The new category only exists on the backend: the list is reloaded once it is saved.
+export function useCreateCategory() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (input: NewCategory) => api.createCategory(input),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: queryKeys.categories }),
+  })
 }
 
 export function useAutomations() {

@@ -87,6 +87,7 @@ Pour chaque action de l'app, la page de configuration demande une méthode et un
 | Ajouter un mouvement        | `POST /spendings`                          | oui         |
 | Lire les soldes             | `GET /spendings/balance?account={account}` | oui         |
 | Lister les catégories       | `GET /categories`                          | oui         |
+| Ajouter une catégorie       | `POST /categories`                          | non         |
 | Pointer un mouvement        | `PATCH /spendings`                         | non         |
 | Lister les automatisations  | `GET /automatisations`                     | non         |
 | Activer une automatisation  | `PATCH /automatisations`                   | non         |
