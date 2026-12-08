@@ -3,24 +3,30 @@ import Button from '../../../components/ui/Button'
 import Field, { inputClass } from '../../../components/ui/Field'
 import ResponsiveDialog from '../../../components/ui/ResponsiveDialog'
 
-const EMOJIS = [
-  '🛒', '🍽️', '☕', '🚗', '🚆', '⛽', '🏠', '💡', '📱', '🎬', '🎮', '👕',
-  '💊', '🏥', '🎁', '✈️', '🏖️', '📚', '🐶', '💼', '💰', '🔎', '🏋️', '🧾',
-]
+// Keeps only the first character the user typed (an emoji is one grapheme, but several code points).
+function firstGrapheme(value: string): string {
+  const { Segmenter } = Intl as unknown as {
+    Segmenter: new (locale?: string, options?: { granularity: 'grapheme' }) => {
+      segment: (text: string) => Iterable<{ segment: string }>
+    }
+  }
+  const [first] = new Segmenter(undefined, { granularity: 'grapheme' }).segment(value.trim())
+  return first?.segment ?? ''
+}
 
 interface Props {
   open: boolean
   onClose: () => void
 }
 
-// "Add a category" dialog: a name and an emoji. Not wired to the API yet (no endpoint exists for it).
+// "Add a category" dialog: a name and an emoji (typed with the device emoji keyboard). Not wired to the API yet (no endpoint exists for it).
 export default function AddCategoryDialog({ open, onClose }: Props) {
   const [name, setName] = useState('')
-  const [emoji, setEmoji] = useState(EMOJIS[0])
+  const [emoji, setEmoji] = useState('')
 
   function close() {
     setName('')
-    setEmoji(EMOJIS[0])
+    setEmoji('')
     onClose()
   }
 
@@ -43,25 +49,18 @@ export default function AddCategoryDialog({ open, onClose }: Props) {
             autoFocus
           />
         </Field>
-        <div className="flex flex-col gap-1.5">
-          <span className="text-[13px] font-medium text-ink">Emoji</span>
-          <div role="radiogroup" aria-label="Emoji" className="grid grid-cols-6 gap-2 sm:grid-cols-8">
-            {EMOJIS.map((item) => (
-              <button
-                key={item}
-                type="button"
-                role="radio"
-                aria-checked={emoji === item}
-                onClick={() => setEmoji(item)}
-                className={`cursor-pointer rounded-[10px] border py-2 text-xl ${
-                  emoji === item ? 'border-brand bg-mint' : 'border-line bg-white hover:bg-mint/50'
-                }`}
-              >
-                {item}
-              </button>
-            ))}
-          </div>
-        </div>
+        <Field label="Emoji">
+          <input
+            className={`${inputClass} text-center text-2xl`}
+            value={emoji}
+            onChange={(event) => setEmoji(firstGrapheme(event.target.value))}
+            placeholder="🙂"
+            aria-describedby="emoji-hint"
+          />
+        </Field>
+        <p id="emoji-hint" className="-mt-2 text-[13px] text-ink-soft">
+          Touchez le champ puis choisissez un emoji sur votre clavier emoji.
+        </p>
         <div className="flex justify-end gap-2">
           <Button variant="ghost" onClick={close}>Annuler</Button>
           <Button type="submit" disabled={!name.trim()}>Ajouter</Button>
