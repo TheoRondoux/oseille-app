@@ -11,6 +11,7 @@ import {
 } from './api/apiConfig'
 import { canUse } from './api'
 import Nav from './components/Nav/Nav'
+import PullToRefresh from './components/PullToRefresh'
 import SplashScreen from './components/SplashScreen'
 import Button from './components/ui/Button'
 import { AccountsProvider } from './context/AccountsContext'
@@ -119,6 +120,7 @@ function AppShell() {
       <ExpensesProvider>
         <div className="flex min-h-screen max-md:flex-col">
           <SplashScreen />
+          <PullToRefresh />
           <Nav />
           <main className="flex min-w-0 flex-1 flex-col gap-6 px-10 py-8 max-md:px-4 max-md:pb-[calc(7rem+env(safe-area-inset-bottom))] max-md:pt-5">
             {/* Keyed by path so each page replays its entrance animation on navigation. */}

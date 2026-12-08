@@ -65,6 +65,12 @@
 }
 
 @layer base {
+  /* On mobile the app handles pull-to-refresh itself (PullToRefresh): turn off the browser's own. */
+  html {
+    @media (max-width: 767px) {
+      overscroll-behavior-y: contain;
+    }
+  }
   body {
     @apply m-0 bg-canvas font-sans text-[15px] text-ink;
     /* viewport-fit=cover lets the page use the whole screen: keep content out of the notch in landscape. */
