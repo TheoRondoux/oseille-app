@@ -54,7 +54,7 @@ export default function MobileHome() {
       </div>
 
       <div className="rounded-[18px] bg-brand-gradient p-[18px] text-white">
-        <div className="text-[13px] text-[#dcfce7]">{asOfLabel('Compte principal', latestMain)}</div>
+        <div className="text-[13px] text-tint">{asOfLabel('Compte principal', latestMain)}</div>
         {accountsLoading ? (
           <div aria-hidden="true" className="my-2.5 h-8 w-40 rounded-md bg-white/30 motion-safe:animate-pulse" />
         ) : (

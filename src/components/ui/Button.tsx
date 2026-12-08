@@ -4,8 +4,8 @@ type Variant = 'primary' | 'ghost' | 'danger'
 
 const VARIANTS: Record<Variant, string> = {
   primary: 'bg-brand-gradient text-white border-transparent',
-  ghost: 'bg-white text-ink border-line',
-  danger: 'bg-white text-err-ink border-[#d9a891]',
+  ghost: 'bg-surface text-ink border-line',
+  danger: 'bg-surface text-err-ink border-err-line',
 }
 
 interface Props extends ButtonHTMLAttributes<HTMLButtonElement> {

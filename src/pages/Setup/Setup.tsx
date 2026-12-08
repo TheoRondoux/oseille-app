@@ -124,12 +124,12 @@ export default function Setup({ initial, auth, baseUrl, editing = false }: Props
                   onClick={() => document.getElementById(step.id)?.scrollIntoView({ behavior: 'smooth' })}
                   aria-current={active ? 'step' : undefined}
                   className={`flex w-full cursor-pointer items-center gap-3 rounded-xl border p-2.5 text-left font-medium ${
-                    active ? 'border-[#bbf7d0] bg-white text-ink' : 'border-transparent text-ink-soft'
+                    active ? 'border-line bg-surface text-ink' : 'border-transparent text-ink-soft'
                   }`}
                 >
                   <span
                     className={`grid size-7 shrink-0 place-items-center rounded-full text-[13px] font-bold ${
-                      active ? 'bg-brand text-white' : index < currentStep ? 'bg-[#dcfce7] text-brand' : 'bg-mint text-ink-soft'
+                      active ? 'bg-brand text-white' : index < currentStep ? 'bg-tint text-brand' : 'bg-mint text-ink-soft'
                     }`}
                   >
                     {index + 1}
@@ -144,7 +144,7 @@ export default function Setup({ initial, auth, baseUrl, editing = false }: Props
           <div className="text-xs text-ink-soft">
             Étape {currentStep + 1} sur {STEPS.length} · {STEPS[currentStep].label}
           </div>
-          <div className="h-1.5 overflow-hidden rounded-full bg-[#dcfce7]" aria-hidden="true">
+          <div className="h-1.5 overflow-hidden rounded-full bg-tint" aria-hidden="true">
             <div className="h-full bg-brand transition-[width]" style={{ width: `${((currentStep + 1) / STEPS.length) * 100}%` }} />
           </div>
         </div>
@@ -184,7 +184,7 @@ export default function Setup({ initial, auth, baseUrl, editing = false }: Props
         </Card>
       </main>
 
-      <div className="fixed inset-x-0 bottom-0 z-10 flex flex-col gap-2 border-t border-line bg-white px-4 pt-3 pb-[max(1.5rem,env(safe-area-inset-bottom))] md:hidden">
+      <div className="fixed inset-x-0 bottom-0 z-10 flex flex-col gap-2 border-t border-line bg-surface px-4 pt-3 pb-[max(1.5rem,env(safe-area-inset-bottom))] md:hidden">
         <Banner banner={banner} />
         <SaveActions onTest={testAll} onSave={save} saving={saving} canSave={canSave} />
       </div>
@@ -218,7 +218,7 @@ type BannerInfo = { tone: 'warn' | 'error' | 'ok'; text: string } | null
 
 function Banner({ banner }: { banner: BannerInfo }) {
   if (!banner) return null
-  const tone = { warn: 'bg-warn-bg text-warn-ink', error: 'bg-err-bg text-err-ink', ok: 'bg-[#dcfce7] text-brand' }[banner.tone]
+  const tone = { warn: 'bg-warn-bg text-warn-ink', error: 'bg-err-bg text-err-ink', ok: 'bg-tint text-brand' }[banner.tone]
   return (
     <div role="status" className={`rounded-xl px-3.5 py-3 text-sm max-md:py-2 max-md:text-[13px] ${tone}`}>
       {banner.text}

@@ -10,6 +10,16 @@
     <meta name="apple-mobile-web-app-title" content="Oseille" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <meta name="theme-color" content="#f7fef9" />
+    <!-- Applies the saved theme before the first paint (no flash of the light theme). Keep in sync with hooks/useTheme.ts -->
+    <script>
+      try {
+        var pref = localStorage.getItem('oseille.theme')
+        if (pref === 'dark' || (pref !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches)) {
+          document.documentElement.classList.add('dark')
+          document.querySelector('meta[name="theme-color"]').setAttribute('content', '#0c160f')
+        }
+      } catch (e) {}
+    </script>
     <link rel="manifest" href="/manifest.webmanifest" crossorigin="use-credentials" />
     <link rel="icon" href="/favicon.ico" sizes="48x48" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />

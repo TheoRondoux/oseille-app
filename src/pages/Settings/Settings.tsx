@@ -5,17 +5,21 @@ import Field, { inputClass } from '../../components/ui/Field'
 import ToggleGroup from '../../components/ui/ToggleGroup'
 import PageHeader from '../../components/PageHeader'
 import Skeleton from '../../components/ui/Skeleton'
+import { useTheme, type ThemePreference } from '../../hooks/useTheme'
 import { canUse } from '../../api'
 import { useCategories } from '../../api/queries'
 import ApiSection from './components/ApiSection'
 import AddCategoryDialog from './components/AddCategoryDialog'
 import SettingsSection from './components/SettingsSection'
 
-const THEMES = ['Clair', 'Sombre', 'Automatique'] as const
-type Theme = (typeof THEMES)[number]
+const THEME_OPTIONS: { value: ThemePreference; label: string }[] = [
+  { value: 'light', label: 'Clair' },
+  { value: 'dark', label: 'Sombre' },
+  { value: 'auto', label: 'Automatique' },
+]
 
 export default function Settings() {
-  const [theme, setTheme] = useState<Theme>('Clair')
+  const { preference: theme, setPreference: setTheme } = useTheme()
   const [autoCategorize, setAutoCategorize] = useState(true)
   const [addCategoryOpen, setAddCategoryOpen] = useState(false)
   const { data: categories = [], isLoading: categoriesLoading, error: categoriesError } = useCategories()
@@ -41,7 +45,7 @@ export default function Settings() {
           {categoriesLoading &&
             [0, 1, 2, 3, 4].map((row) => <Skeleton key={row} className="h-8 w-28 rounded-full" />)}
           {categories.map((c) => (
-            <span key={c.id} className="inline-flex items-center gap-2 rounded-full border border-line bg-white px-3 py-1.5 text-sm">
+            <span key={c.id} className="inline-flex items-center gap-2 rounded-full border border-line bg-surface px-3 py-1.5 text-sm">
               <i className="size-2.5 rounded-full" style={{ background: c.color }} />
               {c.emoji && <span aria-hidden="true">{c.emoji}</span>}
               {c.name}
@@ -61,10 +65,11 @@ export default function Settings() {
           <span className="text-[13px] font-medium text-ink">Thème</span>
           <ToggleGroup
             label="Thème"
-            options={THEMES.map((t) => ({ value: t, label: t }))}
+            options={THEME_OPTIONS}
             value={theme}
             onChange={setTheme}
           />
+          {theme === 'auto' && <span className="text-[13px] text-ink-soft">Suit le réglage clair ou sombre de votre appareil.</span>}
         </div>
         <Checkbox checked={autoCategorize} onChange={setAutoCategorize}>
           <span>

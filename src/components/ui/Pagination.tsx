@@ -19,7 +19,7 @@ export default function Pagination({ page, pageCount, onPageChange, pageSize, pa
       <label className="flex items-center gap-2 font-medium text-ink">
         Lignes par page
         <select
-          className="rounded-[10px] border border-line bg-white px-2.5 py-1.5 text-[13px] text-ink outline-none focus:border-brand"
+          className="rounded-[10px] border border-line bg-surface px-2.5 py-1.5 text-[13px] text-ink outline-none focus:border-brand"
           value={pageSize}
           onChange={(e) => onPageSizeChange(Number(e.target.value))}
         >

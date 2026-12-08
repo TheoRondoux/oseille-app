@@ -25,8 +25,8 @@ export default function ToggleGroup<T extends string>({ label, options, value, o
       {options.map((option) => {
         const active = option.value === value
         const look = isSegment
-          ? `rounded-lg px-3.5 py-2 font-semibold ${active ? 'bg-white shadow-sm' : ''}`
-          : `rounded-full border px-3 py-1.5 text-[13px] ${active ? 'border-nav bg-nav text-white' : 'border-line bg-white'}`
+          ? `rounded-lg px-3.5 py-2 font-semibold text-ink ${active ? 'bg-surface shadow-sm' : ''}`
+          : `rounded-full border px-3 py-1.5 text-[13px] ${active ? 'border-ink bg-ink text-canvas' : 'border-line bg-surface text-ink'}`
 
         return (
           <button
@@ -34,7 +34,7 @@ export default function ToggleGroup<T extends string>({ label, options, value, o
             type="button"
             aria-pressed={active}
             onClick={() => onChange(option.value)}
-            className={`cursor-pointer text-ink ${look}`}
+            className={`cursor-pointer ${look}`}
           >
             {option.label}
           </button>

@@ -68,7 +68,7 @@ export default function BottomSheet({ open, title, onClose, children }: DialogPr
         aria-modal="true"
         aria-label={title}
         style={sheetStyle}
-        className={`fixed inset-x-0 bottom-0 max-h-[90vh] overflow-y-auto rounded-t-2xl bg-white px-5 pt-3 pb-[max(2rem,env(safe-area-inset-bottom))] shadow-xl ${
+        className={`fixed inset-x-0 bottom-0 max-h-[90vh] overflow-y-auto rounded-t-2xl bg-surface px-5 pt-3 pb-[max(2rem,env(safe-area-inset-bottom))] shadow-xl ${
           closing ? 'animate-sheet-out' : 'animate-sheet-in'
         }`}
       >

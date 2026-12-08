@@ -17,10 +17,18 @@
   --color-line: #86efac;
   --color-lime: #a3e635;
   --color-mint: #f0fdf4;
+  --color-surface: #ffffff;
+  --color-tint: #dcfce7;
+  --color-nav-ink: #86efac;
   --color-warn-bg: #fef3c7;
   --color-warn-ink: #78350f;
   --color-err-bg: #f4d9cf;
   --color-err-ink: #8a3a22;
+  --color-err-line: #d9a891;
+  --color-blue-bg: #dbeafe;
+  --color-blue-ink: #1e40af;
+  --color-violet-bg: #ede9fe;
+  --color-violet-ink: #5b21b6;
 
   --font-display: 'Outfit', ui-sans-serif, system-ui, sans-serif;
   --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
@@ -62,6 +70,30 @@
     from { opacity: 0; transform: translateY(6px); }
     to { opacity: 1; transform: none; }
   }
+}
+
+/* Dark theme: the app toggles the "dark" class on <html> (see hooks/useTheme.ts). Only the tokens change. */
+.dark {
+  color-scheme: dark;
+  --color-canvas: #0c160f;
+  --color-ink: #e6f4e8;
+  --color-ink-soft: #9db8a3;
+  --color-nav: #050c07;
+  --color-brand: #4ade80;
+  --color-line: #2b4a34;
+  --color-lime: #a3e635;
+  --color-mint: #16271b;
+  --color-surface: #132118;
+  --color-tint: #1c3a26;
+  --color-warn-bg: #3a2e0c;
+  --color-warn-ink: #fcd34d;
+  --color-err-bg: #43211a;
+  --color-err-ink: #f4a58c;
+  --color-err-line: #7a3b28;
+  --color-blue-bg: #1b2d52;
+  --color-blue-ink: #93c5fd;
+  --color-violet-bg: #2e2150;
+  --color-violet-ink: #c4b5fd;
 }
 
 @layer base {

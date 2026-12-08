@@ -41,13 +41,13 @@ export default function Welcome() {
 
         <div>
           <h1 className="font-display text-[44px] leading-[1.1] font-bold max-md:text-[32px]">Bienvenue sur Oseille</h1>
-          <p className="mt-4 text-lg leading-relaxed text-[#1f3324] max-md:text-base">
+          <p className="mt-4 text-lg leading-relaxed text-ink max-md:text-base">
             Gérez vos comptes et vos mouvements depuis une seule app. Oseille s'appuie sur votre API pour lire et
             modifier vos données. Pour commencer, il vous faudra l'adresse de l'API et les chemins de ses endpoints.
           </p>
         </div>
 
-        <p className="rounded-xl bg-[#dcfce7] px-3.5 py-3 text-[15px]">
+        <p className="rounded-xl bg-tint px-3.5 py-3 text-[15px]">
           <b>Aucune connexion à votre banque n'est requise.</b> Vous pointez vos mouvements vous-même, comme sur votre
           relevé.
         </p>
@@ -56,7 +56,7 @@ export default function Welcome() {
         <Card className="flex flex-col gap-3.5 rounded-[18px]" aria-label="Ce qui vous attend">
           {STEPS.map((step, index) => (
             <div key={step.title} className="flex items-start gap-3.5">
-              <span className="grid size-8 shrink-0 place-items-center rounded-full bg-[#dcfce7] font-bold text-brand">
+              <span className="grid size-8 shrink-0 place-items-center rounded-full bg-tint font-bold text-brand">
                 {index + 1}
               </span>
               <div>
