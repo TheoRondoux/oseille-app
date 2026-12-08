@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import Button from '../../../components/ui/Button'
 import Field, { inputClass } from '../../../components/ui/Field'
+import { useCreateCategory } from '../../../api/queries'
 import ResponsiveDialog from '../../../components/ui/ResponsiveDialog'
 
 // Keeps only the first character the user typed (an emoji is one grapheme, but several code points).
@@ -19,12 +20,15 @@ interface Props {
   onClose: () => void
 }
 
-// "Add a category" dialog: a name and an emoji (typed with the device emoji keyboard). Not wired to the API yet (no endpoint exists for it).
+// "Add a category" dialog: a name and an optional emoji (typed with the device emoji keyboard).
 export default function AddCategoryDialog({ open, onClose }: Props) {
   const [name, setName] = useState('')
   const [emoji, setEmoji] = useState('')
 
+  const { mutate, isPending, error, reset } = useCreateCategory()
+
   function close() {
+    reset()
     setName('')
     setEmoji('')
     onClose()
@@ -36,7 +40,7 @@ export default function AddCategoryDialog({ open, onClose }: Props) {
         className="flex flex-col gap-4"
         onSubmit={(event) => {
           event.preventDefault()
-          close()
+          mutate({ name: name.trim(), emoji: emoji || undefined }, { onSuccess: close })
         }}
       >
         <Field label="Nom" required>
@@ -61,9 +65,10 @@ export default function AddCategoryDialog({ open, onClose }: Props) {
         <p id="emoji-hint" className="-mt-2 text-[13px] text-ink-soft">
           Touchez le champ puis choisissez un emoji sur votre clavier emoji.
         </p>
+        {error && <p role="alert" className="text-[13px] text-err-ink">{error.message}</p>}
         <div className="flex justify-end gap-2">
           <Button variant="ghost" onClick={close}>Annuler</Button>
-          <Button type="submit" disabled={!name.trim()}>Ajouter</Button>
+          <Button type="submit" disabled={!name.trim() || isPending}>{isPending ? 'Ajout…' : 'Ajouter'}</Button>
         </div>
       </form>
     </ResponsiveDialog>

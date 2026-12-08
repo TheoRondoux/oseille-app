@@ -10,6 +10,7 @@ export type EndpointKey =
   | 'createSpending'
   | 'balance'
   | 'categories'
+  | 'createCategory'
   | 'reconcileSpending'
   | 'updateSpending'
   | 'listAutomations'
@@ -61,6 +62,14 @@ export const ENDPOINTS: EndpointDefinition[] = [
     label: 'Lister les catégories',
     required: true,
     method: 'GET',
+    path: '/categories',
+    params: [],
+  },
+  {
+    key: 'createCategory',
+    label: 'Ajouter une catégorie',
+    required: false,
+    method: 'PUT',
     path: '/categories',
     params: [],
   },

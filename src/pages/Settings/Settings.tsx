@@ -5,6 +5,7 @@ import Field, { inputClass } from '../../components/ui/Field'
 import ToggleGroup from '../../components/ui/ToggleGroup'
 import PageHeader from '../../components/PageHeader'
 import Skeleton from '../../components/ui/Skeleton'
+import { canUse } from '../../api'
 import { useCategories } from '../../api/queries'
 import ApiSection from './components/ApiSection'
 import AddCategoryDialog from './components/AddCategoryDialog'
@@ -47,10 +48,12 @@ export default function Settings() {
             </span>
           ))}
         </div>
-        <div>
-          <Button variant="ghost" onClick={() => setAddCategoryOpen(true)}>Ajouter une catégorie</Button>
-          <AddCategoryDialog open={addCategoryOpen} onClose={() => setAddCategoryOpen(false)} />
-        </div>
+        {canUse('createCategory') && (
+          <div>
+            <Button variant="ghost" onClick={() => setAddCategoryOpen(true)}>Ajouter une catégorie</Button>
+            <AddCategoryDialog open={addCategoryOpen} onClose={() => setAddCategoryOpen(false)} />
+          </div>
+        )}
       </SettingsSection>
 
       <SettingsSection title="Préférences" description="Affichage et formats.">

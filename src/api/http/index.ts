@@ -6,7 +6,7 @@ import type { EndpointKey } from '../endpoints'
 import type { Api } from '../types'
 import { fetchAutomations, postAutomationEnabled } from './automations'
 import { fetchBalance } from './balance'
-import { fetchCategories } from './categories'
+import { fetchCategories, putCategory } from './categories'
 import { fetchSpendings, patchSpendingChecked, postSpending, putSpending } from './spendings'
 
 export const httpApi: Api = {
@@ -25,6 +25,7 @@ export const httpApi: Api = {
   updateExpense: putSpending,
   setExpenseReconciled: patchSpendingChecked,
   getCategories: () => fetchCategories(),
+  createCategory: putCategory,
   getAutomations: () => fetchAutomations(),
   setAutomationEnabled: postAutomationEnabled,
 }
