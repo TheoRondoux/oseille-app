@@ -1,6 +1,7 @@
 import { defineConfig, loadEnv, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
+import pkg from './package.json'
 import { createOseilleHandler } from './server/oseille.mjs'
 
 // Local dev runs the same server code as the Docker image (server/oseille.mjs): the API config is read from and
@@ -16,10 +17,12 @@ function oseilleServer(env: Record<string, string>): Plugin {
   }
 }
 
+// The version shown at the bottom of the settings page is the one in package.json.
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, '.', '')
 
   return {
     plugins: [react(), tailwindcss(), oseilleServer(env)],
+    define: { __APP_VERSION__: JSON.stringify(pkg.version) },
   }
 })

@@ -85,6 +85,8 @@ export default function Settings() {
           </select>
         </Field>
       </SettingsSection>
+
+      <p className="text-center text-[13px] text-ink-soft">Oseille v{__APP_VERSION__}</p>
     </div>
   )
 }

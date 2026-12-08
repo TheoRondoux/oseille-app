@@ -1,0 +1,33 @@
+name: Update package.json version
+
+# On each release, writes the release version (tag without the leading "v") to package.json on the default branch.
+on:
+  release:
+    types: [published]
+
+jobs:
+  bump:
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: write
+
+    steps:
+      - name: Checkout the default branch
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+
+      - name: Set package.json version from the release tag
+        run: npm version "${GITHUB_REF_NAME#v}" --no-git-tag-version --allow-same-version
+
+      - name: Commit and push
+        run: |
+          if git diff --quiet package.json; then
+            echo "package.json already at this version"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -am "chore: bump version to ${GITHUB_REF_NAME#v}"
+          git push
