@@ -104,16 +104,18 @@ export default function BankGapCard({ appBalance, unreconciledTotal }: Props) {
             {gap.status === 'surplus' && `Trop-plein : l’application affiche ${formatMoney(gap.difference)} de trop.`}
             {gap.status === 'missing' && `Il manque ${formatMoney(gap.difference)} dans l’application.`}
           </div>
-          <div className="mt-1 text-[13px]">
-            Écart : {formatMoney(gap.status === 'missing' ? -gap.difference : gap.difference)} · Solde attendu{' '}
-            {formatMoney(gap.expectedBalance)} (banque − encours) · Solde de l’app {formatMoney(appBalance)}
-            {unreconciledTotal !== 0 && (
-              <>
-                {' '}
-                · Non pointé {formatMoney(unreconciledTotal)} → solde de l’app corrigé {formatMoney(gap.adjustedAppBalance)}
-              </>
-            )}
-          </div>
+          {gap.status !== 'upToDate' && (
+            <div className="mt-1 text-[13px]">
+              Écart : {formatMoney(gap.status === 'missing' ? -gap.difference : gap.difference)} · Solde attendu{' '}
+              {formatMoney(gap.expectedBalance)} (banque − encours) · Solde de l’app {formatMoney(appBalance)}
+              {unreconciledTotal !== 0 && (
+                <>
+                  {' '}
+                  · Non pointé {formatMoney(unreconciledTotal)} → solde de l’app corrigé {formatMoney(gap.adjustedAppBalance)}
+                </>
+              )}
+            </div>
+          )}
         </div>
       )}
     </Card>
