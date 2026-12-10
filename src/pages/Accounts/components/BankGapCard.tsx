@@ -6,6 +6,7 @@ import { formatMoney } from '../../../utils/format'
 
 interface Props {
   appBalance: number | undefined // main account balance in the app; undefined while loading
+  unreconciledTotal: number // sum of the signed amounts of the main account movements not reconciled yet
 }
 
 const monthName = new Intl.DateTimeFormat('fr-FR', { month: 'long' })
@@ -24,7 +25,7 @@ function MoneyInput({ value, onChange }: { value: string; onChange: (value: stri
 }
 
 // Compares the app with the bank: the bank balance minus the card outstanding is what the app should show.
-export default function BankGapCard({ appBalance }: Props) {
+export default function BankGapCard({ appBalance, unreconciledTotal }: Props) {
   const [bankBalance, setBankBalance] = useState('')
   const [currentOutstanding, setCurrentOutstanding] = useState('')
   const [nextOutstanding, setNextOutstanding] = useState('')
@@ -38,7 +39,7 @@ export default function BankGapCard({ appBalance }: Props) {
   const next = parseAmount(nextOutstanding)
   const gap =
     bank !== null && current !== null && next !== null && appBalance !== undefined
-      ? computeBankGap(appBalance, bank, current, next)
+      ? computeBankGap(appBalance, unreconciledTotal, bank, current, next)
       : null
 
   return (
@@ -75,6 +76,12 @@ export default function BankGapCard({ appBalance }: Props) {
           <div className="mt-1 text-[13px]">
             Écart : {formatMoney(gap.status === 'missing' ? -gap.difference : gap.difference)} · Solde attendu{' '}
             {formatMoney(gap.expectedBalance)} (banque − encours) · Solde de l’app {formatMoney(appBalance)}
+            {unreconciledTotal !== 0 && (
+              <>
+                {' '}
+                · Non pointé {formatMoney(unreconciledTotal)} → solde de l’app corrigé {formatMoney(gap.adjustedAppBalance)}
+              </>
+            )}
           </div>
         </div>
       )}

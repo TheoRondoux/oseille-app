@@ -75,6 +75,7 @@ export default function Accounts() {
     .filter((e) => e.amount < 0 && e.date.startsWith(thisMonth))
     .reduce((sum, e) => sum + Math.abs(e.amount), 0)
   const toReconcileCount = expenses.filter((e) => !e.reconciled).length
+  const unreconciledTotal = allExpenses.filter((e) => e.account === 'main' && !e.reconciled).reduce((sum, e) => sum + e.amount, 0)
 
   const visibleExpenses = useMemo(() => {
     const query = normalizeText(search)
@@ -204,7 +205,7 @@ export default function Accounts() {
         </div>
       </Card>
 
-      {isMain && !accountsLoading && <BankGapCard appBalance={account?.balance} />}
+      {isMain && !accountsLoading && <BankGapCard appBalance={account?.balance} unreconciledTotal={unreconciledTotal} />}
 
       <section>
         {isLoading ? (
