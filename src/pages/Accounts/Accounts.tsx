@@ -16,6 +16,7 @@ import { getCategoryName } from '../../constants/categories'
 import type { AccountId, Expense } from '../../types'
 import { currentMonthIso, formatMoney } from '../../utils/format'
 import Skeleton from '../../components/ui/Skeleton'
+import BankGapCard from './components/BankGapCard'
 import ExpenseTable, { ExpenseTableSkeleton } from './components/ExpenseTable'
 
 type Filter = 'all' | 'toReconcile' | 'reconciled'
@@ -202,6 +203,8 @@ export default function Accounts() {
           )}
         </div>
       </Card>
+
+      {isMain && !accountsLoading && <BankGapCard appBalance={account?.balance} />}
 
       <section>
         {isLoading ? (
