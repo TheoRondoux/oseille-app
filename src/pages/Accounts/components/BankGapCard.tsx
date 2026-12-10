@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import Card from '../../../components/ui/Card'
 import Field, { inputClass } from '../../../components/ui/Field'
 import { computeBankGap, parseAmount } from '../../../utils/bankGap'
@@ -7,6 +7,28 @@ import { formatMoney } from '../../../utils/format'
 interface Props {
   appBalance: number | undefined // main account balance in the app; undefined while loading
   unreconciledTotal: number // sum of the signed amounts of the main account movements not reconciled yet
+}
+
+const STORAGE_KEY = 'oseille.bankGap'
+
+interface SavedInputs {
+  bankBalance: string
+  currentOutstanding: string
+  nextOutstanding: string
+}
+
+// The typed amounts stay on this device; unreadable or missing data gives empty fields.
+function readSavedInputs(): SavedInputs {
+  const empty = { bankBalance: '', currentOutstanding: '', nextOutstanding: '' }
+  try {
+    const raw: unknown = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? 'null')
+    if (typeof raw !== 'object' || raw === null) return empty
+    const source = raw as Record<string, unknown>
+    const read = (key: keyof SavedInputs) => (typeof source[key] === 'string' ? (source[key] as string) : '')
+    return { bankBalance: read('bankBalance'), currentOutstanding: read('currentOutstanding'), nextOutstanding: read('nextOutstanding') }
+  } catch {
+    return empty
+  }
 }
 
 const monthName = new Intl.DateTimeFormat('fr-FR', { month: 'long' })
@@ -26,9 +48,18 @@ function MoneyInput({ value, onChange }: { value: string; onChange: (value: stri
 
 // Compares the app with the bank: the bank balance minus the card outstanding is what the app should show.
 export default function BankGapCard({ appBalance, unreconciledTotal }: Props) {
-  const [bankBalance, setBankBalance] = useState('')
-  const [currentOutstanding, setCurrentOutstanding] = useState('')
-  const [nextOutstanding, setNextOutstanding] = useState('')
+  const [saved] = useState(readSavedInputs)
+  const [bankBalance, setBankBalance] = useState(saved.bankBalance)
+  const [currentOutstanding, setCurrentOutstanding] = useState(saved.currentOutstanding)
+  const [nextOutstanding, setNextOutstanding] = useState(saved.nextOutstanding)
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({ bankBalance, currentOutstanding, nextOutstanding }))
+    } catch {
+      // Storage unavailable (private mode, quota): the fields just work without being remembered.
+    }
+  }, [bankBalance, currentOutstanding, nextOutstanding])
 
   const now = new Date()
   const currentMonth = monthName.format(now)
