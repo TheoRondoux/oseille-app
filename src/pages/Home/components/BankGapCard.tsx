@@ -1,13 +1,10 @@
 import { useEffect, useState } from 'react'
 import Card from '../../../components/ui/Card'
 import Field, { inputClass } from '../../../components/ui/Field'
+import { useAccounts } from '../../../context/AccountsContext'
+import { useExpenses } from '../../../context/ExpensesContext'
 import { computeBankGap, parseAmount } from '../../../utils/bankGap'
 import { formatMoney } from '../../../utils/format'
-
-interface Props {
-  appBalance: number | undefined // main account balance in the app; undefined while loading
-  unreconciledTotal: number // sum of the signed amounts of the main account movements not reconciled yet
-}
 
 const STORAGE_KEY = 'oseille.bankGap'
 
@@ -47,7 +44,13 @@ function MoneyInput({ value, onChange }: { value: string; onChange: (value: stri
 }
 
 // Compares the app with the bank: the bank balance minus the card outstanding is what the app should show.
-export default function BankGapCard({ appBalance, unreconciledTotal }: Props) {
+export default function BankGapCard() {
+  const { accounts, isLoading: accountsLoading } = useAccounts()
+  const { expenses } = useExpenses()
+  const appBalance = accounts.find((a) => a.id === 'main')?.balance
+  // Movements not reconciled yet (main account only): their opposite is applied to the app balance.
+  const unreconciledTotal = expenses.filter((e) => e.account === 'main' && !e.reconciled).reduce((sum, e) => sum + e.amount, 0)
+
   const [saved] = useState(readSavedInputs)
   const [bankBalance, setBankBalance] = useState(saved.bankBalance)
   const [currentOutstanding, setCurrentOutstanding] = useState(saved.currentOutstanding)
@@ -72,6 +75,8 @@ export default function BankGapCard({ appBalance, unreconciledTotal }: Props) {
     bank !== null && current !== null && next !== null && appBalance !== undefined
       ? computeBankGap(appBalance, unreconciledTotal, bank, current, next)
       : null
+
+  if (accountsLoading) return null
 
   return (
     <Card className="flex flex-col gap-4">

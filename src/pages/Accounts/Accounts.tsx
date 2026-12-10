@@ -16,7 +16,6 @@ import { getCategoryName } from '../../constants/categories'
 import type { AccountId, Expense } from '../../types'
 import { currentMonthIso, formatMoney } from '../../utils/format'
 import Skeleton from '../../components/ui/Skeleton'
-import BankGapCard from './components/BankGapCard'
 import ExpenseTable, { ExpenseTableSkeleton } from './components/ExpenseTable'
 
 type Filter = 'all' | 'toReconcile' | 'reconciled'
@@ -75,7 +74,6 @@ export default function Accounts() {
     .filter((e) => e.amount < 0 && e.date.startsWith(thisMonth))
     .reduce((sum, e) => sum + Math.abs(e.amount), 0)
   const toReconcileCount = expenses.filter((e) => !e.reconciled).length
-  const unreconciledTotal = allExpenses.filter((e) => e.account === 'main' && !e.reconciled).reduce((sum, e) => sum + e.amount, 0)
 
   const visibleExpenses = useMemo(() => {
     const query = normalizeText(search)
@@ -204,8 +202,6 @@ export default function Accounts() {
           )}
         </div>
       </Card>
-
-      {isMain && !accountsLoading && <BankGapCard appBalance={account?.balance} unreconciledTotal={unreconciledTotal} />}
 
       <section>
         {isLoading ? (

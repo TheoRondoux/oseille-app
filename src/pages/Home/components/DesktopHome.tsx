@@ -9,6 +9,7 @@ import { useExpenses } from '../../../context/ExpensesContext'
 import { useAccounts } from '../../../context/AccountsContext'
 import { asOfLabel, formatDay, formatMoney, formatToday, greeting, latestDate, localIso } from '../../../utils/format'
 import { useCategoryBreakdown } from '../useCategoryBreakdown'
+import BankGapCard from './BankGapCard'
 import CategoryLegend from './CategoryLegend'
 import DonutChart from './DonutChart'
 import ExpenseList from './ExpenseList'
@@ -126,6 +127,8 @@ export default function DesktopHome() {
           loading={accountsLoading}
         />
       </section>
+
+      <BankGapCard />
 
       {/* The donut is 280px wide: list and chart sit side by side only from xl up. */}
       <section className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">

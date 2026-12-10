@@ -7,6 +7,7 @@ import { useExpenses } from '../../../context/ExpensesContext'
 import { useAccounts } from '../../../context/AccountsContext'
 import { asOfLabel, formatDay, formatMoney, formatToday, greeting, latestDate, localIso } from '../../../utils/format'
 import { useCategoryBreakdown } from '../useCategoryBreakdown'
+import BankGapCard from './BankGapCard'
 import DonutChart from './DonutChart'
 import ExpenseList from './ExpenseList'
 
@@ -61,6 +62,8 @@ export default function MobileHome() {
           <div className="my-1 font-display text-[34px] font-semibold">{mainAccount ? formatMoney(mainAccount.balance) : '—'}</div>
         )}
       </div>
+
+      <BankGapCard />
 
       <Card className="flex flex-col gap-3">
         <h2 className="text-base font-semibold">Répartition du {formatDay(from)} au {formatDay(to)}</h2>
