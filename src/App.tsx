@@ -21,6 +21,7 @@ import { ServerStateContext } from './context/ServerStateContext'
 import Home from './pages/Home'
 import Accounts from './pages/Accounts'
 import Automations from './pages/Automations'
+import BankGap from './pages/BankGap'
 import Settings from './pages/Settings'
 import Setup from './pages/Setup'
 import Welcome from './pages/Welcome'
@@ -135,6 +136,7 @@ function AppShell() {
               <Routes>
                 <Route path="/" element={<Home />} />
                 <Route path="/accounts" element={<Accounts />} />
+                <Route path="/bank-gap" element={<BankGap />} />
                 <Route
                   path="/automations"
                   element={canUse('listAutomations') ? <Automations /> : <Navigate to="/" replace />}

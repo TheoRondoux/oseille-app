@@ -80,12 +80,6 @@ export default function BankGapCard() {
 
   return (
     <Card className="flex flex-col gap-4">
-      <div>
-        <h2 className="font-display text-lg font-semibold">Écart avec la banque</h2>
-        <p className="text-[13px] text-ink-soft">
-          Saisissez les chiffres de votre application bancaire pour vérifier que l’app est à jour.
-        </p>
-      </div>
       <div className="grid gap-3 sm:grid-cols-3">
         <Field label="Solde du compte">
           <MoneyInput value={bankBalance} onChange={setBankBalance} />

@@ -7,7 +7,6 @@ import { useExpenses } from '../../../context/ExpensesContext'
 import { useAccounts } from '../../../context/AccountsContext'
 import { asOfLabel, formatDay, formatMoney, formatToday, greeting, latestDate, localIso } from '../../../utils/format'
 import { useCategoryBreakdown } from '../useCategoryBreakdown'
-import BankGapCard from './BankGapCard'
 import DonutChart from './DonutChart'
 import ExpenseList from './ExpenseList'
 
@@ -87,8 +86,6 @@ export default function MobileHome() {
           </div>
         </div>
       </Card>
-
-      <BankGapCard />
 
       <ExpenseList expenses={expenses.slice(0, 3)} loading={expensesLoading} skeletonRows={3} />
 
