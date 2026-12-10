@@ -63,8 +63,6 @@ export default function MobileHome() {
         )}
       </div>
 
-      <BankGapCard />
-
       <Card className="flex flex-col gap-3">
         <h2 className="text-base font-semibold">Répartition du {formatDay(from)} au {formatDay(to)}</h2>
         <div className="flex flex-col items-center gap-4">
@@ -89,6 +87,8 @@ export default function MobileHome() {
           </div>
         </div>
       </Card>
+
+      <BankGapCard />
 
       <ExpenseList expenses={expenses.slice(0, 3)} loading={expensesLoading} skeletonRows={3} />
 

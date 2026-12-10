@@ -128,11 +128,12 @@ export default function DesktopHome() {
         />
       </section>
 
-      <BankGapCard />
-
       {/* The donut is 280px wide: list and chart sit side by side only from xl up. */}
       <section className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
-        <ExpenseList expenses={expenses.slice(0, 5)} loading={expensesLoading} />
+        <div className="flex min-w-0 flex-col gap-4">
+          <BankGapCard />
+          <ExpenseList expenses={expenses.slice(0, 5)} loading={expensesLoading} />
+        </div>
 
         <Card>
           <h2 className="mb-3 text-lg font-semibold">Répartition du {formatDay(from)} au {formatDay(to)}</h2>
