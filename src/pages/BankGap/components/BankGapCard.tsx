@@ -3,7 +3,7 @@ import Card from '../../../components/ui/Card'
 import Field, { inputClass } from '../../../components/ui/Field'
 import { useAccounts } from '../../../context/AccountsContext'
 import { useExpenses } from '../../../context/ExpensesContext'
-import { computeBankGap, parseAmount } from '../../../utils/bankGap'
+import { computeBankGap, parseAmount, type BankGapStatus } from '../../../utils/bankGap'
 import { formatMoney } from '../../../utils/format'
 
 const STORAGE_KEY = 'oseille.bankGap'
@@ -26,6 +26,12 @@ function readSavedInputs(): SavedInputs {
   } catch {
     return empty
   }
+}
+
+const STATUS_STYLES: Record<BankGapStatus, string> = {
+  upToDate: 'bg-tint text-ink',
+  surplus: 'bg-warn-bg text-warn-ink',
+  missing: 'bg-err-bg text-err-ink',
 }
 
 const monthName = new Intl.DateTimeFormat('fr-FR', { month: 'long' })
@@ -94,9 +100,7 @@ export default function BankGapCard() {
       {gap && appBalance !== undefined && (
         <div
           role="status"
-          className={`rounded-xl px-4 py-3 text-[14px] ${
-            gap.status === 'upToDate' ? 'bg-tint text-ink' : gap.status === 'surplus' ? 'bg-warn-bg text-warn-ink' : 'bg-err-bg text-err-ink'
-          }`}
+          className={`rounded-xl px-4 py-3 text-[14px] ${STATUS_STYLES[gap.status]}`}
         >
           <div className="font-semibold">
             {gap.status === 'upToDate' && 'L’application est à jour.'}
