@@ -1,4 +1,4 @@
-import { IconHome, IconRefresh, IconSettings, IconWallet } from '@tabler/icons-react'
+import { IconHome, IconRefresh, IconScale, IconSettings, IconWallet } from '@tabler/icons-react'
 import { NavLink } from 'react-router-dom'
 import { canUse } from '../../api'
 
@@ -6,6 +6,7 @@ import { canUse } from '../../api'
 const ITEMS = [
   { to: '/', label: 'Accueil', Icon: IconHome },
   { to: '/accounts', label: 'Comptes', Icon: IconWallet },
+  { to: '/bank-gap', label: 'Écart', Icon: IconScale },
   // Hidden when the optional "Lister les automatisations" action is not configured (see App's routes).
   { to: '/automations', label: 'Automatisations', Icon: IconRefresh, hidden: () => !canUse('listAutomations') },
   { to: '/settings', label: 'Paramètres', Icon: IconSettings },
