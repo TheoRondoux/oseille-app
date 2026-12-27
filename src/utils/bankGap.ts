@@ -30,3 +30,11 @@ export function computeBankGap(appBalance: number, unreconciledTotal: number, ba
   if (cents === 0) return { adjustedAppBalance, status: 'upToDate', difference: 0, expectedBalance }
   return { adjustedAppBalance, status: cents > 0 ? 'surplus' : 'missing', difference: Math.abs(cents) / 100, expectedBalance }
 }
+
+// Label of the line created to close the gap; also how a still unreconciled one is recognised.
+export const ADJUSTMENT_LABEL = 'Ajustement'
+
+// Signed amount of that line: a debit when the app shows too much, a credit when money is missing.
+export function adjustmentAmount(gap: BankGap): number {
+  return gap.status === 'surplus' ? -gap.difference : gap.difference
+}
