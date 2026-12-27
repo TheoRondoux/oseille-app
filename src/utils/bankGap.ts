@@ -32,7 +32,7 @@ export function computeBankGap(appBalance: number, unreconciledTotal: number, ba
 }
 
 // Label of the line created to close the gap; also how a still unreconciled one is recognised.
-export const ADJUSTMENT_LABEL = 'Ajustement'
+export const ADJUSTMENT_LABEL = 'Ajustement comptes'
 
 // Signed amount of that line: a debit when the app shows too much, a credit when money is missing.
 export function adjustmentAmount(gap: BankGap): number {
