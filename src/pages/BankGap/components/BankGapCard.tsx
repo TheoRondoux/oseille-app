@@ -1,9 +1,19 @@
 import { useEffect, useState } from 'react'
+import { canUse } from '../../../api'
+import { useAdjustBankGap } from '../../../api/queries'
+import Button from '../../../components/ui/Button'
 import Card from '../../../components/ui/Card'
 import Field, { inputClass } from '../../../components/ui/Field'
 import { useAccounts } from '../../../context/AccountsContext'
 import { useExpenses } from '../../../context/ExpensesContext'
-import { computeBankGap, parseAmount, type BankGapStatus } from '../../../utils/bankGap'
+import {
+  ADJUSTMENT_LABEL,
+  adjustmentAmount,
+  computeBankGap,
+  parseAmount,
+  type BankGap,
+  type BankGapStatus,
+} from '../../../utils/bankGap'
 import { formatMoney } from '../../../utils/format'
 
 const STORAGE_KEY = 'oseille.bankGap'
@@ -46,6 +56,58 @@ function MoneyInput({ value, onChange }: { value: string; onChange: (value: stri
       value={value}
       onChange={(e) => onChange(e.target.value)}
     />
+  )
+}
+
+// Adds the line that closes the gap, after a confirmation: a movement cannot be deleted from the app.
+function AdjustAction({ gap }: { gap: BankGap }) {
+  const { expenses } = useExpenses()
+  const adjust = useAdjustBankGap()
+  const [confirming, setConfirming] = useState(false)
+  const amount = adjustmentAmount(gap)
+  // Until it is reconciled, an adjustment does not reduce the gap: adding another one would count it twice.
+  const isAwaitingReconciliation = expenses.some(
+    (e) => e.account === 'main' && !e.reconciled && e.label === ADJUSTMENT_LABEL,
+  )
+
+  const confirm = () => adjust.mutate(amount, { onSettled: () => setConfirming(false) })
+
+  return (
+    <div className="flex flex-col gap-2">
+      {adjust.error && (
+        <p role="alert" className="text-[13px] text-err-ink">
+          {adjust.error.message}
+        </p>
+      )}
+      {adjust.isPending ? (
+        <Button className="self-start max-sm:w-full" disabled>
+          Ajustement…
+        </Button>
+      ) : isAwaitingReconciliation ? (
+        <p className="text-[13px] text-ink-soft">
+          Une ligne « {ADJUSTMENT_LABEL} » n’est pas pointée : pointe-la dans Comptes avant d’ajuster à nouveau.
+        </p>
+      ) : confirming ? (
+        <>
+          <p className="text-[13px]">
+            Ajouter une ligne « {ADJUSTMENT_LABEL} » pointée de {amount > 0 && '+'}
+            {formatMoney(amount)} sur le compte principal, à la date du jour ?
+          </p>
+          <div className="flex flex-wrap gap-3">
+            <Button className="max-sm:w-full" onClick={confirm}>
+              Confirmer
+            </Button>
+            <Button variant="ghost" className="max-sm:w-full" onClick={() => setConfirming(false)}>
+              Annuler
+            </Button>
+          </div>
+        </>
+      ) : (
+        <Button className="self-start max-sm:w-full" onClick={() => setConfirming(true)}>
+          Ajuster les comptes
+        </Button>
+      )}
+    </div>
   )
 }
 
@@ -121,6 +183,8 @@ export default function BankGapCard() {
           )}
         </div>
       )}
+      {/* The adjustment has to be reconciled, so it needs that action to be configured. */}
+      {gap && gap.status !== 'upToDate' && canUse('reconcileSpending') && <AdjustAction gap={gap} />}
     </Card>
   )
 }

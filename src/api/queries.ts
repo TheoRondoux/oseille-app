@@ -5,6 +5,8 @@ import { useMutation, useMutationState, useQuery, useQueryClient } from '@tansta
 import { useAccounts } from '../context/AccountsContext'
 import { useExpenses } from '../context/ExpensesContext'
 import type { Automation, Expense, NewCategory, NewExpense } from '../types'
+import { ADJUSTMENT_LABEL } from '../utils/bankGap'
+import { localIso } from '../utils/format'
 import { api } from '.'
 
 export const queryKeys = {
@@ -29,6 +31,35 @@ export function useUpdateExpense() {
   return useMutation({
     mutationFn: (expense: Expense) => api.updateExpense(expense),
     onSuccess: () => Promise.all([refreshExpenses(), refreshAccounts()]),
+  })
+}
+
+// Closes the gap with the bank with one line on the main account. The line must be reconciled to count in the
+// gap, and adding never stores that state: it takes a second call.
+export function useAdjustBankGap() {
+  const { refreshAccounts } = useAccounts()
+  const { refreshExpenses } = useExpenses()
+  return useMutation({
+    mutationFn: async (amount: number) => {
+      const created = await api.createExpense({
+        date: localIso(new Date()),
+        label: ADJUSTMENT_LABEL,
+        category: null,
+        account: 'main',
+        subAccount: null,
+        amount,
+        reconciled: false,
+        automated: false,
+      })
+      try {
+        await api.setExpenseReconciled(created.id, true)
+      } catch (e) {
+        const reason = e instanceof Error ? ` (${e.message})` : ''
+        throw new Error(`La ligne d’ajustement a été créée mais n’a pas pu être pointée${reason}.`)
+      }
+    },
+    // Also after a failure: the line may exist by then.
+    onSettled: () => Promise.all([refreshExpenses(), refreshAccounts()]),
   })
 }
 
